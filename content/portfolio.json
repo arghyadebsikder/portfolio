@@ -1,0 +1,394 @@
+{
+  "version": 2,
+  "updated": "2026-12-25",
+  "person": {
+    "name": "Arghya Deb Sikder",
+    "nameBangla": "অর্ঘ্য দেব সিকদার",
+    "tagline": "Solving problems with mathematics, code, intelligent engineering and AI.",
+    "roles": [
+      "Competitive Programmer",
+      "Math Lover",
+      "Video Editor"
+    ],
+    "email": "arghyadebsikder@gmail.com",
+    "location": "Dhaka, Bangladesh",
+    "university": "Daffodil International University",
+    "photo": "portrait.webp",
+    "videoResume": "https://youtu.be/Ehj430Phkn0",
+    "intro": "I bridge the gap between abstract theory and physical tech. I started out pushing my limits in competitive programming and mathematics, and my passion really clicked when I brought that logic into embedded systems and robotics. I love building high-performance software that directly interacts with the real world.",
+    "aboutTitle": "Powered by logic, driven by curiosity",
+    "story": "I'm Arghya Deb Sikder, a Computer Science & Engineering undergraduate who fell in love with problem solving the day a for-loop first obeyed me. Since then, that same curiosity has pulled me across three worlds that rarely meet: competitive programming & mathematics, embedded systems & robotics, and video editing.\n\nIn contests, I chase the feeling of an Accepted verdict earned by the right insight, not brute force. As a math lover, I enjoy the elegance behind every algorithm. That discipline of thinking in complexity budgets and edge cases carries directly into my hardware work, where a robot doesn't forgive sloppy logic: PID loops, interrupt timing, and sensor noise all demand the same rigor as a rated round.\n\nVideo Editing is where logic meets storytelling; mastering its pacing directly improved how I communicate complex technical ideas.\n\nWhat makes me different is the loop between these worlds: mathematics sharpens my algorithms, algorithms make my robots smarter, and video editing makes my engineering understandable. My goal is to grow into a research-minded engineer building intelligent physical systems."
+  },
+  "site": {
+    "url": "https://www.arghya.online",
+    "formEndpoint": "",
+    "formKey": ""
+  },
+  "achievements": [
+    {
+      "id": "diu-dor-poster-2026",
+      "title": "DIU-DoR Poster Presentation 2026",
+      "result": "Award",
+      "date": "2026-05-13",
+      "organiser": "Division of Research, Daffodil International University",
+      "type": "academic",
+      "description": "Certificate of Achievement for the poster presentation.",
+      "certificate": "cert-diu-dor-poster-2026.webp",
+      "featured": true
+    },
+    {
+      "id": "diu-take-off-2025",
+      "title": "DIU Take-off Programming Contest",
+      "result": "2nd",
+      "date": "2025",
+      "dateLabel": "Fall 2025",
+      "organiser": "Daffodil International University",
+      "type": "contest",
+      "description": "2nd position in the main round.",
+      "certificate": "cert-takeoff-main-fall-2025.webp",
+      "featured": true
+    },
+    {
+      "id": "diu-math-olympiad-2025",
+      "title": "DIU Mathematics Olympiad",
+      "result": "8th",
+      "date": "2025-08-03",
+      "dateLabel": "Summer 2025",
+      "organiser": "Daffodil International University",
+      "type": "olympiad",
+      "description": "Organised by the DIU Mathematical Society with the Faculty of Science and Information Technology, held on 3 August 2025.",
+      "certificate": "cert-diu-math-olympiad-summer-2025.webp",
+      "featured": true
+    },
+    {
+      "id": "diu-code-trap-2025",
+      "title": "DIU CodeTrap Programming Contest",
+      "result": "6th",
+      "date": "2025",
+      "dateLabel": "Summer 2025",
+      "organiser": "Daffodil International University",
+      "type": "contest",
+      "description": "6th rank, solving 4 problems.",
+      "certificate": "cert-codetrap-summer-2025.webp",
+      "featured": true
+    },
+    {
+      "id": "diu-take-off-summer-2025",
+      "title": "DIU Take-off Programming Contest",
+      "result": "2nd",
+      "date": "2025",
+      "dateLabel": "Summer 2025",
+      "organiser": "Daffodil International University",
+      "type": "contest",
+      "description": "1st runner-up in preliminary slot B.",
+      "certificate": "cert-takeoff-prelim-summer-2025.webp",
+      "featured": true
+    },
+    {
+      "id": "poem-recitation-2023",
+      "title": "Poem Recitation, National Education Week",
+      "result": "1st",
+      "date": "2023",
+      "dateLabel": "",
+      "organiser": "",
+      "type": "recitation",
+      "featured": true
+    }
+  ],
+  "projects": [
+    {
+      "id": "pen-plotter",
+      "title": "2D Pen Plotter",
+      "summary": "A plotter that grew out of my Arduino experiments. It can do my assignments for me.",
+      "tools": [
+        "Arduino"
+      ],
+      "drawing": "plotter",
+      "featured": true
+    },
+    {
+      "id": "smart-attendance-locker",
+      "title": "Smart Attendance and Locker System",
+      "drawing": "lock",
+      "featured": true
+    },
+    {
+      "id": "facial-beauty-robotic-head",
+      "title": "Facial Beauty Recognizing Robotic Head",
+      "drawing": "head",
+      "featured": true
+    },
+    {
+      "id": "e-rickshaw-battery-monitor",
+      "title": "Smart Battery Monitoring System for e-Rickshaw",
+      "drawing": "battery",
+      "featured": true
+    },
+    {
+      "id": "anti-deforestation",
+      "title": "Anti-Deforestation System",
+      "drawing": "tree",
+      "featured": false
+    }
+  ],
+  "journey": [
+    {
+      "id": "learning-programming",
+      "period": "The beginning",
+      "title": "Learning Programming",
+      "text": "First lines of C, discovering that logic, patiently arranged, becomes the power.",
+      "drawing": "loop"
+    },
+    {
+      "id": "arduino-projects",
+      "period": "Hardware era",
+      "title": "Arduino Projects",
+      "text": "Blinking LEDs became sensors, servos, and eventually a 2D pen plotter that can do my assignments for me.",
+      "drawing": "board"
+    },
+    {
+      "id": "competitive-programming",
+      "period": "Contest era",
+      "title": "Competitive Programming",
+      "text": "From Beecrowd to Vjudge and Codeforces 500+ problem solved!",
+      "drawing": "graph"
+    },
+    {
+      "id": "research-and-talks",
+      "period": "Now",
+      "title": "Research & Talks",
+      "text": "Sharing knowledge through campus presentations and exploring undergraduate research directions.",
+      "drawing": "mic"
+    },
+    {
+      "id": "future-goals",
+      "period": "Next",
+      "title": "Future Goals",
+      "text": "Intelligent physical systems, published research, and clean engineering videos.",
+      "drawing": "flag"
+    }
+  ],
+  "focus": [
+    {
+      "id": "programming-and-math",
+      "title": "Competitive Programming & Math",
+      "text": "Aiming for rank #1: relentless solving, a deep love for mathematics, and a battle-tested C++ template library."
+    },
+    {
+      "id": "embedded-and-robotics",
+      "title": "Embedded & Robotics",
+      "text": "Worked with Arduino, ESP32, Raspberry Pi, STM32, and various sensors and actuators to build autonomous systems."
+    },
+    {
+      "id": "video-editing",
+      "title": "Video Editing",
+      "text": "Editing clean, high-energy videos with beat-matched cuts, color grading, and sound design."
+    },
+    {
+      "id": "future",
+      "title": "Future Goals",
+      "text": "Research in intelligent robotics and sharing what I learn along the way."
+    }
+  ],
+  "talks": [],
+  "research": [],
+  "videos": [],
+  "skills": [
+    {
+      "id": "languages-and-problem-solving",
+      "title": "Languages and problem solving",
+      "items": [
+        "C / C++",
+        "Java",
+        "Python",
+        "Data Structures & Algorithms",
+        "Mathematics",
+        "Contest Strategy"
+      ]
+    },
+    {
+      "id": "embedded-and-robotics",
+      "title": "Embedded and robotics",
+      "items": [
+        "Arduino",
+        "ESP32",
+        "Raspberry Pi",
+        "Circuit Design",
+        "Sensor Integration"
+      ]
+    },
+    {
+      "id": "media-and-tools",
+      "title": "Media and tools",
+      "items": [
+        "Video Editing (DaVinci Resolve Studio)",
+        "Photo Editing (Canva)"
+      ]
+    },
+    {
+      "id": "also",
+      "title": "Also",
+      "items": [
+        "Leadership",
+        "Teamwork",
+        "Public Speaking",
+        "Recitation"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "bsc-cse",
+      "title": "B.Sc. in Computer Science and Engineering",
+      "place": "Daffodil International University",
+      "detail": "CGPA 3.50 / 4.00"
+    },
+    {
+      "id": "hsc",
+      "title": "Higher Secondary School Certificate, Science",
+      "place": "Mohammadpur Government College, Dhaka",
+      "detail": "GPA 5.0 / 5.0"
+    },
+    {
+      "id": "ssc",
+      "title": "Secondary School Certificate, Science",
+      "place": "Bhola Government High School, Bhola",
+      "detail": "GPA 5.0 / 5.0"
+    }
+  ],
+  "experience": [],
+  "participation": [
+    {
+      "id": "icadhi-2026-idea",
+      "title": "Idea Competition, IEEE International Congress on AI & Digital Health Innovation (ICADHI 2026)",
+      "date": "2026-06-15",
+      "organiser": "IEEE",
+      "detail": "Presented an idea on 15 and 16 June 2026 at Daffodil International University.",
+      "certificate": "cert-icadhi-2026.webp"
+    },
+    {
+      "id": "wice-2026",
+      "title": "8th World Invention Competition and Exhibition 2026, Bangladesh National Round",
+      "date": "2026-05-09",
+      "organiser": "Dreams of Bangladesh",
+      "detail": "Project display, university group, at Northern University.",
+      "certificate": "cert-wice-2026.webp"
+    },
+    {
+      "id": "diu-ai-project-2026",
+      "title": "DIU AI Project Competition",
+      "date": "2026",
+      "organiser": "Daffodil International University"
+    },
+    {
+      "id": "numo-2025",
+      "title": "16th National Undergraduate Mathematics Olympiad 2025",
+      "date": "2025-11-21",
+      "organiser": "Bangladesh Mathematical Society and A F Mujibur Rahman Foundation",
+      "detail": "Contestant in the Dhaka North Region.",
+      "certificate": "cert-numo-2025.webp"
+    },
+    {
+      "id": "mgc-carnival-2023",
+      "title": "1st MGC Science & Tech Carnival 2023",
+      "date": "2023-02-07",
+      "organiser": "Mohammadpur Government College",
+      "certificate": "cert-mgc-carnival-2023.webp"
+    },
+    {
+      "id": "cultural-fest-2023",
+      "title": "Poem recitation, National Cultural Fest 2023",
+      "date": "2023",
+      "organiser": "Birshreshtha Munshi Abdur Rouf Public College",
+      "certificate": "cert-cultural-fest-2023.webp"
+    },
+    {
+      "id": "red-crescent-first-aid-2017",
+      "title": "Basic and First Aid Training",
+      "date": "2017-05-02",
+      "organiser": "Bangladesh Red Crescent Society, Bhola Unit",
+      "detail": "Completed the training held from 2 to 4 May 2017.",
+      "certificate": "cert-red-crescent-first-aid-2017.webp"
+    }
+  ],
+  "languages": [
+    {
+      "id": "bangla",
+      "name": "Bangla",
+      "level": "native"
+    },
+    {
+      "id": "english",
+      "name": "English",
+      "level": "fluent"
+    },
+    {
+      "id": "hindi",
+      "name": "Hindi",
+      "level": "fluent"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "codeforces",
+      "name": "Codeforces",
+      "network": "codeforces",
+      "handle": "arghyadebsikder",
+      "url": "https://codeforces.com/profile/arghyadebsikder",
+      "solved": 96,
+      "rating": 872,
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "vjudge",
+      "name": "VJudge",
+      "network": "vjudge",
+      "handle": "arghyadeb",
+      "url": "https://vjudge.net/user/arghyadeb",
+      "solved": 237,
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "beecrowd",
+      "name": "Beecrowd",
+      "network": "beecrowd",
+      "handle": "1141274",
+      "url": "https://judge.beecrowd.com/en/profile/1141274"
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "network": "github",
+      "handle": "arghyadebsikder",
+      "url": "https://github.com/arghyadebsikder"
+    }
+  ],
+  "links": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "url": "https://github.com/arghyadebsikder"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/arghyadebsikder/"
+    },
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "url": "https://www.youtube.com/@arghyadebsikder/"
+    },
+    {
+      "id": "facebook",
+      "label": "Facebook",
+      "url": "https://www.facebook.com/arghyadebsikder/"
+    },
+    {
+      "id": "telegram",
+      "label": "Telegram",
+      "url": "https://t.me/arghyadebsikder/"
+    }
+  ],
+  "more": []
+}

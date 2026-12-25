@@ -1,0 +1,89 @@
+# arghya.online
+
+The portfolio of Arghya Deb Sikder (অর্ঘ্য দেব সিকদার). A static site built with [Astro](https://astro.build):
+every fact on it comes from `content/portfolio.json`.
+
+## See it on your computer
+
+On Windows, double-click **`start-website.bat`**. The first run installs what the site needs (a minute or two),
+then the site opens in your browser. It needs [Node.js](https://nodejs.org) 22.23.4 or newer.
+
+From a terminal: `npm ci`, then `npm run dev`.
+
+## Change what the site says
+
+You do not need to touch any code.
+
+1. Double-click `tools/portfolio-form.html`. It works without internet.
+2. Press **Open my current file** and choose `content/portfolio.json`.
+3. Add or edit entries, then press **Download**.
+4. Put the result on GitHub:
+   - If you got `portfolio.json`: open the `content` folder of the repository, choose *Add file*, *Upload files*, and drop it there.
+   - If you got `portfolio-update.zip` (you added pictures): unzip it, open the repository's first page, choose
+     *Add file*, *Upload files*, and drag the whole `content` folder in.
+5. Vercel rebuilds the site by itself.
+
+If the file has a mistake, the build stops, names the problem, and the site that is already online stays as it is.
+
+### What happens with more or less content
+
+| You have | The site does |
+|---|---|
+| No entries in a section | No section, page or menu link for it |
+| One or two featured projects | They sit side by side; three or four fly past as you scroll |
+| Fewer than three achievements | Flat cards instead of the turning drum |
+| More than ten achievements | Up to ten featured ones on the drum, all of them in the list |
+| No picture | A line drawing made for that entry |
+| Seven or more projects of two or more kinds | A filter appears on the Work page |
+
+## Things worth doing
+
+- **Portrait:** `content/images/portrait.webp` was cut out of the old profile picture. Upload your original photo
+  (plain white background) through the form for a sharper drawing.
+- **Project photos:** every place without one says so. The form lists them under *About me*.
+- **New certificates:** choose a photo or scan under *Certificate picture* in the form. The form takes pictures, not PDFs.
+- **Contact form:** without a form service the button opens the visitor's email app. To receive messages directly,
+  create a form at a service such as Formspree or Web3Forms and paste its address under *Site settings*.
+- **Search engines:** after publishing, add the site to Google Search Console and Bing Webmaster Tools and submit
+  `https://www.arghya.online/sitemap.xml`.
+
+## Pictures
+
+The form shrinks each picture to at most 1600 pixels and saves it as WebP. When the site is built, every picture is
+served as AVIF, with WebP for older browsers, in several sizes so phones download the small one.
+
+`content/certificates/` is for your original certificate files. Git ignores it; the site only uses the copies in
+`content/images/`.
+
+## Where things are
+
+```
+content/            your words (portfolio.json) and pictures (images/)
+public/             files served as they are: résumé PDF, icon, robots.txt
+src/pages/          one file per address
+src/sections/       the parts of the home page
+src/components/     pieces used on several pages
+src/effects/        one file per effect (see DESIGN.md)
+src/lib/            reading and checking data, drawings, charts
+src/schema/         the rules for portfolio.json, shared with the form
+src/styles/         colours, type and shared styles
+tools/              the data form; its source is in tools/form/
+tests/              checks
+```
+
+`index.html` and `404.html` at the top level are not part of the site. GitHub Pages serves them for
+`arghyadeb.cv` and they forward visitors to `www.arghya.online`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | The site on your computer, updating as you edit |
+| `npm run build` | The finished site in `dist/` |
+| `npm run check` | Type check |
+| `npm test` | Checks the data rules |
+| `npm run test:variants` | Builds with empty, huge and broken content |
+| `npm run form` | Rebuilds the data form after changing the rules or `tools/form/` |
+
+Codeforces numbers are fetched when the site is built and refreshed in the visitor's browser once a day.
+If Codeforces cannot be reached, `src/lib/codeforces-snapshot.json` is used.

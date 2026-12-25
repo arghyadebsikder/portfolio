@@ -1,0 +1,15 @@
+---
+// The picture of a project: its first photo, or a line drawing when there is none.
+import Photo from './Photo.astro';
+import { projectArt } from '../lib/drawings';
+import type { Project } from '../lib/types';
+
+interface Props { project: Project; sizes?: string; eager?: boolean }
+const { project, sizes, eager } = Astro.props;
+const photo = project.photos?.[0];
+---
+{photo ? (
+  <Photo name={photo.file} alt={photo.caption || project.title} sizes={sizes} eager={eager} class="project-photo" />
+) : (
+  <div class="art"><Fragment set:html={projectArt(project.drawing, project.id)} /></div>
+)}

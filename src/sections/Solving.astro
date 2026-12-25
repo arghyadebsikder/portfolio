@@ -1,0 +1,123 @@
+---
+import { loadData } from '../lib/data';
+import { codeforcesFor } from '../lib/codeforces-build';
+import { monthlyBars, ratingLine } from '../lib/charts';
+import { formatDate, sentenceList } from '../lib/format';
+
+const { profiles } = loadData();
+const judges = profiles.filter((p) => p.network !== 'github');
+const cf = judges.find((p) => p.network === 'codeforces');
+const live = cf ? await codeforcesFor(cf.handle) : null;
+const rows = judges.map((p) => {
+  const fresh = p === cf && live ? live : null;
+  return {
+    ...p,
+    solved: fresh?.solved ?? p.solved,
+    rating: fresh?.rating ?? p.rating,
+    checked: fresh?.checked ?? p.checked,
+  };
+});
+---
+{judges.length > 0 && (
+  <section class="section" id="profiles" data-solving data-handle={cf?.handle}>
+    <div class="wrap">
+      <div class="section-head"><h2>Problem solving</h2></div>
+      <div class="solve">
+        <div class="words">
+          <p>I solve problems on {sentenceList(judges.map((p) => p.name))}.</p>
+          {live?.rating && (
+            <p>My Codeforces rating is <span data-cf="rating">{live.rating}</span>{live.maxRating ? <>, with a best of <span data-cf="maxRating">{live.maxRating}</span> across <span data-cf="contests">{live.contests.length}</span> rated contests</> : null}.</p>
+          )}
+          <p>Each number below shows the day it was checked.</p>
+        </div>
+        <div class="table-box">
+          <table>
+            <thead><tr><th scope="col">Site</th><th scope="col">Solved</th><th scope="col">Rating</th><th scope="col" class="checked">Checked</th></tr></thead>
+            <tbody>
+              {rows.map((p) => (
+                <tr data-network={p.network}>
+                  <th scope="row"><a href={p.url} rel="me noopener">{p.name}</a><small class="muted">{p.handle}</small>{p.checked && <small class="muted when">checked {formatDate(p.checked)}</small>}</th>
+                  <td data-cell="solved">{p.solved ?? <a href={p.url} rel="noopener">See profile</a>}</td>
+                  <td data-cell="rating">{p.rating ?? ''}</td>
+                  <td data-cell="checked" class="muted checked">{p.checked ? formatDate(p.checked) : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {live && (
+          <>
+            <figure>
+              <figcaption><h3>Problems solved each month</h3><span class="muted">Codeforces data</span></figcaption>
+              <div class="chart chart-bars" data-chart="monthly" set:html={monthlyBars(live.monthly)} />
+            </figure>
+            <figure>
+              <figcaption><h3>Contest rating</h3><span class="muted">Codeforces data</span></figcaption>
+              <div class="chart chart-line" data-chart="rating" set:html={ratingLine(live.contests)} />
+            </figure>
+          </>
+        )}
+      </div>
+    </div>
+    <script type="application/json" data-cf-built set:html={JSON.stringify(live ? { checked: live.checked } : {})} />
+  </section>
+)}
+
+<script>
+  import '../effects/codeforces-live';
+</script>
+
+<style>
+  .solve { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .words { display: grid; gap: 14px; font-size: 1.25em; }
+  .table-box { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); }
+  th, td { text-align: left; padding: 14px 12px; border-bottom: 1.5px solid var(--grid); vertical-align: top; }
+  thead th { border-bottom-color: var(--edge); }
+  th small { display: block; font-weight: 400; font-size: .88rem; overflow-wrap: anywhere; }
+  td[data-cell='solved'], td[data-cell='rating'] { font-weight: 800; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+  td[data-cell='solved'] a { font-size: 1rem; white-space: nowrap; }
+  .when { display: none; }
+  figure { margin: 0; min-width: 0; }
+  figcaption h3 { font-size: 1.4rem; font-stretch: 85%; line-height: 1.15; }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin-bottom: 14px; }
+
+  .chart { padding: 20px 18px 12px; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); }
+  .chart :global(.bars) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; height: 220px; border-bottom: 1.5px solid var(--edge); }
+  .chart :global(.bar) { position: relative; display: flex; flex-direction: column; justify-content: end; align-items: center; min-width: 0; }
+  .chart :global(.bar i) { width: min(100%, 26px); height: calc(var(--v) * 180px); border-radius: 4px 4px 0 0; border: 1.5px solid var(--p1); border-bottom: 0;
+    background: repeating-linear-gradient(45deg, var(--p1) 0 1.5px, transparent 1.5px 6px); }
+  .chart :global(.bar[style*='--v:0.000'] i) { border: 0; }
+  .chart :global(.bar b) { font-size: .9rem; line-height: 1.6; }
+  .chart :global(.axis) { display: flex; justify-content: space-between; padding-top: 8px; font-size: .9rem; color: var(--graphite); }
+  .chart :global(.plot) { position: relative; height: 220px; margin: 0 14px 0 44px; }
+  .chart :global(.plot svg) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
+  .chart :global(.plot path) { fill: none; stroke: var(--p1); stroke-width: 2; stroke-linejoin: round; }
+  .chart :global(.gridline) { position: absolute; left: 0; right: 0; border-top: 1px solid var(--grid); }
+  .chart :global(.gridline em) { position: absolute; right: calc(100% + 16px); translate: 0 -50%; font-style: normal; font-size: .85rem; color: var(--graphite); }
+  .chart :global(.point) { position: absolute; width: 24px; height: 24px; translate: -50% -50%; display: grid; place-items: center; }
+  .chart :global(.point::before) { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--p1); box-shadow: 0 0 0 2px var(--sheet); }
+  .chart :global(.point b) { position: absolute; bottom: 100%; font-size: .9rem; line-height: 1; }
+  .chart :global([data-tip]:hover::after), .chart :global([data-tip]:focus-visible::after) {
+    content: attr(data-tip); position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 0; z-index: 5;
+    padding: 5px 10px 3px; white-space: nowrap; font-size: .9rem; font-weight: 600; background: var(--ink); color: var(--bg); border-radius: var(--radius);
+  }
+  .chart :global(.bar:first-child[data-tip]::after), .chart :global(.point:first-of-type[data-tip]::after), .chart :global(.bar:nth-child(2)[data-tip]::after) { left: 0; translate: 0; }
+  .chart :global(.bar:last-child[data-tip]::after), .chart :global(.bar:nth-last-child(2)[data-tip]::after), .chart :global(.point:last-of-type[data-tip]::after) { left: auto; right: 0; translate: 0; }
+  .chart :global(details) { margin-top: 10px; font-size: .95rem; }
+  .chart :global(summary) { cursor: pointer; color: var(--graphite); padding: 6px 0; }
+  .chart :global(td), .chart :global(th) { text-align: left; padding: 4px 18px 4px 0; border: 0; }
+
+  @media (max-width: 860px) {
+    .solve { grid-template-columns: minmax(0, 1fr); }
+    th, td { padding: 12px 8px; }
+  }
+  @media (max-width: 560px) {
+    .checked { display: none; }
+    .when { display: block; }
+  }
+  @media (max-width: 860px) {
+    .chart :global(.bars) { height: 180px; }
+    .chart :global(.bar i) { height: calc(var(--v) * 145px); }
+  }
+</style>

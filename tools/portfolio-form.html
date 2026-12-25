@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Portfolio data form</title>
+<style>
+  :root { --line: #c4ccd4; --blue: #1d4ed8; --red: #b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; color: #111; background: #f4f6f8; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 1.15rem; margin: 0 auto 0 0; }
+  h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  button, .file-button { font: inherit; padding: 7px 14px; border: 1px solid #8a949e; border-radius: 5px; background: #fff; color: #111; cursor: pointer; }
+  button:hover, .file-button:hover { background: #eef1f4; }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  button.danger { color: var(--red); }
+  button:disabled { opacity: .4; cursor: default; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 760px); gap: 20px; padding: 20px 16px 60px; align-items: start; }
+  nav { position: sticky; top: 76px; display: grid; gap: 2px; }
+  nav button { display: flex; justify-content: space-between; gap: 8px; text-align: left; border-color: transparent; background: none; }
+  nav button[aria-current="true"] { background: #fff; border-color: var(--line); font-weight: 700; }
+  nav .count { color: #5b6570; font-weight: 400; }
+  main { min-width: 0; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 14px; }
+  .entry-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .entry-head .name { margin-right: auto; font-weight: 600; overflow-wrap: anywhere; }
+  .entry-head button { padding: 4px 10px; font-size: .92rem; }
+  .entry.hidden-entry .name { color: #6b7280; }
+  .tag { font-size: .8rem; border: 1px solid var(--line); border-radius: 99px; padding: 0 8px; margin-left: 6px; font-weight: 400; color: #4b5563; }
+  .fields { display: grid; gap: 14px; margin-top: 14px; }
+  .field label, .field .label { display: block; font-weight: 600; margin-bottom: 3px; }
+  .field .req { color: var(--red); }
+  .field input[type=text], .field input[type=email], .field input[type=url], .field textarea, .field select { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid #8a949e; border-radius: 5px; background: #fff; }
+  .field textarea { min-height: 96px; resize: vertical; }
+  .field.check label { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+  .field.bad input, .field.bad textarea, .field.bad select, .field.bad .pictures { border-color: var(--red); outline: 2px solid var(--red); }
+  .hint { color: #5b6570; font-size: .9rem; margin: 3px 0 0; }
+  .pictures { display: grid; gap: 8px; border: 1px dashed #8a949e; border-radius: 5px; padding: 10px; }
+  .picture { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .picture img { width: 72px; height: 54px; object-fit: cover; border: 1px solid var(--line); }
+  .picture input[type=text] { flex: 1; min-width: 160px; }
+  .pictures > div:last-child, .pictures .file-button { justify-self: start; }
+  .file-button { display: inline-block; }
+  .sub { border-left: 3px solid var(--line); padding-left: 12px; display: grid; gap: 10px; }
+  .notice { background: #fff8db; border: 1px solid #d9b93b; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; }
+  .problems { background: #fee2e2; border: 1px solid var(--red); border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; }
+  .problems button { background: none; border: 0; padding: 2px 0; color: var(--red); text-decoration: underline; text-align: left; }
+  .done { background: #dcfce7; border: 1px solid #15803d; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; }
+  .undo { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #111; color: #fff; border-radius: 8px; padding: 10px 14px; display: flex; gap: 14px; align-items: center; z-index: 5; max-width: calc(100% - 24px); }
+  .undo[hidden] { display: none; }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; font-weight: 600; }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }
+    header { position: static; }
+    nav { position: static; display: flex; flex-wrap: wrap; gap: 6px; }
+    nav button { border-color: var(--line); background: #fff; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Portfolio data form</h1>
+  <label class="file-button">Open my current file<input type="file" id="open" accept=".json,application/json" hidden></label>
+  <button type="button" class="primary" id="download">Download</button>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Sections"></nav>
+  <main>
+    <div id="messages" aria-live="polite"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div class="undo" id="undo" hidden><span></span><button type="button">Undo</button></div>
+<noscript><p style="padding:20px">This form needs JavaScript. Allow it for this file and open it again.</p></noscript>
+<script>
+// The one set of rules for content/portfolio.json.
+// The website checks the file with it, and tools/portfolio-form.html is generated from it,
+// so the form cannot produce a file that the website refuses. Keep this file free of imports.
+
+const VERSION = 2;
+
+const f = (key, label, type = 'text', extra = {}) => ({ key, label, type, ...extra });
+const req = { required: true };
+
+const OBJECTS = [
+  {
+    key: 'person', label: 'About me',
+    fields: [
+      f('name', 'Full name', 'text', req),
+      f('nameBangla', 'Name in Bangla'),
+      f('tagline', 'One-line tagline', 'text', req),
+      f('roles', 'What you are', 'tags', { help: 'Separate with commas. Used in search results.' }),
+      f('email', 'Email', 'email', req),
+      f('location', 'City and country'),
+      f('university', 'University'),
+      f('photo', 'Portrait', 'image', { help: 'A photo on a plain white background works best.' }),
+      f('videoResume', 'Video résumé (YouTube link)', 'url'),
+      f('intro', 'Short introduction', 'longtext'),
+      f('aboutTitle', 'Heading on the About page'),
+      f('story', 'Story', 'longtext', { help: 'Leave an empty line between paragraphs.' }),
+    ],
+  },
+  {
+    key: 'site', label: 'Site settings',
+    fields: [
+      f('url', 'Website address', 'url', req),
+      f('formEndpoint', 'Contact form service address', 'url', {
+        help: 'Optional. A form address from a service such as Formspree or Web3Forms. Empty means the form opens the visitor\'s email app.',
+      }),
+      f('formKey', 'Contact form access key', 'text', { help: 'Only if your form service gives you a key.' }),
+    ],
+  },
+];
+
+const LISTS = [
+  {
+    key: 'achievements', label: 'Achievements', one: 'achievement', title: 'title',
+    fields: [
+      f('title', 'Contest or award name', 'text', req),
+      f('result', 'Result', 'text', { ...req, help: 'For example 1st, 2nd, Finalist.' }),
+      f('date', 'Date', 'date', { ...req, help: 'Year, or year-month, or full date: 2025, 2025-10, 2025-10-21.' }),
+      f('dateLabel', 'Date as you want it shown', 'text', { help: 'Optional, for example Fall 2025.' }),
+      f('organiser', 'Organiser'),
+      f('type', 'Type', 'select', { options: ['contest', 'olympiad', 'recitation', 'academic', 'creator', 'other'] }),
+      f('description', 'What happened', 'longtext'),
+      f('certificate', 'Certificate picture', 'image'),
+      f('photos', 'Prize and event photos', 'photos'),
+      f('link', 'Link to the result', 'url'),
+      f('featured', 'Feature on home page', 'bool'),
+    ],
+  },
+  {
+    key: 'projects', label: 'Projects', one: 'project', title: 'title',
+    fields: [
+      f('title', 'Project name', 'text', req),
+      f('summary', 'One sentence about it'),
+      f('tools', 'Tools used', 'tags', { help: 'Separate with commas.' }),
+      f('year', 'Year'),
+      f('role', 'My part'),
+      f('type', 'Kind of project', 'text', { help: 'For example Robotics. Used for the filter on the Work page.' }),
+      f('drawing', 'Drawing shown when there is no photo', 'select', { options: ['pattern', 'plotter', 'lock', 'head', 'tree', 'battery'] }),
+      f('photos', 'Photos', 'photos'),
+      f('problem', 'The problem', 'longtext'),
+      f('built', 'What you built', 'longtext'),
+      f('wentWrong', 'What went wrong', 'longtext'),
+      f('result', 'The result', 'longtext'),
+      f('compare', 'Before and after pictures', 'compare'),
+      f('video', 'Video (YouTube link)', 'url'),
+      f('code', 'Code link', 'url'),
+      f('demo', 'Demo link', 'url'),
+      f('docs', 'Document link', 'url'),
+      f('featured', 'Feature on home page', 'bool'),
+    ],
+  },
+  {
+    key: 'journey', label: 'Journey', one: 'journey step', title: 'title',
+    fields: [
+      f('period', 'When', 'text', req),
+      f('title', 'Heading', 'text', req),
+      f('text', 'What happened', 'longtext', req),
+      f('drawing', 'Small drawing', 'select', { options: ['pen', 'loop', 'board', 'graph', 'mic', 'flag'] }),
+    ],
+  },
+  {
+    key: 'focus', label: 'What I do', one: 'focus area', title: 'title',
+    fields: [f('title', 'Heading', 'text', req), f('text', 'Two or three sentences', 'longtext', req)],
+  },
+  {
+    key: 'talks', label: 'Talks', one: 'talk', title: 'title',
+    fields: [
+      f('title', 'Talk title', 'text', req),
+      f('event', 'Event'),
+      f('date', 'Date', 'date', req),
+      f('summary', 'Summary', 'longtext'),
+      f('photos', 'Photos', 'photos'),
+      f('slides', 'Slides link', 'url'),
+      f('video', 'Video link', 'url'),
+    ],
+  },
+  {
+    key: 'research', label: 'Research', one: 'research item', title: 'title',
+    fields: [
+      f('title', 'Title', 'text', req),
+      f('status', 'Status', 'text', { help: 'For example In progress, Published.' }),
+      f('summary', 'Summary', 'longtext', req),
+      f('problem', 'Problem', 'longtext'),
+      f('method', 'Method', 'longtext'),
+      f('hardware', 'Hardware', 'longtext'),
+      f('software', 'Software', 'longtext'),
+      f('future', 'Future work', 'longtext'),
+      f('link', 'Link', 'url'),
+    ],
+  },
+  {
+    key: 'videos', label: 'Videos', one: 'video', title: 'title',
+    fields: [
+      f('title', 'Video title', 'text', req),
+      f('url', 'YouTube link', 'url', req),
+      f('date', 'Date', 'date'),
+      f('summary', 'What you did in it', 'longtext'),
+      f('compare', 'Raw frame and graded frame', 'compare'),
+    ],
+  },
+  {
+    key: 'skills', label: 'Skills', one: 'skill group', title: 'title',
+    fields: [
+      f('title', 'Group name', 'text', req),
+      f('items', 'Skills', 'tags', { ...req, help: 'Separate with commas.' }),
+      f('note', 'Proof', 'text', { help: 'Optional, for example: used in my pen plotter firmware.' }),
+    ],
+  },
+  {
+    key: 'education', label: 'Education', one: 'education entry', title: 'title',
+    fields: [
+      f('title', 'Degree or certificate', 'text', req),
+      f('place', 'School or university', 'text', req),
+      f('period', 'Years'),
+      f('detail', 'Grade or detail'),
+    ],
+  },
+  {
+    key: 'experience', label: 'Experience', one: 'experience entry', title: 'title',
+    fields: [
+      f('title', 'Role', 'text', req),
+      f('place', 'Where'),
+      f('period', 'When'),
+      f('detail', 'What you did', 'longtext'),
+    ],
+  },
+  {
+    key: 'participation', label: 'Participation', one: 'participation entry', title: 'title',
+    fields: [
+      f('title', 'Event or competition', 'text', req),
+      f('organiser', 'Organiser'),
+      f('date', 'Date', 'date'),
+      f('detail', 'Detail'),
+      f('certificate', 'Certificate picture', 'image'),
+      f('link', 'Link', 'url'),
+    ],
+  },
+  {
+    key: 'languages', label: 'Languages', one: 'language', title: 'name',
+    fields: [
+      f('name', 'Language', 'text', req),
+      f('level', 'Level', 'select', { options: ['native', 'fluent', 'professional', 'conversational', 'basic'] }),
+    ],
+  },
+  {
+    key: 'profiles', label: 'Coding profiles', one: 'coding profile', title: 'name',
+    fields: [
+      f('name', 'Site name', 'text', req),
+      f('network', 'Site', 'select', { options: ['codeforces', 'vjudge', 'beecrowd', 'github', 'other'] }),
+      f('handle', 'Handle', 'text', req),
+      f('url', 'Profile link', 'url', req),
+      f('solved', 'Problems solved', 'number', { help: 'Codeforces updates itself.' }),
+      f('rating', 'Rating', 'number'),
+      f('checked', 'Date you checked these numbers', 'date'),
+    ],
+  },
+  {
+    key: 'links', label: 'Social links', one: 'link', title: 'label',
+    fields: [f('label', 'Name', 'text', req), f('url', 'Link', 'url', req)],
+  },
+  {
+    key: 'more', label: 'More sections', one: 'section', title: 'heading',
+    fields: [
+      f('heading', 'Section heading', 'text', { ...req, help: 'For example Volunteering.' }),
+      f('entries', 'Entries', 'entries'),
+    ],
+  },
+];
+
+const ENTRY_FIELDS = [
+  f('title', 'Title', 'text', req),
+  f('detail', 'Detail', 'longtext'),
+  f('date', 'Date', 'date'),
+  f('link', 'Link', 'url'),
+];
+
+const IMAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(jpe?g|png|webp|gif|avif)$/i;
+const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+function slug(text) {
+  return String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/g, '');
+}
+
+function isDate(v) {
+  const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(v);
+  if (!m) return false;
+  const [, y, mo, d] = m;
+  if (mo && (+mo < 1 || +mo > 12)) return false;
+  if (d && (+d < 1 || +d > new Date(Date.UTC(+y, +mo, 0)).getUTCDate())) return false;
+  return +y >= 1990 && +y <= 2100;
+}
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const empty = (v) => v === undefined || v === null || (typeof v === 'string' && v.trim() === '')
+  || (Array.isArray(v) && v.length === 0);
+
+// Returns a problem in plain words, or '' when the value is fine.
+function valueProblem(field, v) {
+  switch (field.type) {
+    case 'text': case 'longtext': return typeof v === 'string' ? '' : 'must be text';
+    case 'email': return typeof v === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'is not an email address';
+    case 'url': return typeof v === 'string' && /^(https?:\/\/[^\s]+\.[^\s]+|mailto:[^\s]+@[^\s]+)$/i.test(v) ? '' : 'is not a full link (it should start with https://)';
+    case 'date': return typeof v === 'string' && isDate(v) ? '' : 'is not a date like 2025, 2025-10 or 2025-10-21';
+    case 'number': return Number.isFinite(v) && v >= 0 ? '' : 'must be a number';
+    case 'bool': return typeof v === 'boolean' ? '' : 'must be yes or no';
+    case 'select': return field.options.includes(v) ? '' : `must be one of: ${field.options.join(', ')}`;
+    case 'tags': return Array.isArray(v) && v.every((t) => typeof t === 'string') ? '' : 'must be a list of words';
+    case 'image': return typeof v === 'string' && IMAGE_NAME.test(v) ? '' : 'must be a picture file name such as photo.jpg (no spaces or folders)';
+    case 'photos':
+      return Array.isArray(v) && v.every((p) => isObj(p) && IMAGE_NAME.test(p.file || '')
+        && Object.keys(p).every((k) => k === 'file' || k === 'caption')) ? '' : 'has a photo without a valid file name';
+    case 'compare': {
+      if (!isObj(v) || !Object.keys(v).every((k) => k === 'before' || k === 'after')) return 'must have a before and an after picture';
+      if (!v.before && !v.after) return '';
+      return IMAGE_NAME.test(v.before || '') && IMAGE_NAME.test(v.after || '') ? '' : 'needs both a before and an after picture';
+    }
+    case 'entries': return Array.isArray(v) && v.every(isObj) ? '' : 'must be a list of entries';
+    default: return 'has an unknown type';
+  }
+}
+
+function checkFields(fields, obj, where, add, extraKeys) {
+  const known = new Set([...fields.map((x) => x.key), ...extraKeys]);
+  for (const k of Object.keys(obj)) {
+    if (!known.has(k)) add(k, `${where} has an unknown field "${k}". Check the spelling.`);
+  }
+  for (const field of fields) {
+    const v = obj[field.key];
+    if (empty(v)) {
+      if (field.required) add(field.key, `${where} has no ${field.label.toLowerCase()}.`);
+      continue;
+    }
+    const problem = valueProblem(field, v);
+    if (problem) add(field.key, `${where}: "${field.label}" ${problem}.`);
+  }
+}
+
+// Returns a list of problems: [{ section, index, field, message }]. An empty list means the file is good.
+function validate(data) {
+  const errors = [];
+  const push = (section, index, field, message) => errors.push({ section, index, field, message });
+  if (!isObj(data)) return [{ section: '', index: -1, field: '', message: 'The file is not a portfolio file.' }];
+  if (data.version !== VERSION) push('', -1, 'version', `This file is version ${data.version ?? 'unknown'}; the site needs version ${VERSION}.`);
+  if (!isDate(String(data.updated || ''))) push('', -1, 'updated', 'The "updated" date is missing.');
+  const top = new Set(['version', 'updated', ...OBJECTS.map((s) => s.key), ...LISTS.map((s) => s.key)]);
+  for (const k of Object.keys(data)) if (!top.has(k)) push('', -1, k, `Unknown section "${k}". Check the spelling.`);
+
+  for (const section of OBJECTS) {
+    const obj = data[section.key];
+    if (!isObj(obj)) { push(section.key, -1, '', `The "${section.label}" part is missing.`); continue; }
+    checkFields(section.fields, obj, section.label, (field, msg) => push(section.key, -1, field, msg), []);
+  }
+
+  for (const section of LISTS) {
+    const list = data[section.key];
+    if (list === undefined) continue;
+    if (!Array.isArray(list)) { push(section.key, -1, '', `"${section.label}" must be a list.`); continue; }
+    const seen = new Set();
+    list.forEach((item, index) => {
+      const One = section.one[0].toUpperCase() + section.one.slice(1);
+      const where = `${One} ${index + 1}`;
+      const add = (field, msg) => push(section.key, index, field, msg);
+      if (!isObj(item)) { add('', `${where} is not valid.`); return; }
+      if (typeof item.id !== 'string' || !ID.test(item.id)) add('id', `${where} has a missing or invalid id.`);
+      else if (seen.has(item.id)) add('id', `${where} has the same id as an earlier one ("${item.id}").`);
+      seen.add(item.id);
+      if (item.hidden !== undefined && typeof item.hidden !== 'boolean') add('hidden', `${where}: "hidden" must be yes or no.`);
+      checkFields(section.fields, item, where, add, ['id', 'hidden']);
+      if (section.key === 'more' && Array.isArray(item.entries)) {
+        item.entries.forEach((entry, i) => {
+          if (isObj(entry)) checkFields(ENTRY_FIELDS, entry, `${where}, entry ${i + 1}`, add, []);
+        });
+      }
+    });
+  }
+  return errors;
+}
+
+// Every picture file name the data refers to.
+function imagesUsed(data) {
+  const out = [];
+  const add = (name, where) => { if (name) out.push({ name, where }); };
+  add(data.person?.photo, 'About me');
+  for (const section of LISTS) {
+    for (const [i, item] of (data[section.key] || []).entries()) {
+      const where = `${section.one} ${i + 1}`;
+      for (const field of section.fields) {
+        const v = item[field.key];
+        if (!v) continue;
+        if (field.type === 'image') add(v, where);
+        if (field.type === 'photos') v.forEach((p) => add(p.file, where));
+        if (field.type === 'compare') { add(v.before, where); add(v.after, where); }
+      }
+    }
+  }
+  return out;
+}
+
+function emptyData(today) {
+  const data = { version: VERSION, updated: today, person: {}, site: {} };
+  for (const s of LISTS) data[s.key] = [];
+  return data;
+}
+
+const BUILT_IN = {"version":2,"updated":"2026-12-25","person":{"name":"Arghya Deb Sikder","nameBangla":"অর্ঘ্য দেব সিকদার","tagline":"Solving problems with mathematics, code, intelligent engineering and AI.","roles":["Competitive Programmer","Math Lover","Video Editor"],"email":"arghyadebsikder@gmail.com","location":"Dhaka, Bangladesh","university":"Daffodil International University","photo":"portrait.webp","videoResume":"https://youtu.be/Ehj430Phkn0","intro":"I bridge the gap between abstract theory and physical tech. I started out pushing my limits in competitive programming and mathematics, and my passion really clicked when I brought that logic into embedded systems and robotics. I love building high-performance software that directly interacts with the real world.","aboutTitle":"Powered by logic, driven by curiosity","story":"I'm Arghya Deb Sikder, a Computer Science & Engineering undergraduate who fell in love with problem solving the day a for-loop first obeyed me. Since then, that same curiosity has pulled me across three worlds that rarely meet: competitive programming & mathematics, embedded systems & robotics, and video editing.\n\nIn contests, I chase the feeling of an Accepted verdict earned by the right insight, not brute force. As a math lover, I enjoy the elegance behind every algorithm. That discipline of thinking in complexity budgets and edge cases carries directly into my hardware work, where a robot doesn't forgive sloppy logic: PID loops, interrupt timing, and sensor noise all demand the same rigor as a rated round.\n\nVideo Editing is where logic meets storytelling; mastering its pacing directly improved how I communicate complex technical ideas.\n\nWhat makes me different is the loop between these worlds: mathematics sharpens my algorithms, algorithms make my robots smarter, and video editing makes my engineering understandable. My goal is to grow into a research-minded engineer building intelligent physical systems."},"site":{"url":"https://www.arghya.online","formEndpoint":"","formKey":""},"achievements":[{"id":"diu-dor-poster-2026","title":"DIU-DoR Poster Presentation 2026","result":"Award","date":"2026-05-13","organiser":"Division of Research, Daffodil International University","type":"academic","description":"Certificate of Achievement for the poster presentation.","certificate":"cert-diu-dor-poster-2026.webp","featured":true},{"id":"diu-take-off-2025","title":"DIU Take-off Programming Contest","result":"2nd","date":"2025","dateLabel":"Fall 2025","organiser":"Daffodil International University","type":"contest","description":"2nd position in the main round.","certificate":"cert-takeoff-main-fall-2025.webp","featured":true},{"id":"diu-math-olympiad-2025","title":"DIU Mathematics Olympiad","result":"8th","date":"2025-08-03","dateLabel":"Summer 2025","organiser":"Daffodil International University","type":"olympiad","description":"Organised by the DIU Mathematical Society with the Faculty of Science and Information Technology, held on 3 August 2025.","certificate":"cert-diu-math-olympiad-summer-2025.webp","featured":true},{"id":"diu-code-trap-2025","title":"DIU CodeTrap Programming Contest","result":"6th","date":"2025","dateLabel":"Summer 2025","organiser":"Daffodil International University","type":"contest","description":"6th rank, solving 4 problems.","certificate":"cert-codetrap-summer-2025.webp","featured":true},{"id":"diu-take-off-summer-2025","title":"DIU Take-off Programming Contest","result":"2nd","date":"2025","dateLabel":"Summer 2025","organiser":"Daffodil International University","type":"contest","description":"1st runner-up in preliminary slot B.","certificate":"cert-takeoff-prelim-summer-2025.webp","featured":true},{"id":"poem-recitation-2023","title":"Poem Recitation, National Education Week","result":"1st","date":"2023","dateLabel":"","organiser":"","type":"recitation","featured":true}],"projects":[{"id":"pen-plotter","title":"2D Pen Plotter","summary":"A plotter that grew out of my Arduino experiments. It can do my assignments for me.","tools":["Arduino"],"drawing":"plotter","featured":true},{"id":"smart-attendance-locker","title":"Smart Attendance and Locker System","drawing":"lock","featured":true},{"id":"facial-beauty-robotic-head","title":"Facial Beauty Recognizing Robotic Head","drawing":"head","featured":true},{"id":"e-rickshaw-battery-monitor","title":"Smart Battery Monitoring System for e-Rickshaw","drawing":"battery","featured":true},{"id":"anti-deforestation","title":"Anti-Deforestation System","drawing":"tree","featured":false}],"journey":[{"id":"learning-programming","period":"The beginning","title":"Learning Programming","text":"First lines of C, discovering that logic, patiently arranged, becomes the power.","drawing":"loop"},{"id":"arduino-projects","period":"Hardware era","title":"Arduino Projects","text":"Blinking LEDs became sensors, servos, and eventually a 2D pen plotter that can do my assignments for me.","drawing":"board"},{"id":"competitive-programming","period":"Contest era","title":"Competitive Programming","text":"From Beecrowd to Vjudge and Codeforces 500+ problem solved!","drawing":"graph"},{"id":"research-and-talks","period":"Now","title":"Research & Talks","text":"Sharing knowledge through campus presentations and exploring undergraduate research directions.","drawing":"mic"},{"id":"future-goals","period":"Next","title":"Future Goals","text":"Intelligent physical systems, published research, and clean engineering videos.","drawing":"flag"}],"focus":[{"id":"programming-and-math","title":"Competitive Programming & Math","text":"Aiming for rank #1: relentless solving, a deep love for mathematics, and a battle-tested C++ template library."},{"id":"embedded-and-robotics","title":"Embedded & Robotics","text":"Worked with Arduino, ESP32, Raspberry Pi, STM32, and various sensors and actuators to build autonomous systems."},{"id":"video-editing","title":"Video Editing","text":"Editing clean, high-energy videos with beat-matched cuts, color grading, and sound design."},{"id":"future","title":"Future Goals","text":"Research in intelligent robotics and sharing what I learn along the way."}],"talks":[],"research":[],"videos":[],"skills":[{"id":"languages-and-problem-solving","title":"Languages and problem solving","items":["C / C++","Java","Python","Data Structures & Algorithms","Mathematics","Contest Strategy"]},{"id":"embedded-and-robotics","title":"Embedded and robotics","items":["Arduino","ESP32","Raspberry Pi","Circuit Design","Sensor Integration"]},{"id":"media-and-tools","title":"Media and tools","items":["Video Editing (DaVinci Resolve Studio)","Photo Editing (Canva)"]},{"id":"also","title":"Also","items":["Leadership","Teamwork","Public Speaking","Recitation"]}],"education":[{"id":"bsc-cse","title":"B.Sc. in Computer Science and Engineering","place":"Daffodil International University","detail":"CGPA 3.50 / 4.00"},{"id":"hsc","title":"Higher Secondary School Certificate, Science","place":"Mohammadpur Government College, Dhaka","detail":"GPA 5.0 / 5.0"},{"id":"ssc","title":"Secondary School Certificate, Science","place":"Bhola Government High School, Bhola","detail":"GPA 5.0 / 5.0"}],"experience":[],"participation":[{"id":"icadhi-2026-idea","title":"Idea Competition, IEEE International Congress on AI & Digital Health Innovation (ICADHI 2026)","date":"2026-06-15","organiser":"IEEE","detail":"Presented an idea on 15 and 16 June 2026 at Daffodil International University.","certificate":"cert-icadhi-2026.webp"},{"id":"wice-2026","title":"8th World Invention Competition and Exhibition 2026, Bangladesh National Round","date":"2026-05-09","organiser":"Dreams of Bangladesh","detail":"Project display, university group, at Northern University.","certificate":"cert-wice-2026.webp"},{"id":"diu-ai-project-2026","title":"DIU AI Project Competition","date":"2026","organiser":"Daffodil International University"},{"id":"numo-2025","title":"16th National Undergraduate Mathematics Olympiad 2025","date":"2025-11-21","organiser":"Bangladesh Mathematical Society and A F Mujibur Rahman Foundation","detail":"Contestant in the Dhaka North Region.","certificate":"cert-numo-2025.webp"},{"id":"mgc-carnival-2023","title":"1st MGC Science & Tech Carnival 2023","date":"2023-02-07","organiser":"Mohammadpur Government College","certificate":"cert-mgc-carnival-2023.webp"},{"id":"cultural-fest-2023","title":"Poem recitation, National Cultural Fest 2023","date":"2023","organiser":"Birshreshtha Munshi Abdur Rouf Public College","certificate":"cert-cultural-fest-2023.webp"},{"id":"red-crescent-first-aid-2017","title":"Basic and First Aid Training","date":"2017-05-02","organiser":"Bangladesh Red Crescent Society, Bhola Unit","detail":"Completed the training held from 2 to 4 May 2017.","certificate":"cert-red-crescent-first-aid-2017.webp"}],"languages":[{"id":"bangla","name":"Bangla","level":"native"},{"id":"english","name":"English","level":"fluent"},{"id":"hindi","name":"Hindi","level":"fluent"}],"profiles":[{"id":"codeforces","name":"Codeforces","network":"codeforces","handle":"arghyadebsikder","url":"https://codeforces.com/profile/arghyadebsikder","solved":96,"rating":872,"checked":"2026-12-25"},{"id":"vjudge","name":"VJudge","network":"vjudge","handle":"arghyadeb","url":"https://vjudge.net/user/arghyadeb","solved":237,"checked":"2026-12-25"},{"id":"beecrowd","name":"Beecrowd","network":"beecrowd","handle":"1141274","url":"https://judge.beecrowd.com/en/profile/1141274"},{"id":"github","name":"GitHub","network":"github","handle":"arghyadebsikder","url":"https://github.com/arghyadebsikder"}],"links":[{"id":"github","label":"GitHub","url":"https://github.com/arghyadebsikder"},{"id":"linkedin","label":"LinkedIn","url":"https://www.linkedin.com/in/arghyadebsikder/"},{"id":"youtube","label":"YouTube","url":"https://www.youtube.com/@arghyadebsikder/"},{"id":"facebook","label":"Facebook","url":"https://www.facebook.com/arghyadebsikder/"},{"id":"telegram","label":"Telegram","url":"https://t.me/arghyadebsikder/"}],"more":[]};
+// The data form. VERSION, OBJECTS, LISTS, ENTRY_FIELDS, validate, imagesUsed, slug come from the site's rules.
+(() => {
+  const DRAFT = 'portfolio-form-draft';
+  const $ = (s) => document.querySelector(s);
+  const clone = (v) => JSON.parse(JSON.stringify(v));
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+  const ORDER = ['person', 'journey', 'focus', 'achievements', 'projects', 'talks', 'research', 'videos', 'skills', 'education', 'experience', 'participation', 'languages', 'profiles', 'links', 'more', 'site'];
+  const SECTIONS = ORDER.map((key) => OBJECTS.find((s) => s.key === key) || LISTS.find((s) => s.key === key));
+  const isList = (s) => LISTS.includes(s);
+
+  let data = fill(clone(BUILT_IN));
+  let current = 'person';
+  let openEntry = null;           // the entry object being edited
+  let dirty = false;
+  let draftTime = null;
+  const pictures = new Map();     // file name -> Blob, pictures added in this form
+
+  function fill(d) {
+    for (const s of OBJECTS) d[s.key] ||= {};
+    for (const s of LISTS) d[s.key] ||= [];
+    d.version = VERSION;
+    return d;
+  }
+
+  // Small helper to build elements without ever putting typed text into HTML.
+  function el(tag, props = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else if (k === 'class') node.className = v;
+      else if (k in node && k !== 'list') node[k] = v;
+      else node.setAttribute(k, v);
+    }
+    node.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+    return node;
+  }
+
+  /* ---------- remembering unfinished work ---------- */
+
+  let db = null;
+  const idb = new Promise((resolve) => {
+    try {
+      const req = indexedDB.open('portfolio-form', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('pictures');
+      req.onsuccess = () => resolve((db = req.result));
+      req.onerror = () => resolve(null);
+    } catch { resolve(null); }
+  });
+  const store = (mode) => db.transaction('pictures', mode).objectStore('pictures');
+  const rememberPicture = (name, blob) => idb.then(() => db && store('readwrite').put(blob, name));
+  const forgetPictures = () => idb.then(() => db && store('readwrite').clear());
+  const recallPictures = () => idb.then(() => new Promise((resolve) => {
+    if (!db) return resolve();
+    const req = store('readonly').openCursor();
+    req.onsuccess = () => {
+      const c = req.result;
+      if (!c) return resolve();
+      pictures.set(c.key, c.value);
+      c.continue();
+    };
+    req.onerror = () => resolve();
+  }));
+
+  function save() {
+    dirty = true;
+    try { localStorage.setItem(DRAFT, JSON.stringify({ at: new Date().toISOString(), data })); } catch {}
+  }
+  function clearDraft() {
+    try { localStorage.removeItem(DRAFT); } catch {}
+    forgetPictures();
+  }
+
+  /* ---------- pictures ---------- */
+
+  const previews = new Map();
+  const preview = (name) => {
+    if (!pictures.has(name)) return null;
+    if (!previews.has(name)) previews.set(name, URL.createObjectURL(pictures.get(name)));
+    return previews.get(name);
+  };
+
+  // Shrinks a picture to at most 1600 px, saves it as a small WebP (JPG where the browser cannot) and gives it a clean name.
+  async function addPicture(file) {
+    let bitmap;
+    try { bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch { alert(`"${file.name}" could not be read as a picture. Use a JPG, PNG or WEBP file.`); return null; }
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = el('canvas', { width: Math.round(bitmap.width * scale), height: Math.round(bitmap.height * scale) });
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const toBlob = (type, quality) => new Promise((r) => canvas.toBlob(r, type, quality));
+    let blob = await toBlob('image/webp', 0.82);
+    // Safari cannot write WebP from a canvas and hands back a PNG instead.
+    if (!blob || blob.type !== 'image/webp') blob = await toBlob('image/jpeg', 0.84);
+    const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+    const base = slug(file.name.replace(/\.[^.]+$/, '')) || 'picture';
+    const used = new Set([...pictures.keys(), ...imagesUsed(data).map((i) => i.name)]);
+    let name = `${base}.${ext}`;
+    for (let i = 2; used.has(name); i++) name = `${base}-${i}.${ext}`;
+    pictures.set(name, blob);
+    rememberPicture(name, blob);
+    return name;
+  }
+
+  function picker(label, multiple, onPick) {
+    const input = el('input', {
+      type: 'file', accept: 'image/*', multiple, hidden: true,
+      onchange: async () => {
+        for (const file of input.files) {
+          const name = await addPicture(file);
+          if (name) onPick(name);
+        }
+        save(); render();
+      },
+    });
+    return el('label', { class: 'file-button' }, label, input);
+  }
+
+  const thumb = (name) => preview(name)
+    ? el('img', { src: preview(name), alt: '' })
+    : el('span', { class: 'hint' }, 'On your site:');
+
+  /* ---------- one field ---------- */
+
+  function fieldRow(field, obj, key) {
+    const id = `f-${key}-${field.key}`;
+    const row = el('div', { class: 'field', 'data-field': field.key });
+    const set = (v) => {
+      if (v === '' || v === undefined || (Array.isArray(v) && !v.length)) delete obj[field.key];
+      else obj[field.key] = v;
+      row.classList.remove('bad');
+      save();
+    };
+    const title = () => [field.label, field.required ? el('span', { class: 'req' }, ' (needed)') : null];
+    const value = obj[field.key];
+
+    if (field.type === 'bool') {
+      row.classList.add('check');
+      row.append(el('label', {}, el('input', { type: 'checkbox', checked: !!value, onchange: (e) => set(e.target.checked || '') }), field.label));
+      return row;
+    }
+
+    const labelled = ['image', 'photos', 'compare', 'entries'].includes(field.type)
+      ? el('span', { class: 'label' }, title())
+      : el('label', { htmlFor: id }, title());
+    row.append(labelled);
+
+    if (field.type === 'longtext') {
+      row.append(el('textarea', { id, value: value || '', oninput: (e) => set(e.target.value) }));
+    } else if (field.type === 'select') {
+      row.append(el('select', { id, onchange: (e) => set(e.target.value) },
+        el('option', { value: '' }, 'Choose'),
+        field.options.map((o) => el('option', { value: o, selected: o === value }, o[0].toUpperCase() + o.slice(1)))));
+    } else if (field.type === 'tags') {
+      row.append(el('input', { id, type: 'text', value: (value || []).join(', '), oninput: (e) => set(e.target.value.split(',').map((t) => t.trim()).filter(Boolean)) }));
+    } else if (field.type === 'number') {
+      row.append(el('input', { id, type: 'text', inputMode: 'numeric', value: value ?? '', oninput: (e) => { const t = e.target.value.trim(); set(t === '' ? '' : Number.isFinite(+t) ? +t : t); } }));
+    } else if (field.type === 'image') {
+      const box = el('div', { class: 'pictures' });
+      if (value) box.append(el('div', { class: 'picture' }, thumb(value), el('span', {}, value), el('button', { type: 'button', onclick: () => { set(''); render(); } }, 'Remove')));
+      box.append(el('div', {}, picker(value ? 'Choose another picture' : 'Choose a picture', false, (name) => set(name))));
+      row.append(box);
+    } else if (field.type === 'photos') {
+      const box = el('div', { class: 'pictures' });
+      (value || []).forEach((photo, i) => box.append(el('div', { class: 'picture' },
+        thumb(photo.file), el('span', {}, photo.file),
+        el('input', { type: 'text', placeholder: 'Caption: what the picture shows', 'aria-label': `Caption for ${photo.file}`, value: photo.caption || '', oninput: (e) => { if (e.target.value) photo.caption = e.target.value; else delete photo.caption; save(); } }),
+        el('button', { type: 'button', disabled: i === 0, onclick: () => { [value[i - 1], value[i]] = [value[i], value[i - 1]]; save(); render(); } }, 'Up'),
+        el('button', { type: 'button', onclick: () => { set(value.filter((_, j) => j !== i)); render(); } }, 'Remove'))));
+      box.append(el('div', {}, picker('Add pictures', true, (name) => { obj[field.key] = [...(obj[field.key] || []), { file: name }]; })));
+      row.append(box);
+    } else if (field.type === 'compare') {
+      const box = el('div', { class: 'pictures' });
+      for (const side of ['before', 'after']) {
+        const name = value?.[side];
+        const put = (v) => {
+          const next = { ...(obj[field.key] || {}) };
+          if (v) next[side] = v; else delete next[side];
+          set(Object.keys(next).length ? next : '');
+        };
+        box.append(el('div', { class: 'picture' }, el('strong', {}, side === 'before' ? 'Before' : 'After'), name ? thumb(name) : null, name ? el('span', {}, name) : null,
+          picker(name ? 'Change' : 'Choose a picture', false, put), name ? el('button', { type: 'button', onclick: () => { put(''); render(); } }, 'Remove') : null));
+      }
+      row.append(box);
+    } else if (field.type === 'entries') {
+      const box = el('div', { class: 'sub' });
+      (value || []).forEach((entry, i) => box.append(el('div', { class: 'card' },
+        el('div', { class: 'fields', style: 'margin:0' }, ENTRY_FIELDS.map((f) => fieldRow(f, entry, `${key}-${i}`)),
+          el('div', {}, el('button', { type: 'button', class: 'danger', onclick: () => { if (confirm('Delete this entry?')) { set(value.filter((_, j) => j !== i)); render(); } } }, 'Delete entry'))))));
+      box.append(el('div', {}, el('button', { type: 'button', onclick: () => { obj[field.key] = [...(obj[field.key] || []), {}]; save(); render(); } }, 'Add an entry')));
+      row.append(box);
+    } else {
+      // text, email, url, date
+      const placeholder = field.type === 'date' ? '2026-03-15, 2026-03 or 2026' : field.type === 'url' ? 'https://' : '';
+      row.append(el('input', { id, type: field.type === 'email' ? 'email' : field.type === 'url' ? 'url' : 'text', placeholder, value: value ?? '', oninput: (e) => set(e.target.value.trim() === '' ? '' : e.target.value) }));
+    }
+    if (field.help) row.append(el('p', { class: 'hint' }, field.help));
+    return row;
+  }
+
+  /* ---------- sections ---------- */
+
+  const nameOf = (section, item) => item[section.title] || `New ${section.one}`;
+
+  function uniqueId(section, item) {
+    const base = slug(item[section.title]) || section.key.replace(/s$/, '');
+    const used = new Set(data[section.key].filter((x) => x !== item).map((x) => x.id));
+    let id = base;
+    for (let i = 2; used.has(id); i++) id = `${base}-${i}`;
+    return id;
+  }
+
+  let removed = null, undoTimer = 0;
+  function remove(section, index) {
+    const item = data[section.key][index];
+    if (!confirm(`Delete "${nameOf(section, item)}"?`)) return;
+    data[section.key].splice(index, 1);
+    removed = { section, index, item };
+    save(); render();
+    const bar = $('#undo');
+    bar.querySelector('span').textContent = `Deleted "${nameOf(section, item)}".`;
+    bar.hidden = false;
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => (bar.hidden = true), 12000);
+  }
+  $('#undo button').addEventListener('click', () => {
+    if (!removed) return;
+    data[removed.section.key].splice(removed.index, 0, removed.item);
+    current = removed.section.key;
+    removed = null;
+    $('#undo').hidden = true;
+    save(); render();
+  });
+
+  function listView(section) {
+    const list = data[section.key];
+    const swap = (i, j) => { [list[i], list[j]] = [list[j], list[i]]; save(); render(); };
+    return [
+      el('div', { class: 'card' },
+        el('h2', {}, section.label),
+        el('p', { class: 'hint' }, list.length ? 'Entries with a date are shown newest first. Everything else keeps the order you give it here.' : 'Nothing here yet. A section with no entries does not appear on the site.'),
+        el('button', {
+          type: 'button', class: 'primary', onclick: () => {
+            const item = {};
+            list.unshift(item);
+            openEntry = item;
+            save(); render();
+            $('#view input, #view textarea')?.focus();
+          },
+        }, `Add ${section.one}`)),
+      list.map((item, i) => {
+        const isOpen = item === openEntry;
+        return el('div', { class: `card entry${item.hidden ? ' hidden-entry' : ''}`, 'data-index': i },
+          el('div', { class: 'entry-head' },
+            el('span', { class: 'name' }, nameOf(section, item), item.hidden ? el('span', { class: 'tag' }, 'Hidden') : null, item.featured ? el('span', { class: 'tag' }, 'On home page') : null),
+            el('button', { type: 'button', 'aria-expanded': String(isOpen), onclick: () => { openEntry = isOpen ? null : item; render(); } }, isOpen ? 'Close' : 'Edit'),
+            el('button', { type: 'button', disabled: i === 0, onclick: () => swap(i, i - 1) }, 'Up'),
+            el('button', { type: 'button', disabled: i === list.length - 1, onclick: () => swap(i, i + 1) }, 'Down'),
+            el('button', { type: 'button', onclick: () => { if (item.hidden) delete item.hidden; else item.hidden = true; save(); render(); } }, item.hidden ? 'Show' : 'Hide for now'),
+            el('button', { type: 'button', class: 'danger', onclick: () => remove(section, i) }, 'Delete')),
+          isOpen ? el('div', { class: 'fields' }, section.fields.map((f) => fieldRow(f, item, `${section.key}-${i}`))) : null);
+      }),
+    ];
+  }
+
+  function missing() {
+    const out = [];
+    const list = (items) => items.map((x) => x.title).join(', ');
+    const shown = (key) => data[key].filter((x) => !x.hidden);
+    const p = shown('projects');
+    const noPhoto = p.filter((x) => !x.photos?.length);
+    const noText = p.filter((x) => !x.summary || !(x.built || x.problem));
+    const noProof = shown('achievements').filter((x) => !x.certificate);
+    if (noPhoto.length) out.push(`Photos for: ${list(noPhoto)}.`);
+    if (noText.length) out.push(`Description for: ${list(noText)}.`);
+    if (noProof.length) out.push(`Certificate pictures for: ${list(noProof)}.`);
+    const noNumber = shown('profiles').filter((x) => ['vjudge', 'beecrowd'].includes(x.network) && x.solved === undefined);
+    if (noNumber.length) out.push(`Solved count for: ${noNumber.map((x) => x.name).join(', ')}.`);
+    if (!data.site.formEndpoint) out.push('A contact form service address (Site settings). Until then the form opens the visitor’s email app.');
+    return out;
+  }
+
+  function render() {
+    const nav = $('#nav');
+    nav.replaceChildren(...SECTIONS.map((s) => el('button', {
+      type: 'button', 'aria-current': String(s.key === current), 'data-section': s.key,
+      onclick: () => { current = s.key; openEntry = null; render(); window.scrollTo(0, 0); },
+    }, el('span', {}, s.label), isList(s) && data[s.key].length ? el('span', { class: 'count' }, String(data[s.key].length)) : null)));
+
+    const section = SECTIONS.find((s) => s.key === current);
+    const view = $('#view');
+    const gaps = missing();
+    view.replaceChildren(...[
+      isList(section) ? listView(section) : el('div', { class: 'card' }, el('h2', {}, section.label), el('div', { class: 'fields' }, section.fields.map((f) => fieldRow(f, data[section.key], section.key)))),
+      current === 'person' && gaps.length ? el('div', { class: 'card' }, el('strong', {}, 'Still missing on your site'), el('ul', {}, gaps.map((g) => el('li', {}, g)))) : null,
+    ].flat(Infinity).filter(Boolean));
+  }
+
+  function message(kind, ...children) {
+    $('#messages').replaceChildren(el('div', { class: kind }, ...children));
+  }
+
+  /* ---------- check and download ---------- */
+
+  function prepared() {
+    const out = clone(data);
+    out.updated = today();
+    for (const s of LISTS) {
+      out[s.key].forEach((item, i) => {
+        if (!item.id) item.id = data[s.key][i].id = uniqueId(s, data[s.key][i]);
+      });
+      if (s.key === 'more') out.more.forEach((m) => { if (m.entries) m.entries = m.entries.filter((e) => Object.keys(e).length); });
+    }
+    // Sections and ids first, so the file stays readable.
+    const ordered = { version: VERSION, updated: out.updated, person: out.person, site: out.site };
+    for (const s of LISTS) ordered[s.key] = out[s.key].map(({ id, ...rest }) => ({ id, ...rest }));
+    return ordered;
+  }
+
+  function jump(problem) {
+    const section = SECTIONS.find((s) => s.key === problem.section);
+    if (!section) return;
+    current = section.key;
+    openEntry = isList(section) ? data[section.key][problem.index] : null;
+    render();
+    const scope = isList(section) ? document.querySelector(`.entry[data-index="${problem.index}"]`) : $('#view');
+    const row = scope?.querySelector(`[data-field="${problem.field}"]`) || scope;
+    if (!row) return;
+    row.classList.add('bad');
+    row.scrollIntoView({ block: 'center' });
+    row.querySelector('input, textarea, select, button')?.focus({ preventScroll: true });
+  }
+
+  function download(name, blob) {
+    const a = el('a', { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+
+  // A minimal ZIP writer (stored, not compressed: the pictures are already compressed).
+  const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc32 = (bytes) => { let c = 0xffffffff; for (const b of bytes) c = CRC[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function zip(files) {
+    const parts = [], central = [];
+    let offset = 0;
+    const now = new Date();
+    const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    const header = (size, values) => {
+      const view = new DataView(new ArrayBuffer(size));
+      let at = 0;
+      for (const [bytes, v] of values) { bytes === 4 ? view.setUint32(at, v, true) : view.setUint16(at, v, true); at += bytes; }
+      return new Uint8Array(view.buffer);
+    };
+    for (const [path, bytes] of files) {
+      const name = new TextEncoder().encode(path);
+      const crc = crc32(bytes);
+      parts.push(header(30, [[4, 0x04034b50], [2, 20], [2, 0x0800], [2, 0], [2, time], [2, date], [4, crc], [4, bytes.length], [4, bytes.length], [2, name.length], [2, 0]]), name, bytes);
+      central.push(header(46, [[4, 0x02014b50], [2, 20], [2, 20], [2, 0x0800], [2, 0], [2, time], [2, date], [4, crc], [4, bytes.length], [4, bytes.length], [2, name.length], [2, 0], [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]), name);
+      offset += 30 + name.length + bytes.length;
+    }
+    const size = central.reduce((a, p) => a + p.length, 0);
+    const end = header(22, [[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, size], [4, offset], [2, 0]]);
+    return new Blob([...parts, ...central, end], { type: 'application/zip' });
+  }
+
+  $('#download').addEventListener('click', async () => {
+    const out = prepared();
+    const errors = validate(out);
+    if (errors.length) {
+      message('problems', el('strong', {}, `Fix ${errors.length === 1 ? 'this' : `these ${errors.length} things`} before downloading:`),
+        el('ul', {}, errors.map((e) => el('li', {}, el('button', { type: 'button', onclick: () => jump(e) }, e.message)))));
+      window.scrollTo(0, 0);
+      return;
+    }
+    const json = JSON.stringify(out, null, 2) + '\n';
+    const added = [...new Set(imagesUsed(out).map((i) => i.name))].filter((n) => pictures.has(n));
+    if (!added.length) {
+      download('portfolio.json', new Blob([json], { type: 'application/json' }));
+      message('done', el('strong', {}, 'portfolio.json is in your Downloads folder. '), 'On GitHub, open the content folder, choose "Add file", then "Upload files", and drop it there. The site rebuilds by itself.');
+    } else {
+      const files = [['content/portfolio.json', new TextEncoder().encode(json)]];
+      for (const name of added) files.push([`content/images/${name}`, new Uint8Array(await pictures.get(name).arrayBuffer())]);
+      download('portfolio-update.zip', zip(files));
+      message('done', el('strong', {}, `portfolio-update.zip is in your Downloads folder, with ${added.length} new ${added.length === 1 ? 'picture' : 'pictures'}. `),
+        'Unzip it. On GitHub, open your repository, choose "Add file", then "Upload files", and drag the whole content folder in. The site rebuilds by itself.');
+    }
+    dirty = false;
+    window.scrollTo(0, 0);
+  });
+
+  $('#open').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (dirty && !confirm('Replace what is in the form with this file? Changes you have not downloaded will be lost.')) return;
+    try {
+      const opened = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+      if (!opened || typeof opened !== 'object' || !opened.person) throw new Error('not a portfolio file');
+      if (opened.version !== VERSION) {
+        message('problems', el('strong', {}, `That file is in the old format, so it was not opened. Choose content/portfolio.json.`));
+        return;
+      }
+      data = fill(opened);
+      pictures.clear();
+      clearDraft();
+      dirty = false;
+      current = 'person';
+      openEntry = null;
+      render();
+      message('done', `Opened ${file.name}.`);
+    } catch {
+      message('problems', el('strong', {}, `${file.name} could not be read. Choose content/portfolio.json.`));
+    }
+  });
+
+  addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+
+  // Unfinished work from last time.
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT) || 'null');
+    if (draft?.data?.version === VERSION) { data = fill(draft.data); draftTime = new Date(draft.at); }
+  } catch {}
+  render();
+  if (draftTime) {
+    recallPictures().then(render);
+    message('notice', `Showing your unfinished work from ${draftTime.toLocaleString()}. The downloaded file is still the only real copy. `,
+      el('button', {
+        type: 'button', onclick: () => {
+          if (!confirm('Throw away the unfinished work and start from the built-in copy?')) return;
+          clearDraft(); data = fill(clone(BUILT_IN)); pictures.clear(); dirty = false; openEntry = null;
+          $('#messages').replaceChildren(); render();
+        },
+      }, 'Discard it'));
+  }
+})();
+
+</script>
+</body>
+</html>

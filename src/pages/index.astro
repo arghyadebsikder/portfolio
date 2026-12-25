@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import BuildOverlay from '../components/BuildOverlay.astro';
+import Hero from '../sections/Hero.astro';
+import Work from '../sections/Work.astro';
+import Achievements from '../sections/Achievements.astro';
+import Solving from '../sections/Solving.astro';
+import Journey from '../sections/Journey.astro';
+import VideoResume from '../sections/VideoResume.astro';
+import { loadData } from '../lib/data';
+
+const data = loadData();
+const { person } = data;
+const title = `${person.name}${person.roles?.length ? ` | ${person.roles.join(', ')}` : ''}`;
+const description = `${person.name}${person.nameBangla ? ` (${person.nameBangla})` : ''}: ${person.tagline}${person.university ? ` Student at ${person.university}.` : ''}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: person.name,
+  alternateName: person.nameBangla,
+  url: data.site.url,
+};
+// Addresses from the old one-page site.
+const moved = {
+  '#skills': '/about/#skills',
+  '#research': data.research.length ? '/research/' : '/about/',
+  '#presentations': data.talks.length ? '/talks/' : '/about/',
+};
+---
+<Base page="home" path="/" title={title} description={description} jsonLd={jsonLd}>
+  <script is:inline define:vars={{ moved }}>
+    if (moved[location.hash]) location.replace(moved[location.hash]);
+  </script>
+  <Hero />
+  {data.projects.length > 0 && <Work />}
+  {data.achievements.length > 0 && <Achievements />}
+  <Solving />
+  <Journey />
+  <VideoResume />
+  <BuildOverlay slot="overlay" />
+</Base>

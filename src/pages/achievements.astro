@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import AwardSheet from '../components/AwardSheet.astro';
+import Viewer from '../components/Viewer.astro';
+import { loadData } from '../lib/data';
+import { formatDate, paragraphs, year } from '../lib/format';
+
+const { achievements, participation, person } = loadData();
+const years = [...new Set(achievements.map((a) => year(a.date)))];
+const types = [...new Set(achievements.map((a) => a.type).filter(Boolean))] as string[];
+const names: Record<string, string> = { contest: 'Contests', olympiad: 'Olympiads', recitation: 'Recitation', academic: 'Academic', creator: 'Video', other: 'Other' };
+---
+<Base path="/achievements/" ogImage="achievements" title={`Achievements of ${person.name}`}
+  description={`Contest, olympiad and other results of ${person.name}: ${achievements.slice(0, 3).map((a) => `${a.result}, ${a.title}`).join('; ')}.`}>
+  <div class="wrap page-head">
+    <h1>Achievements</h1>
+    <p>Results first, then everything else I took part in. Each one has its own link, so you can send someone straight to it.</p>
+  </div>
+  <div class="wrap">
+    {types.length > 1 && (
+      <div class="filters" role="group" aria-label="Filter by kind" hidden data-filters>
+        <button class="btn ghost small" type="button" data-filter="" aria-pressed="true">All</button>
+        {types.map((t) => <button class="btn ghost small" type="button" data-filter={t} aria-pressed="false">{names[t] ?? t}</button>)}
+      </div>
+    )}
+    {achievements.length === 0 && <p class="none">No results have been added yet.</p>}
+    {years.map((y) => (
+      <section class="year" data-year>
+        <h2>{y}</h2>
+        <ul class="ruled">
+          {achievements.filter((a) => year(a.date) === y).map((a) => (
+            <li id={a.id} data-type={a.type || ''}>
+              <p class:list={['result', { 'is-long': a.result.length > 4 }]}>{a.result}</p>
+              <div class="text">
+                <h3><a href={`#${a.id}`}>{a.title}</a></h3>
+                <p class="muted">{[a.organiser, formatDate(a.date, a.dateLabel)].filter(Boolean).join(', ')}</p>
+                {paragraphs(a.description).map((t) => <p>{t}</p>)}
+                {a.link && <p><a href={a.link} rel="noopener">See the published result</a></p>}
+                <p><button class="btn ghost small" type="button" data-open={a.id} hidden>{a.certificate ? 'Open the certificate' : 'Open the sheet'}</button></p>
+              </div>
+              {a.certificate && (
+                <button class="thumb" type="button" data-open={a.id} aria-label={`Open the certificate for ${a.title}`}>
+                  <Photo name={a.certificate} alt={`Certificate for ${a.title}`} sizes="220px" />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    {participation.length > 0 && (
+      <section class="took" id="took-part">
+        <h2>Also took part in</h2>
+        <ul class="ruled">
+          {participation.map((p) => (
+            <li id={`took-${p.id}`}>
+              <div class="text">
+                <h3><a href={`#took-${p.id}`}>{p.title}</a></h3>
+                <p class="muted">{[p.organiser, formatDate(p.date)].filter(Boolean).join(', ')}</p>
+                {p.detail && <p>{p.detail}</p>}
+                {p.link && <p><a href={p.link} rel="noopener">More about it</a></p>}
+                {p.certificate && <p><button class="btn ghost small" type="button" data-open={`took-${p.id}`} hidden>Open the certificate</button></p>}
+              </div>
+              {p.certificate && (
+                <button class="thumb" type="button" data-open={`took-${p.id}`} aria-label={`Open the certificate for ${p.title}`}>
+                  <Photo name={p.certificate} alt={`Certificate for ${p.title}`} sizes="220px" />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+  {achievements.map((a) => <template data-detail={a.id}><AwardSheet item={a} /></template>)}
+  {participation.map((p) => <template data-detail={`took-${p.id}`}><AwardSheet item={p} /></template>)}
+  <Viewer />
+</Base>
+
+<script>
+  import '../effects/worklist';
+  document.querySelectorAll<HTMLButtonElement>('button[data-open][hidden]').forEach((b) => (b.hidden = false));
+  // A year heading disappears when the filter leaves it empty.
+  document.querySelector('[data-filters]')?.addEventListener('click', () => {
+    document.querySelectorAll<HTMLElement>('[data-year]').forEach((s) => {
+      s.hidden = !s.querySelector('li:not([hidden])');
+    });
+  });
+</script>
+
+<style>
+  .year { margin-top: clamp(40px, 6vw, 80px); }
+  .year[hidden] { display: none; }
+  h2 { font-size: clamp(2.4rem, 5vw, 4.5rem); margin-bottom: 18px; }
+  .ruled li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) auto; gap: 12px 32px; }
+  .ruled li[hidden] { display: none; }
+  .ruled li:target { background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); padding-inline: 16px; }
+  .result { font: 800 clamp(3.4rem, 7vw, 5.5rem)/.9 var(--font); font-stretch: 75%; color: var(--p1); overflow-wrap: anywhere; }
+  .result.is-long { font-size: clamp(2.6rem, 4.4vw, 3.6rem); }
+  .took { margin-top: clamp(56px, 8vw, 110px); scroll-margin-top: 24px; }
+  .took .ruled li { grid-template-columns: minmax(0, 1fr) auto; }
+  .text { display: grid; gap: 8px; align-content: start; }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a:hover { text-decoration: underline; }
+  .thumb { width: 220px; padding: 0; background: var(--sheet); border: 1.5px solid var(--edge); cursor: pointer; align-self: start; }
+  .thumb :global(img) { width: 100%; height: auto; }
+  .took .thumb { aspect-ratio: 7 / 5; overflow: hidden; }
+  .took .thumb :global(img) { height: 100%; object-fit: contain; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+  .filters[hidden] { display: none; }
+  .filters [aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+  .none { margin-top: 32px; }
+  @media (max-width: 700px) {
+    .ruled li, .took .ruled li { grid-template-columns: minmax(0, 1fr); }
+    .thumb { width: 100%; max-width: 320px; }
+  }
+</style>

@@ -1,0 +1,82 @@
+---
+import latinFont from '../assets/fonts/anek-latin-subset.woff2?url';
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { loadData } from '../lib/data';
+import { absolute } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  page?: string;
+  ogImage?: string;
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+}
+const { title, description, path, page = 'inner', ogImage = 'home', jsonLd, noindex = false } = Astro.props;
+const data = loadData();
+const canonical = absolute(path, data);
+const image = absolute(`/og/${ogImage}.png`, data);
+---
+<!doctype html>
+<html lang="en" data-page={page}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={data.person.name} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={data.person.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e3eddc" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f4035" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="preload" as="font" type="font/woff2" href={latinFont} crossorigin />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        try {
+          const theme = localStorage.getItem('theme');
+          if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+        } catch {}
+        // The opening animation: once per visit, never with reduced motion or when jumping to a section.
+        if (root.dataset.page !== 'home' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        let seen = false;
+        try { seen = sessionStorage.getItem('built') === '1'; } catch {}
+        const replay = new URLSearchParams(location.search).has('build');
+        if (replay || (!seen && !location.hash)) {
+          root.classList.add('will-build');
+          // If the script that runs the animation never arrives, show the page anyway.
+          setTimeout(() => { if (!root.classList.contains('building')) root.classList.remove('will-build'); }, 3500);
+        }
+      })();
+    </script>
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header path={path} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <slot name="overlay" />
+    <script>
+      import '../effects/chrome';
+    </script>
+  </body>
+</html>

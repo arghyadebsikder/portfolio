@@ -1,0 +1,128 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Player from '../../components/Player.astro';
+import Compare from '../../components/Compare.astro';
+import { loadData } from '../../lib/data';
+import { projectArt } from '../../lib/drawings';
+import { paragraphs, sentenceList, youtubeId } from '../../lib/format';
+import type { Project } from '../../lib/types';
+
+export function getStaticPaths() {
+  return loadData().projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+interface Props { project: Project }
+const { project } = Astro.props;
+const { projects, person } = loadData();
+const next = projects[(projects.findIndex((p) => p.id === project.id) + 1) % projects.length];
+const [first, ...gallery] = project.photos ?? [];
+const story = [
+  ['The problem', project.problem],
+  ['What I built', project.built],
+  ['What went wrong', project.wentWrong],
+  ['The result', project.result],
+].filter(([, text]) => text);
+const links = [['Code', project.code], ['Demo', project.demo], ['Document', project.docs]].filter(([, url]) => url);
+const facts = [['Year', project.year], ['My part', project.role], ['Built with', project.tools?.length ? sentenceList(project.tools) : '']].filter(([, v]) => v);
+---
+<Base path={`/work/${project.id}/`} ogImage={`project-${project.id}`} title={`${project.title} by ${person.name}`}
+  description={project.summary || `${project.title}, a project by ${person.name}.`}
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: project.title, description: project.summary, author: { '@type': 'Person', name: person.name } }}>
+  <article>
+    <div class="wrap page-head">
+      <h1 class={project.title.length > 44 ? 'long' : undefined}>{project.title}</h1>
+      {project.summary && <p>{project.summary}</p>}
+      {facts.length > 0 && (
+        <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      )}
+    </div>
+
+    <div class="wrap">
+      <figure class="lead">
+        <div class="wipe">
+          {first
+            ? <Photo name={first.file} alt={first.caption || project.title} sizes="(min-width: 1360px) 1312px, 100vw" eager />
+            : <div class="drawn sheet art"><Fragment set:html={projectArt(project.drawing, project.id)} /></div>}
+        </div>
+        <figcaption class="muted">{first ? first.caption : 'Photo not added yet. This is a drawing.'}</figcaption>
+      </figure>
+
+      {project.video && youtubeId(project.video) && <div class="block"><Player url={project.video} title={project.title} /></div>}
+
+      {story.length > 0 ? (
+        <div class="story">
+          {story.map(([heading, text]) => (
+            <section>
+              <h2>{heading}</h2>
+              {paragraphs(text as string).map((t) => <p>{t}</p>)}
+            </section>
+          ))}
+        </div>
+      ) : (
+        <p class="pending muted">The write-up for this project is not added yet.</p>
+      )}
+
+      {project.compare?.before && project.compare.after && (
+        <div class="block"><Compare before={project.compare.before} after={project.compare.after} title={project.title} /></div>
+      )}
+
+      {gallery.length > 0 && (
+        <div class="gallery">
+          {gallery.map((p) => (
+            <figure>
+              <Photo name={p.file} alt={p.caption || project.title} sizes="(min-width: 800px) 640px, 100vw" />
+              {p.caption && <figcaption>{p.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      )}
+
+      {(links.length > 0 || (project.video && !youtubeId(project.video))) && (
+        <ul class="links out">
+          {links.map(([label, url]) => <li><a href={url} rel="noopener">{label}</a></li>)}
+          {project.video && !youtubeId(project.video) && <li><a href={project.video} rel="noopener">Video</a></li>}
+        </ul>
+      )}
+
+      {next && next.id !== project.id && (
+        <a class="next" href={`/work/${next.id}/`}>
+          <span>Next project</span>
+          <strong>{next.title}</strong>
+        </a>
+      )}
+    </div>
+  </article>
+</Base>
+
+<style>
+  h1 { font-size: clamp(3.2rem, 8.6vw, 7.75rem); max-width: 14ch; }
+  h1.long { font-size: clamp(2.4rem, 5.4vw, 4.75rem); max-width: 24ch; }
+  dl { display: flex; flex-wrap: wrap; gap: 12px 48px; margin-top: 28px; }
+  dt { font-weight: 800; }
+  dd { margin: 0; }
+  figure { margin: 0; }
+  .lead { margin-top: clamp(28px, 4vw, 56px); }
+  .lead :global(img), .gallery :global(img) { width: 100%; height: auto; box-shadow: 0 0 0 1.5px var(--edge); }
+  figcaption { margin-top: 8px; }
+  .drawn { aspect-ratio: 21 / 10; padding: clamp(12px, 3vw, 40px); }
+  .wipe { animation: wipe .9s .15s var(--ease) both; }
+  @keyframes wipe { from { clip-path: inset(-2px 100% -2px -2px); } to { clip-path: inset(-2px -2px -2px -2px); } }
+  .block { margin-top: clamp(40px, 6vw, 80px); max-width: 920px; }
+  .story { display: grid; gap: clamp(32px, 5vw, 64px); margin-top: clamp(40px, 6vw, 80px); }
+  .story section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 12px 32px; border-top: 1.5px solid var(--ink); padding-top: 18px; }
+  .story h2 { grid-row: span 8; font-size: clamp(2rem, 3.6vw, 3.25rem); }
+  .story p { grid-column: 2; }
+  .pending { margin-top: 40px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px; margin-top: clamp(40px, 6vw, 80px); }
+  .out { margin-top: 40px; font-size: 1.2em; }
+  .next { display: block; margin-top: clamp(64px, 9vw, 128px); padding: 24px 0; border-block: 1.5px solid var(--ink); color: var(--ink); text-decoration: none; }
+  .next span { display: block; font-weight: 600; }
+  .next strong { display: block; font: 800 clamp(2.2rem, 6vw, 5rem)/1 var(--font); font-stretch: 75%; color: var(--p1); overflow-wrap: anywhere; }
+  .next:hover strong { text-decoration: underline; }
+  @media (max-width: 700px) {
+    .story section { grid-template-columns: minmax(0, 1fr); }
+    .story p { grid-column: 1; }
+    .story h2 { grid-row: auto; }
+    .drawn { aspect-ratio: 4 / 3; }
+  }
+</style>

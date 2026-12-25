@@ -1,0 +1,62 @@
+---
+// Talks, research and videos. Each page exists only when it has at least one entry.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Player from '../components/Player.astro';
+import Compare from '../components/Compare.astro';
+import { loadData } from '../lib/data';
+import { formatDate, paragraphs, youtubeId } from '../lib/format';
+
+export function getStaticPaths() {
+  const data = loadData();
+  return (['talks', 'research', 'videos'] as const).filter((s) => data[s].length).map((section) => ({ params: { section } }));
+}
+const { section } = Astro.params as { section: 'talks' | 'research' | 'videos' };
+const { talks, research, videos, person } = loadData();
+const heading = { talks: 'Talks', research: 'Research', videos: 'Videos' }[section];
+---
+<Base path={`/${section}/`} title={`${heading} by ${person.name}`} description={`${heading} by ${person.name}.`}>
+  <div class="wrap page-head"><h1>{heading}</h1></div>
+  <div class="wrap list">
+    {section === 'talks' && talks.map((t) => (
+      <article id={t.id}>
+        <h2>{t.title}</h2>
+        <p class="muted">{[t.event, formatDate(t.date)].filter(Boolean).join(', ')}</p>
+        {paragraphs(t.summary).map((p) => <p>{p}</p>)}
+        <ul class="links">
+          {t.slides && <li><a href={t.slides}>Slides</a></li>}
+          {t.video && !youtubeId(t.video) && <li><a href={t.video}>Video</a></li>}
+        </ul>
+        {t.video && youtubeId(t.video) && <div class="media"><Player url={t.video} title={t.title} /></div>}
+        {t.photos?.map((ph) => <figure class="media"><Photo name={ph.file} alt={ph.caption || t.title} />{ph.caption && <figcaption>{ph.caption}</figcaption>}</figure>)}
+      </article>
+    ))}
+    {section === 'research' && research.map((r) => (
+      <article id={r.id}>
+        <h2>{r.title}</h2>
+        {r.status && <p class="muted">{r.status}</p>}
+        {paragraphs(r.summary).map((p) => <p>{p}</p>)}
+        {([['Problem', r.problem], ['Method', r.method], ['Hardware', r.hardware], ['Software', r.software], ['Future work', r.future]] as const)
+          .filter(([, v]) => v).map(([k, v]) => <><h3 class="row-title">{k}</h3>{paragraphs(v).map((p) => <p>{p}</p>)}</>)}
+        {r.link && <p><a href={r.link}>Read more</a></p>}
+      </article>
+    ))}
+    {section === 'videos' && videos.map((v) => (
+      <article id={v.id}>
+        <h2>{v.title}</h2>
+        {v.date && <p class="muted">{formatDate(v.date)}</p>}
+        <div class="media"><Player url={v.url} title={v.title} /></div>
+        {paragraphs(v.summary).map((p) => <p>{p}</p>)}
+        {v.compare?.before && v.compare.after && <div class="media"><Compare before={v.compare.before} after={v.compare.after} title={v.title} /></div>}
+      </article>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .list { display: grid; gap: clamp(56px, 8vw, 112px); margin-top: clamp(32px, 5vw, 64px); }
+  article { display: grid; gap: 14px; border-top: 1.5px solid var(--ink); padding-top: 20px; scroll-margin-top: 24px; }
+  h2 { font-size: clamp(2.2rem, 4.6vw, 4rem); }
+  .media { max-width: 880px; margin: 8px 0 0; }
+  .media :global(img) { width: 100%; height: auto; }
+</style>

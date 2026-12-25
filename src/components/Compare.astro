@@ -1,0 +1,33 @@
+---
+// Before and after slider. The range input makes it work with the arrow keys.
+import Photo from './Photo.astro';
+
+interface Props { before: string; after: string; title: string }
+const { before, after, title } = Astro.props;
+---
+<div class="compare sheet" data-compare>
+  <Photo name={after} alt={`${title}, after`} sizes="(min-width: 900px) 880px, 100vw" />
+  <div class="before"><Photo name={before} alt={`${title}, before`} sizes="(min-width: 900px) 880px, 100vw" /></div>
+  <input type="range" min="0" max="100" value="50" aria-label="Slide between the before and after pictures" />
+  <span class="bar" aria-hidden="true"></span>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-compare]').forEach((box) => {
+    const input = box.querySelector('input')!;
+    const set = () => box.style.setProperty('--cut', `${input.value}%`);
+    input.addEventListener('input', set);
+    set();
+  });
+</script>
+
+<style>
+  .compare { position: relative; --cut: 50%; }
+  .compare :global(img) { width: 100%; height: auto; }
+  .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
+  .before :global(img) { height: 100%; object-fit: cover; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .bar { position: absolute; top: 0; bottom: 0; left: var(--cut); width: 3px; margin-left: -1.5px; background: var(--p2); pointer-events: none; }
+  .bar::after { content: ''; position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; translate: -50% -50%; border-radius: 50%; background: var(--sheet); border: 3px solid var(--p2); }
+  input:focus-visible ~ .bar { outline: 3px solid var(--p2); outline-offset: 4px; }
+</style>

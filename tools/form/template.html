@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Portfolio data form</title>
+<style>
+  :root { --line: #c4ccd4; --blue: #1d4ed8; --red: #b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; color: #111; background: #f4f6f8; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 1.15rem; margin: 0 auto 0 0; }
+  h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  button, .file-button { font: inherit; padding: 7px 14px; border: 1px solid #8a949e; border-radius: 5px; background: #fff; color: #111; cursor: pointer; }
+  button:hover, .file-button:hover { background: #eef1f4; }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  button.danger { color: var(--red); }
+  button:disabled { opacity: .4; cursor: default; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 760px); gap: 20px; padding: 20px 16px 60px; align-items: start; }
+  nav { position: sticky; top: 76px; display: grid; gap: 2px; }
+  nav button { display: flex; justify-content: space-between; gap: 8px; text-align: left; border-color: transparent; background: none; }
+  nav button[aria-current="true"] { background: #fff; border-color: var(--line); font-weight: 700; }
+  nav .count { color: #5b6570; font-weight: 400; }
+  main { min-width: 0; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 14px; }
+  .entry-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .entry-head .name { margin-right: auto; font-weight: 600; overflow-wrap: anywhere; }
+  .entry-head button { padding: 4px 10px; font-size: .92rem; }
+  .entry.hidden-entry .name { color: #6b7280; }
+  .tag { font-size: .8rem; border: 1px solid var(--line); border-radius: 99px; padding: 0 8px; margin-left: 6px; font-weight: 400; color: #4b5563; }
+  .fields { display: grid; gap: 14px; margin-top: 14px; }
+  .field label, .field .label { display: block; font-weight: 600; margin-bottom: 3px; }
+  .field .req { color: var(--red); }
+  .field input[type=text], .field input[type=email], .field input[type=url], .field textarea, .field select { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid #8a949e; border-radius: 5px; background: #fff; }
+  .field textarea { min-height: 96px; resize: vertical; }
+  .field.check label { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+  .field.bad input, .field.bad textarea, .field.bad select, .field.bad .pictures { border-color: var(--red); outline: 2px solid var(--red); }
+  .hint { color: #5b6570; font-size: .9rem; margin: 3px 0 0; }
+  .pictures { display: grid; gap: 8px; border: 1px dashed #8a949e; border-radius: 5px; padding: 10px; }
+  .picture { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .picture img { width: 72px; height: 54px; object-fit: cover; border: 1px solid var(--line); }
+  .picture input[type=text] { flex: 1; min-width: 160px; }
+  .pictures > div:last-child, .pictures .file-button { justify-self: start; }
+  .file-button { display: inline-block; }
+  .sub { border-left: 3px solid var(--line); padding-left: 12px; display: grid; gap: 10px; }
+  .notice { background: #fff8db; border: 1px solid #d9b93b; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; }
+  .problems { background: #fee2e2; border: 1px solid var(--red); border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; }
+  .problems button { background: none; border: 0; padding: 2px 0; color: var(--red); text-decoration: underline; text-align: left; }
+  .done { background: #dcfce7; border: 1px solid #15803d; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; }
+  .undo { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #111; color: #fff; border-radius: 8px; padding: 10px 14px; display: flex; gap: 14px; align-items: center; z-index: 5; max-width: calc(100% - 24px); }
+  .undo[hidden] { display: none; }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; font-weight: 600; }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }
+    header { position: static; }
+    nav { position: static; display: flex; flex-wrap: wrap; gap: 6px; }
+    nav button { border-color: var(--line); background: #fff; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Portfolio data form</h1>
+  <label class="file-button">Open my current file<input type="file" id="open" accept=".json,application/json" hidden></label>
+  <button type="button" class="primary" id="download">Download</button>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Sections"></nav>
+  <main>
+    <div id="messages" aria-live="polite"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div class="undo" id="undo" hidden><span></span><button type="button">Undo</button></div>
+<noscript><p style="padding:20px">This form needs JavaScript. Allow it for this file and open it again.</p></noscript>
+<script>
+/*__RULES__*/
+const BUILT_IN = /*__DATA__*/null;
+/*__FORM__*/
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import { plot } from '../lib/hershey';
+
+const lines = ['This sheet', 'does not exist'].map((t) => plot(t));
+const width = Math.max(...lines.map((l) => l.width));
+---
+<Base path="/404.html" title="This sheet does not exist" description="The address you opened has no page." noindex>
+  <div class="wrap lost">
+    <h1 class="sr-only">This sheet does not exist</h1>
+    <div class="dust" data-dust>
+      <svg viewBox={`-2 -4 ${width + 4} 74`} aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        {lines.map((line, i) => (
+          <g transform={`translate(${(width - line.width) / 2} ${i * 38})`}>
+            {line.strokes.map((s) => <path d={s.d} />)}
+          </g>
+        ))}
+      </svg>
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <p class="muted" data-dust-note hidden>Touch the letters.</p>
+    <div class="actions">
+      <a class="btn" href="/">Go to the home page</a>
+      <a class="btn ghost" href="/work/">See the work</a>
+      <button class="btn ghost" type="button" data-dust-reset hidden>Put the letters back</button>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../effects/disintegrate';
+</script>
+
+<style>
+  .lost { padding-top: clamp(32px, 8vw, 96px); display: grid; justify-items: center; gap: 20px; text-align: center; }
+  .dust { position: relative; width: 100%; color: var(--p1); }
+  .dust svg { width: 100%; height: auto; max-width: 100%; stroke-width: 1.2; }
+  .dust canvas { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% + 160px); max-width: none; display: none; touch-action: pan-y; }
+  .dust:global(.is-live) svg { visibility: hidden; }
+  .dust:global(.is-live) canvas { display: block; }
+  .actions { position: relative; z-index: 2; justify-content: center; margin-top: 140px; }
+  .actions button[hidden] { display: none; }
+</style>

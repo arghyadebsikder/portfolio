@@ -1,0 +1,42 @@
+---
+// The full view of one result, or one event taken part in, opened from the drum or a list.
+import Photo from './Photo.astro';
+import { pattern } from '../lib/drawings';
+import { picture } from '../lib/media';
+import { formatDate, paragraphs } from '../lib/format';
+import type { Achievement, Participation } from '../lib/types';
+
+interface Props { item: Achievement | Participation }
+const item = Astro.props.item as Partial<Achievement> & Partial<Participation> & { id: string; title: string };
+const full = item.certificate ? await picture(item.certificate) : null;
+---
+<div class="award">
+  <div class="award-text">
+    {item.result && <p class:list={['award-result', { 'is-long': item.result.length > 4 }]}>{item.result}</p>}
+    <h3>{item.title}</h3>
+    <p class="muted">{[item.organiser, formatDate(item.date, item.dateLabel)].filter(Boolean).join(', ')}</p>
+    {paragraphs(item.description || item.detail).map((t) => <p>{t}</p>)}
+    {item.link && <p><a href={item.link} rel="noopener">{item.result ? 'See the published result' : 'More about it'}</a></p>}
+  </div>
+  <div class="award-proof">
+    {item.certificate ? (
+      <figure>
+        <a href={full!.src} target="_blank" rel="noopener">
+          <Photo name={item.certificate} alt={`Certificate for ${item.title}`} sizes="(min-width: 760px) 440px, 90vw" />
+        </a>
+        <figcaption class="muted">Open the picture to read it full size.</figcaption>
+      </figure>
+    ) : (
+      <figure class="award-drawn">
+        <div class="art"><Fragment set:html={pattern(item.id, 520, 320)} /></div>
+        <figcaption class="muted">Certificate not added yet</figcaption>
+      </figure>
+    )}
+    {item.photos?.map((p) => (
+      <figure>
+        <Photo name={p.file} alt={p.caption || `${item.title}, photo`} sizes="(min-width: 760px) 440px, 90vw" />
+        {p.caption && <figcaption>{p.caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+</div>

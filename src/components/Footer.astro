@@ -1,0 +1,111 @@
+---
+import { loadData } from '../lib/data';
+import { navItems } from '../lib/site';
+import { plotSvg } from '../lib/hershey';
+import { toolIcon, TOOLS } from '../lib/drawings';
+import { formatDate } from '../lib/format';
+
+const data = loadData();
+const { person, site, links } = data;
+const tools = Object.keys(TOOLS) as (keyof typeof TOOLS)[];
+---
+<footer class="foot" id="contact">
+  <div class="wrap">
+    <h2>Tell me what you are building</h2>
+    <p class="mail">
+      <a href={`mailto:${person.email}`}>{person.email.split('@')[0]}<wbr />@{person.email.split('@')[1]}</a>
+      <button class="btn ghost small copy" type="button" data-copy={person.email} hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-copy" d="M9 9h11v11H9zM5 15H4V4h11v1" /><path class="icon-tick" d="M4 13l5 5L20 6" /></svg>
+        <span data-copy-label>Copy email</span>
+      </button>
+    </p>
+
+    <div class="desk">
+      <form class="contact" data-contact data-endpoint={site.formEndpoint || undefined} data-key={site.formKey || undefined} data-email={person.email} action={site.formEndpoint || `mailto:${person.email}`} method="post" enctype={site.formEndpoint ? undefined : 'text/plain'}>
+        <label>Your name <input name="name" required autocomplete="name" /></label>
+        <label>Your email <input name="email" type="email" required autocomplete="email" /></label>
+        <label>Message <textarea name="message" rows="5" required></textarea></label>
+        <label class="trap" aria-hidden="true">Leave this empty <input name="botcheck" tabindex="-1" autocomplete="off" /></label>
+        <div class="send">
+          <button class="btn" type="submit">{site.formEndpoint ? 'Send message' : 'Open in your email app'}</button>
+          <p data-status role="status"></p>
+        </div>
+      </form>
+
+      <div class="tray-box">
+        <div class="tray sheet" data-tray data-tools={JSON.stringify(TOOLS)}>
+          <canvas aria-hidden="true"></canvas>
+          <ul class="tray-still" aria-label="Things on my desk">
+            {tools.map((t) => <li class="art" title={t}><Fragment set:html={toolIcon(t)} /></li>)}
+          </ul>
+        </div>
+        <p class="muted tray-note" data-tray-note hidden>Pick something up and throw it.</p>
+      </div>
+    </div>
+
+    <div class="foot-links">
+      <ul class="links" aria-label="Pages">
+        <li><a href="/">Home</a></li>
+        {navItems(data).map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+      </ul>
+      <ul class="links" aria-label="Profiles">
+        {links.map((l) => <li><a href={l.url} rel="me noopener">{l.label}</a></li>)}
+      </ul>
+    </div>
+    <p class="muted stamp">
+      <span>Last updated <time datetime={data.updated}>{formatDate(data.updated)}</time>.</span>
+      <a href="/?build">Replay the build</a>
+    </p>
+
+    <div class="signature" aria-hidden="true"><Fragment set:html={plotSvg(person.name)} /></div>
+  </div>
+</footer>
+
+<script>
+  import '../effects/contact';
+  import '../effects/tray';
+</script>
+
+<style>
+  .foot { margin-top: var(--gap-section); padding-bottom: 32px; scroll-margin-top: 0; }
+  h2 { max-width: 12ch; }
+  .mail { max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin: clamp(20px, 3vw, 36px) 0 clamp(32px, 5vw, 64px); }
+  .mail a { font-weight: 700; font-stretch: 85%; font-size: clamp(1.45rem, 5.2vw, 3.75rem); line-height: 1.15; overflow-wrap: anywhere; }
+  .copy svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .copy .icon-tick { stroke-dasharray: 30; stroke-dashoffset: 30; transition: stroke-dashoffset .35s var(--ease); }
+  .copy .icon-copy { transition: opacity .2s; }
+  .copy:global(.is-done) .icon-copy { opacity: 0; }
+  .copy:global(.is-done) .icon-tick { stroke-dashoffset: 0; }
+
+  .desk { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); align-items: stretch; }
+  .contact { display: grid; gap: 16px; align-content: start; }
+  .contact label { display: grid; gap: 6px; font-weight: 600; }
+  .contact input, .contact textarea {
+    width: 100%; min-height: 48px; padding: 10px 12px; font: 400 1.0625rem/1.4 var(--font); color: var(--ink);
+    background: var(--sheet); border: 1.5px solid var(--edge); border-radius: var(--radius);
+  }
+  .contact textarea { resize: vertical; }
+  .trap { position: absolute; left: -9999px; }
+  .send { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .send p { font-weight: 600; }
+  .contact:global(.has-error) { animation: shake .4s; }
+  @keyframes shake { 20%, 60% { translate: -7px; } 40%, 80% { translate: 7px; } }
+
+  .tray-box { display: flex; flex-direction: column; min-width: 0; }
+  .tray { position: relative; flex: 1; min-height: 340px; overflow: hidden; }
+  .tray canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tray-still { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: end; justify-content: center; gap: 18px 26px; padding: 26px; list-style: none; }
+  .tray-still li { width: 72px; height: 72px; }
+  .tray:global(.is-live) .tray-still { display: none; }
+  .tray-note { margin-top: 10px; }
+
+  .foot-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; margin-top: clamp(48px, 7vw, 96px); padding-top: 18px; border-top: 1.5px solid var(--ink); }
+  .stamp { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; max-width: none; }
+  .signature { margin-top: 32px; color: var(--p1); }
+  .signature :global(svg) { width: 100%; height: auto; stroke-width: .55; }
+
+  @media (max-width: 860px) {
+    .desk { grid-template-columns: minmax(0, 1fr); }
+    .tray { min-height: 300px; }
+  }
+</style>

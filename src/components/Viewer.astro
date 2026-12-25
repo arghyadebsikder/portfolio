@@ -1,0 +1,37 @@
+---
+// One dialog per page. Buttons with data-open="<id>" show the matching <template data-detail="<id>">.
+---
+<dialog class="viewer" data-viewer aria-label="Certificate and details">
+  <div class="viewer-sheet sheet">
+    <button class="btn ghost small viewer-close" type="button" data-close>Close</button>
+    <div data-slot></div>
+  </div>
+  <canvas aria-hidden="true"></canvas>
+</dialog>
+
+<script>
+  import '../effects/genie';
+</script>
+
+<style is:global>
+  .viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); }
+  .viewer[open] { display: grid; place-items: center; }
+  .viewer::backdrop { background: rgb(10 24 30 / .55); }
+  .viewer canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+  .viewer.is-moving canvas { display: block; }
+  .viewer.is-moving .viewer-sheet { visibility: hidden; }
+  .viewer-sheet { position: relative; width: min(960px, 100% - 28px); max-height: calc(100% - 28px); overflow: auto; overscroll-behavior: contain; padding: clamp(20px, 4vw, 48px); }
+  .viewer-close { position: absolute; top: 14px; right: 14px; z-index: 1; }
+  .award { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .award-text { display: grid; gap: 14px; }
+  .award-result { font: 800 clamp(5rem, 13vw, 9rem)/.86 var(--font); font-stretch: 75%; color: var(--p1); overflow-wrap: anywhere; }
+  .award-result.is-long { font-size: clamp(3.2rem, 9vw, 5.5rem); }
+  .award-proof { display: grid; gap: 18px; padding-top: 36px; }
+  .award-proof figure { margin: 0; display: grid; gap: 6px; }
+  .award-proof img { width: 100%; height: auto; box-shadow: 0 0 0 1.5px var(--edge); }
+  .award-drawn .art { aspect-ratio: 13 / 8; box-shadow: 0 0 0 1.5px var(--edge); padding: 10px; }
+  @media (max-width: 760px) {
+    .award { grid-template-columns: minmax(0, 1fr); }
+    .award-proof { padding-top: 0; }
+  }
+</style>

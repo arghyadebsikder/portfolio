@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+_old-site/
+*.log
+.DS_Store
+Thumbs.db
+# Original certificate files stay on this computer; the site uses the pictures in content/images.
+content/certificates/

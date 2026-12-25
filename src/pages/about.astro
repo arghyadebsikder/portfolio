@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Journey from '../sections/Journey.astro';
+import { loadData } from '../lib/data';
+import { picture } from '../lib/media';
+import { absolute } from '../lib/site';
+import { formatDate, paragraphs, sentenceList } from '../lib/format';
+
+const data = loadData();
+const { person, focus, skills, education, experience, participation, languages, links, more, projects } = data;
+const title = person.aboutTitle || 'About me';
+const who = `${person.name}${person.nameBangla ? ` (${person.nameBangla})` : ''}`;
+// A plain paragraph that says who this is, for readers and search engines.
+const intro = [
+  `${who} ${person.university ? `studies at ${person.university}` : 'is a student'}${person.location ? ` and lives in ${person.location}` : ''}.`,
+  projects.length ? `Projects include ${sentenceList(projects.slice(0, 4).map((p) => `the ${p.title}`))}.` : '',
+].join(' ');
+const portrait = person.photo ? await picture(person.photo) : null;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  dateModified: data.updated,
+  mainEntity: {
+    '@type': 'Person',
+    name: person.name,
+    alternateName: person.nameBangla || undefined,
+    description: intro,
+    email: `mailto:${person.email}`,
+    url: data.site.url,
+    image: portrait ? absolute(portrait.src, data) : undefined,
+    alumniOf: education.filter((e) => /university/i.test(e.place)).map((e) => ({ '@type': 'CollegeOrUniversity', name: e.place })),
+    address: person.location || undefined,
+    knowsLanguage: languages.map((l) => l.name),
+    knowsAbout: skills.flatMap((s) => s.items),
+    sameAs: [...new Set([...links.map((l) => l.url), ...data.profiles.map((p) => p.url)])],
+  },
+};
+---
+<Base path="/about/" ogImage="about" title={`About ${person.name}${person.nameBangla ? ` (${person.nameBangla})` : ''}`}
+  description={intro.slice(0, 300)} jsonLd={jsonLd}>
+  <div class="wrap page-head">
+    <h1>{title}</h1>
+  </div>
+
+  <div class="wrap intro">
+    <div class="story">
+      <p class="who">{intro}</p>
+      {paragraphs(person.story).map((t) => <p>{t}</p>)}
+    </div>
+    {person.photo && (
+      <figure class="sheet"><Photo name={person.photo} alt={`Portrait of ${person.name}`} sizes="(min-width: 860px) 420px, 90vw" eager /></figure>
+    )}
+  </div>
+
+  {focus.length > 0 && (
+    <section class="section">
+      <div class="wrap split">
+        <h2>What I do</h2>
+        <ul class="ruled">{focus.map((f) => <li><h3 class="row-title">{f.title}</h3><p>{f.text}</p></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <Journey heading={false} />
+
+  {skills.length > 0 && (
+    <section class="section" id="skills">
+      <div class="wrap split">
+        <h2>Skills</h2>
+        <ul class="ruled">
+          {skills.map((s) => (
+            <li><h3 class="row-title">{s.title}</h3><p>{sentenceList(s.items)}.{s.note ? ` ${s.note}` : ''}</p></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {education.length > 0 && (
+    <section class="section">
+      <div class="wrap split">
+        <h2>Education</h2>
+        <ul class="ruled">
+          {education.map((e) => <li><h3 class="row-title">{e.title}</h3><p>{[e.place, e.period, e.detail].filter(Boolean).join(', ')}</p></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {experience.length > 0 && (
+    <section class="section">
+      <div class="wrap split">
+        <h2>Experience</h2>
+        <ul class="ruled">
+          {experience.map((e) => <li><h3 class="row-title">{e.title}</h3><p class="muted">{[e.place, e.period].filter(Boolean).join(', ')}</p>{paragraphs(e.detail).map((t) => <p>{t}</p>)}</li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {participation.length > 0 && (
+    <section class="section">
+      <div class="wrap split">
+        <h2>Took part in</h2>
+        <ul class="ruled">
+          {participation.map((p) => (
+            <li>
+              <h3 class="row-title">{p.link ? <a href={p.link} rel="noopener">{p.title}</a> : p.title}</h3>
+              <p class="muted">{[p.organiser, formatDate(p.date)].filter(Boolean).join(', ')}</p>
+              {p.detail && <p>{p.detail}</p>}
+              {p.certificate && <p><a href={`/achievements/#took-${p.id}`}>See the certificate</a></p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {languages.length > 0 && (
+    <section class="section">
+      <div class="wrap split">
+        <h2>Languages</h2>
+        <ul class="ruled">{languages.map((l) => <li><h3 class="row-title">{l.name}</h3>{l.level && <p class="muted">{l.level[0].toUpperCase() + l.level.slice(1)}</p>}</li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  {more.map((section) => (
+    <section class="section" id={section.id}>
+      <div class="wrap split">
+        <h2>{section.heading}</h2>
+        <ul class="ruled">
+          {(section.entries ?? []).map((e) => (
+            <li>
+              <h3 class="row-title">{e.link ? <a href={e.link} rel="noopener">{e.title}</a> : e.title}</h3>
+              {e.date && <p class="muted">{formatDate(e.date)}</p>}
+              {paragraphs(e.detail).map((t) => <p>{t}</p>)}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  h1 { max-width: 14ch; font-size: clamp(3.2rem, 8.6vw, 7.75rem); }
+  .intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(28px, 6vw, 96px); align-items: start; margin-top: clamp(32px, 5vw, 64px); }
+  .story { display: grid; gap: 1em; }
+  .who { font-size: 1.3em; font-weight: 600; line-height: 1.45; }
+  figure { margin: 0; padding: 12px; background: var(--photo-paper); }
+  figure :global(img) { width: 100%; height: auto; }
+  .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px 48px; }
+  .split h2 { font-size: clamp(2.4rem, 5vw, 4.5rem); }
+  @media (max-width: 860px) {
+    .intro, .split { grid-template-columns: minmax(0, 1fr); }
+    figure { max-width: 380px; }
+  }
+</style>

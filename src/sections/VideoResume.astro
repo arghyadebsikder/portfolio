@@ -1,0 +1,32 @@
+---
+import Player from '../components/Player.astro';
+import { loadData } from '../lib/data';
+
+const { person, videos } = loadData();
+---
+{(person.videoResume || videos.length > 0) && (
+  <section class="section" id="resume">
+    <div class="wrap video">
+      <div class="words">
+        <h2>Watch and read</h2>
+        <p>Watch my video résumé here, or read the written one.</p>
+        <div class="actions">
+          <a class="btn ghost" href="/resume/">Read the résumé</a>
+          {videos.length > 0 && <a class="btn ghost" href="/videos/">All videos</a>}
+        </div>
+      </div>
+      <div class="players">
+        {person.videoResume && <Player url={person.videoResume} title="my video résumé" />}
+        {videos.slice(0, 2).map((v) => <Player url={v.url} title={v.title} />)}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .video { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .words { display: grid; gap: 20px; justify-items: start; }
+  h2 { font-size: clamp(2.8rem, 6vw, 5.5rem); }
+  .players { display: grid; gap: 24px; }
+  @media (max-width: 860px) { .video { grid-template-columns: minmax(0, 1fr); } }
+</style>

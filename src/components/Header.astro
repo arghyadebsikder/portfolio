@@ -1,0 +1,76 @@
+---
+import { loadData } from '../lib/data';
+import { navItems } from '../lib/site';
+
+interface Props { path: string }
+const { path } = Astro.props;
+const data = loadData();
+const items = navItems(data);
+const isCurrent = (href: string) => path === href || path.startsWith(href);
+---
+<header class="head" data-head>
+  <div class="wrap head-row">
+    <a class="brand" href="/">{data.person.name}</a>
+    <nav class="menu" id="menu" aria-label="Main">
+      <ul>
+        {items.map((item) => (
+          <li>
+            <a href={item.href} aria-current={path === item.href ? 'page' : isCurrent(item.href) ? 'true' : undefined}>
+              {item.label}
+              {isCurrent(item.href) && (
+                <svg class="mark" viewBox="0 0 48 8" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M1 5q11-6 23-1t23-2" />
+                </svg>
+              )}
+            </a>
+          </li>
+        ))}
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="head-tools">
+      <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18Z" /></svg>
+      </button>
+      <button class="menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .head { position: sticky; top: 0; z-index: 40; transition: translate .3s var(--ease), background-color .2s, box-shadow .2s; }
+  .head:global(.is-stuck) { background: var(--bg); box-shadow: 0 1.5px 0 var(--edge); }
+  .head:global(.is-away) { translate: 0 -102%; }
+  .head:focus-within { translate: 0 0; }
+  .head-row { display: flex; align-items: center; gap: 24px; min-height: 76px; }
+  .brand { margin-right: auto; font-weight: 800; font-stretch: 82%; font-size: 1.3rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  ul { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 2.6vw, 34px); list-style: none; padding: 0; }
+  li a { position: relative; display: inline-block; padding: 10px 0; color: var(--ink); font-weight: 600; text-decoration: none; }
+  li a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .mark { position: absolute; left: 0; bottom: 1px; width: 100%; height: 8px; overflow: visible; view-transition-name: pen-mark; }
+  .mark path { fill: none; stroke: var(--p2); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .head-tools { display: flex; align-items: center; gap: 6px; }
+  .theme { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: var(--ink); }
+  .theme svg { width: 24px; height: 24px; transition: rotate .45s var(--ease); }
+  .theme circle { fill: none; stroke: currentColor; stroke-width: 2; }
+  .theme path { fill: currentColor; }
+  :global(:root[data-theme='dark']) .theme svg { rotate: 180deg; }
+  .menu-btn { display: none; }
+
+  @media (max-width: 860px) {
+    .head-row { min-height: 64px; flex-wrap: wrap; gap: 0 12px; }
+    .brand { font-size: 1.15rem; }
+    .menu { order: 3; width: 100%; padding-bottom: 8px; }
+    :global(.js) .menu-btn { display: inline-block; min-height: 44px; padding: 8px 6px; background: none; border: 0; color: var(--ink); font: 700 1.0625rem var(--font); cursor: pointer; }
+    :global(.js) .menu { display: none; }
+    :global(.js) .head:global(.is-open) { background: var(--bg); translate: none; }
+    :global(.js) .head:global(.is-open) .menu {
+      display: block; position: fixed; inset: 64px 0 0; padding: 12px var(--pad) 40px; overflow-y: auto;
+      background: var(--bg); border-top: 1.5px solid var(--edge);
+    }
+    :global(.js) .head:global(.is-open) ul { flex-direction: column; }
+    :global(.js) .head:global(.is-open) li { border-bottom: 1.5px solid var(--grid); }
+    :global(.js) .head:global(.is-open) li a { font: 800 2.6rem/1.1 var(--font); font-stretch: 75%; padding: 14px 0 12px; }
+    :global(.js) .head:global(.is-open) .mark { width: 4em; bottom: 6px; }
+  }
+</style>

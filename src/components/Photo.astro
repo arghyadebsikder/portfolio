@@ -1,0 +1,20 @@
+---
+import { picture } from '../lib/media';
+interface Props { name: string; alt: string; sizes?: string; eager?: boolean; class?: string }
+const { name, alt, sizes = '(min-width: 1000px) 60vw, 100vw', eager = false, class: cls } = Astro.props;
+const pic = await picture(name);
+---
+<picture>
+  <source type="image/avif" srcset={pic.avif} sizes={sizes} />
+  <img
+    class={cls}
+    src={pic.src}
+    srcset={pic.srcset}
+    sizes={sizes}
+    width={pic.width}
+    height={pic.height}
+    alt={alt}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+</picture>
