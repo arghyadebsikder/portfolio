@@ -38,7 +38,7 @@
     },
     {
       "id": "diu-take-off-2025",
-      "title": "DIU Take-off Programming Contest",
+      "title": "DIU Take-off Programming Contest, main round",
       "result": "2nd",
       "date": "2025",
       "dateLabel": "Fall 2025",
@@ -74,7 +74,7 @@
     },
     {
       "id": "diu-take-off-summer-2025",
-      "title": "DIU Take-off Programming Contest",
+      "title": "DIU Take-off Programming Contest, preliminary round",
       "result": "2nd",
       "date": "2025",
       "dateLabel": "Summer 2025",
@@ -119,12 +119,6 @@
       "featured": true
     },
     {
-      "id": "e-rickshaw-battery-monitor",
-      "title": "Smart Battery Monitoring System for e-Rickshaw",
-      "drawing": "battery",
-      "featured": true
-    },
-    {
       "id": "anti-deforestation",
       "title": "Anti-Deforestation System",
       "drawing": "tree",
@@ -144,21 +138,34 @@
       "period": "Hardware era",
       "title": "Arduino Projects",
       "text": "Blinking LEDs became sensors, servos, and eventually a 2D pen plotter that can do my assignments for me.",
-      "drawing": "board"
+      "drawing": "board",
+      "links": [
+        "projects/pen-plotter"
+      ]
     },
     {
       "id": "competitive-programming",
       "period": "Contest era",
       "title": "Competitive Programming",
-      "text": "From Beecrowd to Vjudge and Codeforces 500+ problem solved!",
-      "drawing": "graph"
+      "text": "From Beecrowd to VJudge and Codeforces, one accepted verdict at a time.",
+      "drawing": "graph",
+      "showSolved": true,
+      "links": [
+        "achievements/diu-take-off-2025",
+        "achievements/diu-code-trap-2025",
+        "achievements/diu-take-off-summer-2025"
+      ]
     },
     {
       "id": "research-and-talks",
       "period": "Now",
       "title": "Research & Talks",
       "text": "Sharing knowledge through campus presentations and exploring undergraduate research directions.",
-      "drawing": "mic"
+      "drawing": "mic",
+      "links": [
+        "achievements/diu-dor-poster-2026",
+        "participation/icadhi-2026-idea"
+      ]
     },
     {
       "id": "future-goals",
@@ -213,6 +220,7 @@
         "Arduino",
         "ESP32",
         "Raspberry Pi",
+        "STM32",
         "Circuit Design",
         "Sensor Integration"
       ]
@@ -261,14 +269,16 @@
     {
       "id": "icadhi-2026-idea",
       "title": "Idea Competition, IEEE International Congress on AI & Digital Health Innovation (ICADHI 2026)",
+      "short": "ICADHI idea competition",
       "date": "2026-06-15",
-      "organiser": "IEEE",
+      "organiser": "IEEE DIU Student Branch",
       "detail": "Presented an idea on 15 and 16 June 2026 at Daffodil International University.",
       "certificate": "cert-icadhi-2026.webp"
     },
     {
       "id": "wice-2026",
       "title": "8th World Invention Competition and Exhibition 2026, Bangladesh National Round",
+      "short": "World Invention Competition",
       "date": "2026-05-09",
       "organiser": "Dreams of Bangladesh",
       "detail": "Project display, university group, at Northern University.",
@@ -277,12 +287,14 @@
     {
       "id": "diu-ai-project-2026",
       "title": "DIU AI Project Competition",
+      "short": "DIU AI Project Competition",
       "date": "2026",
       "organiser": "Daffodil International University"
     },
     {
       "id": "numo-2025",
       "title": "16th National Undergraduate Mathematics Olympiad 2025",
+      "short": "National Undergraduate Math Olympiad",
       "date": "2025-11-21",
       "organiser": "Bangladesh Mathematical Society and A F Mujibur Rahman Foundation",
       "detail": "Contestant in the Dhaka North Region.",
@@ -291,6 +303,7 @@
     {
       "id": "mgc-carnival-2023",
       "title": "1st MGC Science & Tech Carnival 2023",
+      "short": "MGC Science & Tech Carnival",
       "date": "2023-02-07",
       "organiser": "Mohammadpur Government College",
       "certificate": "cert-mgc-carnival-2023.webp"
@@ -298,6 +311,7 @@
     {
       "id": "cultural-fest-2023",
       "title": "Poem recitation, National Cultural Fest 2023",
+      "short": "National Cultural Fest",
       "date": "2023",
       "organiser": "Birshreshtha Munshi Abdur Rouf Public College",
       "certificate": "cert-cultural-fest-2023.webp"
@@ -305,6 +319,7 @@
     {
       "id": "red-crescent-first-aid-2017",
       "title": "Basic and First Aid Training",
+      "short": "First aid training",
       "date": "2017-05-02",
       "organiser": "Bangladesh Red Crescent Society, Bhola Unit",
       "detail": "Completed the training held from 2 to 4 May 2017.",

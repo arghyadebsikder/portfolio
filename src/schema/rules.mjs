@@ -18,7 +18,7 @@ export const OBJECTS = [
       f('email', 'Email', 'email', req),
       f('location', 'City and country'),
       f('university', 'University'),
-      f('photo', 'Portrait', 'image', { help: 'A photo on a plain white background works best.' }),
+      f('photo', 'Portrait', 'image', { help: 'A photo with the background removed (PNG or WebP) looks best. Plain white works too.' }),
       f('videoResume', 'Video résumé (YouTube link)', 'url'),
       f('intro', 'Short introduction', 'longtext'),
       f('aboutTitle', 'Heading on the About page'),
@@ -29,6 +29,7 @@ export const OBJECTS = [
     key: 'site', label: 'Site settings',
     fields: [
       f('url', 'Website address', 'url', req),
+      f('logo', 'Logo for the browser tab', 'image', { help: 'A square picture works best. Empty means the drawn letter A is used.' }),
       f('formEndpoint', 'Contact form service address', 'url', {
         help: 'Optional. A form address from a service such as Formspree or Web3Forms. Empty means the form opens the visitor\'s email app.',
       }),
@@ -84,6 +85,8 @@ export const LISTS = [
       f('title', 'Heading', 'text', req),
       f('text', 'What happened', 'longtext', req),
       f('drawing', 'Small drawing', 'select', { options: ['pen', 'loop', 'board', 'graph', 'mic', 'flag'] }),
+      f('links', 'What came out of this step', 'refs', { from: ['projects', 'achievements', 'participation'], help: 'These open when a visitor presses the step.' }),
+      f('showSolved', 'Show how many problems I have solved', 'bool', { help: 'Adds up the numbers in Coding profiles, so it is never out of date.' }),
     ],
   },
   {
@@ -156,6 +159,7 @@ export const LISTS = [
     key: 'participation', label: 'Participation', one: 'participation entry', title: 'title',
     fields: [
       f('title', 'Event or competition', 'text', req),
+      f('short', 'Short name', 'text', { help: 'A few words for the ticket on the home page, for example World Invention Competition.' }),
       f('organiser', 'Organiser'),
       f('date', 'Date', 'date'),
       f('detail', 'Detail'),
@@ -204,6 +208,7 @@ export const ENTRY_FIELDS = [
 
 export const IMAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(jpe?g|png|webp|gif|avif)$/i;
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const REF = /^[a-z]+\/[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export function slug(text) {
   return String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -234,6 +239,7 @@ function valueProblem(field, v) {
     case 'bool': return typeof v === 'boolean' ? '' : 'must be yes or no';
     case 'select': return field.options.includes(v) ? '' : `must be one of: ${field.options.join(', ')}`;
     case 'tags': return Array.isArray(v) && v.every((t) => typeof t === 'string') ? '' : 'must be a list of words';
+    case 'refs': return Array.isArray(v) && v.every((r) => typeof r === 'string' && REF.test(r)) ? '' : 'must be a list of entries such as projects/pen-plotter';
     case 'image': return typeof v === 'string' && IMAGE_NAME.test(v) ? '' : 'must be a picture file name such as photo.jpg (no spaces or folders)';
     case 'photos':
       return Array.isArray(v) && v.every((p) => isObj(p) && IMAGE_NAME.test(p.file || '')
@@ -310,6 +316,7 @@ export function imagesUsed(data) {
   const out = [];
   const add = (name, where) => { if (name) out.push({ name, where }); };
   add(data.person?.photo, 'About me');
+  add(data.site?.logo, 'Site settings');
   for (const section of LISTS) {
     for (const [i, item] of (data[section.key] || []).entries()) {
       const where = `${section.one} ${i + 1}`;

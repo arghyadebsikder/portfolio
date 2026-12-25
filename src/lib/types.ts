@@ -7,7 +7,7 @@ export interface Person {
   location?: string; university?: string; photo?: string; videoResume?: string;
   intro?: string; aboutTitle?: string; story?: string;
 }
-export interface Site { url: string; formEndpoint?: string; formKey?: string }
+export interface Site { url: string; logo?: string; formEndpoint?: string; formKey?: string }
 
 export interface Achievement extends Item {
   title: string; result: string; date: string; dateLabel?: string; organiser?: string;
@@ -18,7 +18,7 @@ export interface Project extends Item {
   drawing?: string; photos?: Photo[]; problem?: string; built?: string; wentWrong?: string; result?: string;
   compare?: Compare; video?: string; code?: string; demo?: string; docs?: string; featured?: boolean;
 }
-export interface JourneyStep extends Item { period: string; title: string; text: string; drawing?: string }
+export interface JourneyStep extends Item { period: string; title: string; text: string; drawing?: string; links?: string[]; showSolved?: boolean }
 export interface Focus extends Item { title: string; text: string }
 export interface Talk extends Item { title: string; event?: string; date: string; summary?: string; photos?: Photo[]; slides?: string; video?: string }
 export interface Research extends Item {
@@ -29,7 +29,7 @@ export interface Video extends Item { title: string; url: string; date?: string;
 export interface SkillGroup extends Item { title: string; items: string[]; note?: string }
 export interface Education extends Item { title: string; place: string; period?: string; detail?: string }
 export interface Experience extends Item { title: string; place?: string; period?: string; detail?: string }
-export interface Participation extends Item { title: string; organiser?: string; date?: string; detail?: string; certificate?: string; link?: string }
+export interface Participation extends Item { title: string; short?: string; organiser?: string; date?: string; detail?: string; certificate?: string; link?: string }
 export interface Language extends Item { name: string; level?: string }
 export interface Profile extends Item {
   name: string; network?: string; handle: string; url: string; solved?: number; rating?: number; checked?: string;

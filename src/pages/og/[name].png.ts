@@ -38,9 +38,9 @@ export const GET: APIRoute = async ({ props }) => {
   for (let y = 0; y <= 630; y += 32) grid += `M0 ${y}H1200`;
   const words = (text: string, x: number, y: number, s: number, width: number, colour: string) =>
     `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${colour}" stroke-width="${width / s}" stroke-linecap="round" stroke-linejoin="round">${plot(text).strokes.map((k) => `<path d="${k.d}"/>`).join('')}</g>`;
-  const body = lines.map((l, i) => words(l, 80, 90 + i * 34 * scale, scale, Math.min(9, scale * 1.5), '#2337c6')).join('');
-  const footer = words(props.title === person.name ? new URL(site.url).host : `${person.name}, ${new URL(site.url).host}`, 80, 540, 1.6, 3, '#17213b');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#e3eddc"/><path d="${grid}" stroke="#cfddc6" stroke-width="1" fill="none"/>${body}<path d="M80 505q60-22 120-4t120-6" fill="none" stroke="#c8261a" stroke-width="6" stroke-linecap="round"/>${footer}</svg>`;
+  const body = lines.map((l, i) => words(l, 80, 90 + i * 34 * scale, scale, Math.min(9, scale * 1.5), '#1f35b5')).join('');
+  const footer = words(props.title === person.name ? new URL(site.url).host : `${person.name}, ${new URL(site.url).host}`, 80, 540, 1.6, 3, '#14204f');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#f8f3e7"/><path d="${grid}" stroke="#e9e1cd" stroke-width="1" fill="none"/>${body}<path d="M80 505q60-22 120-4t120-6" fill="none" stroke="#c2311f" stroke-width="6" stroke-linecap="round"/>${footer}</svg>`;
   const png = await sharp(Buffer.from(svg)).png({ compressionLevel: 9, palette: true, quality: 90 }).toBuffer();
   return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png' } });
 };

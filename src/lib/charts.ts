@@ -1,4 +1,4 @@
-// The two charts, as HTML strings, so the build and the daily browser refresh draw them the same way.
+// The two charts and their numbers, as HTML strings, so the build and the daily browser refresh draw them the same way.
 import { formatDate } from './format';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -19,10 +19,38 @@ export function fillMonths(monthly: [string, number][]): [string, number][] {
   }
 }
 
-const table = (head: [string, string], rows: [string, number][]) =>
-  `<details><summary>See the numbers</summary><table><thead><tr><th scope="col">${head[0]}</th><th scope="col">${head[1]}</th></tr></thead><tbody>${rows
-    .map(([a, b]) => `<tr><td>${esc(a)}</td><td>${b}</td></tr>`)
-    .join('')}</tbody></table></details>`;
+const views = (chart: string, numbers: string) => `<div class="view view-chart">${chart}</div><div class="view view-numbers">${numbers}</div>`;
+
+/** A small calendar: one row of twelve months for every year. */
+function calendar(months: [string, number][], max: number): string {
+  const counts = new Map(months);
+  const years = [...new Set(months.map(([m]) => m.slice(0, 4)))].reverse();
+  const cell = (key: string) => {
+    const n = counts.get(key);
+    const name = formatDate(key);
+    return n === undefined
+      ? `<li class="off" aria-hidden="true"><span>${name.slice(0, 3)}</span></li>`
+      : `<li style="--v:${(n / max).toFixed(3)}"><span>${name.slice(0, 3)}</span><b>${n}</b></li>`;
+  };
+  return years
+    .map((y) => {
+      const sum = months.filter(([m]) => m.startsWith(y)).reduce((s, [, n]) => s + n, 0);
+      return `<section><h4>${y}<span>${sum} solved</span></h4><ol class="months">${Array.from({ length: 12 }, (_, i) => cell(`${y}-${String(i + 1).padStart(2, '0')}`)).join('')}</ol></section>`;
+    })
+    .join('');
+}
+
+/** Every contest with its rating and how much it changed. Newest first. */
+function results(contests: [string, number][]): string {
+  return `<ol class="results">${contests
+    .map(([date, v], i) => {
+      const by = i ? v - contests[i - 1][1] : 0;
+      const change = i ? `<em class="${by < 0 ? 'down' : 'up'}">${by < 0 ? '−' : '+'}${Math.abs(by)}</em>` : '<em>first</em>';
+      return `<li><span>${esc(formatDate(date).replace(/([a-z]{3})[a-z]+ /i, '$1 '))}</span><b>${v}</b>${change}</li>`;
+    })
+    .reverse()
+    .join('')}</ol>`;
+}
 
 export function monthlyBars(monthly: [string, number][]): string {
   const months = fillMonths(monthly);
@@ -33,10 +61,13 @@ export function monthlyBars(monthly: [string, number][]): string {
     .map(([month, n], i) => {
       const tip = `${formatDate(month)}: ${n} solved`;
       const label = i === peak || i === months.length - 1 ? `<b>${n}</b>` : '';
-      return `<div class="bar" tabindex="0" role="img" aria-label="${tip}" data-tip="${tip}" style="--v:${(n / max).toFixed(3)}">${label}<i></i></div>`;
+      return `<div class="bar" tabindex="0" role="img" aria-label="${tip}" data-tip="${tip}" style="--v:${(n / max).toFixed(3)};--i:${i}">${label}<i></i></div>`;
     })
     .join('');
-  return `<div class="bars">${bars}</div><div class="axis"><span>${short(months[0][0])}</span><span>${short(months[months.length - 1][0])}</span></div>${table(['Month', 'Solved'], months.map(([m, n]) => [formatDate(m), n]))}`;
+  return views(
+    `<div class="bars">${bars}</div><div class="axis"><span>${short(months[0][0])}</span><span>${short(months[months.length - 1][0])}</span></div>`,
+    calendar(months, max),
+  );
 }
 
 export function ratingLine(contests: [string, number][]): string {
@@ -55,8 +86,20 @@ export function ratingLine(contests: [string, number][]): string {
     .map(([date, v], i) => {
       const tip = `${formatDate(date)}: ${v}`;
       const label = i === best || i === contests.length - 1 ? `<b>${v}</b>` : '';
-      return `<span class="point" tabindex="0" role="img" aria-label="${tip}" data-tip="${tip}" style="left:${x(i).toFixed(2)}%;top:${y(v).toFixed(2)}%">${label}</span>`;
+      return `<span class="point" tabindex="0" role="img" aria-label="${tip}" data-tip="${tip}" style="left:${x(i).toFixed(2)}%;top:${y(v).toFixed(2)}%;--at:${(x(i) / 100).toFixed(3)}">${label}</span>`;
     })
     .join('');
-  return `<div class="plot">${grid.join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>${points}</div><div class="axis"><span>${short(contests[0][0].slice(0, 7))}</span><span>${short(contests[contests.length - 1][0].slice(0, 7))}</span></div>${table(['Contest date', 'Rating'], contests.map(([date, v]) => [formatDate(date), v]))}`;
+  return views(
+    `<div class="plot">${grid.join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>${points}</div><div class="axis"><span>${short(contests[0][0].slice(0, 7))}</span><span>${short(contests[contests.length - 1][0].slice(0, 7))}</span></div>`,
+    results(contests),
+  );
+}
+
+const FIVE = '<svg viewBox="0 0 30 22" aria-hidden="true"><path d="M5 2v18M11 2v18M17 2v18M23 2v18M1 17 28 5"/></svg>';
+const LINES = ['', 'M5 2v18', 'M5 2v18M11 2v18', 'M5 2v18M11 2v18M17 2v18', 'M5 2v18M11 2v18M17 2v18M23 2v18'];
+
+/** A count the way you would keep it on paper: four strokes and one across. */
+export function tally(n: number): string {
+  const rest = n % 5;
+  return FIVE.repeat(Math.floor(n / 5)) + (rest ? `<svg viewBox="0 0 30 22" aria-hidden="true"><path d="${LINES[rest]}"/></svg>` : '');
 }

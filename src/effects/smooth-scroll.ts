@@ -1,0 +1,64 @@
+// Smooth scrolling for the wheel, trackpad and touch (Lenis 1.3.27).
+// Visitors who ask for reduced motion get the browser's own scrolling.
+import Lenis from 'lenis';
+
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const locks = new Set<string>();
+let lenis: Lenis | null = null;
+
+function setup() {
+  if (lenis) { lenis.destroy(); lenis = null; }
+  if (motion.matches) return; // native scrolling
+  const ios = /OS (\d+)[_\d]* like Mac OS X/.exec(navigator.userAgent);
+  lenis = new Lenis({
+    autoRaf: true,
+    smoothWheel: true,
+    lerp: 0.1,
+    syncTouch: !ios || Number(ios[1]) >= 16, // older iOS keeps native momentum
+    syncTouchLerp: 0.085,
+    touchInertiaExponent: 1.7,
+    overscroll: false,
+    allowNestedScroll: true,
+    anchors: true,
+  });
+  if (locks.size) lenis.stop();
+}
+
+motion.addEventListener('change', setup);
+setup();
+
+/** The keyboard and the scroll bar scroll natively, so a glide that is still running has to let go first. */
+const KEYS = new Set(['Home', 'End', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', ' ']);
+function settle() {
+  if (!lenis || locks.size || lenis.isScrolling !== 'smooth') return;
+  lenis.stop();
+  lenis.start();
+}
+addEventListener('keydown', (e) => { if (KEYS.has(e.key)) settle(); }, { passive: true, capture: true });
+addEventListener('mousedown', (e) => { if (e.clientX >= document.documentElement.clientWidth) settle(); }, { passive: true, capture: true });
+
+export const SmoothScroll = {
+  /** Holds the page still while a menu, a pop-up or the opening animation is up. */
+  lock(reason: string) {
+    locks.add(reason);
+    document.body.style.overflow = 'hidden';
+    lenis?.stop();
+  },
+  unlock(reason: string) {
+    locks.delete(reason);
+    if (locks.size) return;
+    document.body.style.overflow = '';
+    lenis?.start();
+  },
+  to(target: HTMLElement | number) {
+    if (lenis) lenis.scrollTo(target);
+    else if (typeof target === 'number') window.scrollTo({ top: target, behavior: 'instant' });
+    else target.scrollIntoView();
+  },
+  toTop() {
+    if (lenis) { lenis.resize(); lenis.scrollTo(0, { immediate: true, force: true }); }
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  },
+};
+declare global { interface Window { SmoothScroll: typeof SmoothScroll } }
+window.SmoothScroll = SmoothScroll;

@@ -1,0 +1,80 @@
+---
+// The written résumé, made from content/portfolio.json. Used by the résumé page and by the pop-up on the home page.
+import { loadData } from '../lib/data';
+import { formatDate, sentenceList } from '../lib/format';
+import { judges } from '../lib/solved';
+
+interface Props { heading?: 'h1' | 'h3' }
+const { heading = 'h1' } = Astro.props;
+const Name = heading;
+const Part = heading === 'h1' ? 'h2' : 'h4';
+const data = loadData();
+const { person, links, education, experience, projects, achievements, participation, skills, languages } = data;
+const profiles = await judges();
+---
+<article class="paper sheet">
+  <header>
+    <Name class="paper-name">{person.name}</Name>
+    <p class="tag">{person.tagline}</p>
+    <p>
+      <a href={`mailto:${person.email}`}>{person.email}</a>{person.location && <>, {person.location}</>}
+    </p>
+    <ul class="links">
+      <li><a href={data.site.url}>{data.site.url.replace(/^https?:\/\//, '')}</a></li>
+      {links.slice(0, 3).map((l) => <li><a href={l.url}>{l.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></li>)}
+    </ul>
+  </header>
+
+  {education.length > 0 && (
+    <section><Part class="paper-part">Education</Part>
+      <ul>{education.map((e) => <li><strong>{e.title}</strong>, {[e.place, e.period, e.detail].filter(Boolean).join(', ')}</li>)}</ul>
+    </section>
+  )}
+  {experience.length > 0 && (
+    <section><Part class="paper-part">Experience</Part>
+      <ul>{experience.map((e) => <li><strong>{e.title}</strong>, {[e.place, e.period].filter(Boolean).join(', ')}{e.detail && <p>{e.detail}</p>}</li>)}</ul>
+    </section>
+  )}
+  {projects.length > 0 && (
+    <section><Part class="paper-part">Projects</Part>
+      <ul>{projects.map((p) => <li><strong>{p.title}</strong>{p.summary && <>. {p.summary}</>}{p.tools?.length ? <> Built with {sentenceList(p.tools)}.</> : null}</li>)}</ul>
+    </section>
+  )}
+  {achievements.length > 0 && (
+    <section><Part class="paper-part">Achievements</Part>
+      <ul>{achievements.map((a) => <li><strong>{a.result}</strong>, {a.title}, {formatDate(a.date, a.dateLabel)}</li>)}</ul>
+    </section>
+  )}
+  {profiles.length > 0 && (
+    <section><Part class="paper-part">Problem solving</Part>
+      <ul>{profiles.map((p) => <li><strong>{p.name}</strong>: <a href={p.url}>{p.handle}</a>{p.solved ? `, ${p.solved} solved` : ''}{p.checked && p.solved ? ` (checked ${formatDate(p.checked)})` : ''}</li>)}</ul>
+    </section>
+  )}
+  {participation.length > 0 && (
+    <section><Part class="paper-part">Took part in</Part>
+      <ul>{participation.map((p) => <li>{[p.title, formatDate(p.date)].filter(Boolean).join(', ')}</li>)}</ul>
+    </section>
+  )}
+  {skills.length > 0 && (
+    <section><Part class="paper-part">Skills</Part>
+      <ul>{skills.map((s) => <li><strong>{s.title}</strong>: {sentenceList(s.items)}</li>)}</ul>
+    </section>
+  )}
+  {languages.length > 0 && (
+    <section><Part class="paper-part">Languages</Part>
+      <p>{sentenceList(languages.map((l) => `${l.name}${l.level ? ` (${l.level})` : ''}`))}</p>
+    </section>
+  )}
+</article>
+
+<style>
+  .paper { padding: clamp(20px, 6vw, 72px); }
+  .paper-name { font-size: clamp(2.8rem, 7vw, 5rem); }
+  .tag { font-size: 1.2em; margin-block: 10px 6px; }
+  header .links { margin-top: 4px; gap: 4px 20px; }
+  header .links a { font-weight: 400; overflow-wrap: anywhere; }
+  section { margin-top: 32px; }
+  .paper-part { font-size: 1.9rem; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1.5px solid var(--ink); }
+  section ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+  section li { max-width: none; }
+</style>

@@ -1,12 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import Player from '../components/Player.astro';
+import ResumePaper from '../components/ResumePaper.astro';
 import { loadData } from '../lib/data';
-import { formatDate, sentenceList } from '../lib/format';
 
-const data = loadData();
-const { person, links, education, experience, projects, achievements, participation, skills, languages, profiles } = data;
-const judges = profiles.filter((p) => p.network !== 'github');
+const { person } = loadData();
 ---
 <Base path="/resume/" ogImage="resume" title={`Résumé of ${person.name}`}
   description={`Education, projects, results and skills of ${person.name}${person.university ? `, ${person.university}` : ''}.`}>
@@ -15,65 +13,12 @@ const judges = profiles.filter((p) => p.network !== 'github');
       <a class="btn" href="/resume.pdf" download={`${person.name.replace(/\s+/g, '-')}-resume.pdf`}>Download PDF</a>
       <button class="btn ghost" type="button" data-print hidden>Print this page</button>
     </div>
-    <article class="paper sheet">
-      <header>
-        <h1>{person.name}</h1>
-        <p class="tag">{person.tagline}</p>
-        <p>
-          <a href={`mailto:${person.email}`}>{person.email}</a>{person.location && <>, {person.location}</>}
-        </p>
-        <ul class="links">
-          <li><a href={data.site.url}>{data.site.url.replace(/^https?:\/\//, '')}</a></li>
-          {links.slice(0, 3).map((l) => <li><a href={l.url}>{l.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></li>)}
-        </ul>
-      </header>
-
-      {education.length > 0 && (
-        <section><h2>Education</h2>
-          <ul>{education.map((e) => <li><strong>{e.title}</strong>, {[e.place, e.period, e.detail].filter(Boolean).join(', ')}</li>)}</ul>
-        </section>
-      )}
-      {experience.length > 0 && (
-        <section><h2>Experience</h2>
-          <ul>{experience.map((e) => <li><strong>{e.title}</strong>, {[e.place, e.period].filter(Boolean).join(', ')}{e.detail && <p>{e.detail}</p>}</li>)}</ul>
-        </section>
-      )}
-      {projects.length > 0 && (
-        <section><h2>Projects</h2>
-          <ul>{projects.map((p) => <li><strong>{p.title}</strong>{p.summary && <>. {p.summary}</>}{p.tools?.length ? <> Built with {sentenceList(p.tools)}.</> : null}</li>)}</ul>
-        </section>
-      )}
-      {achievements.length > 0 && (
-        <section><h2>Achievements</h2>
-          <ul>{achievements.map((a) => <li><strong>{a.result}</strong>, {a.title}, {formatDate(a.date, a.dateLabel)}</li>)}</ul>
-        </section>
-      )}
-      {judges.length > 0 && (
-        <section><h2>Problem solving</h2>
-          <ul>{judges.map((p) => <li><strong>{p.name}</strong>: <a href={p.url}>{p.handle}</a>{p.solved ? `, ${p.solved} solved` : ''}{p.checked && p.solved ? ` (checked ${formatDate(p.checked)})` : ''}</li>)}</ul>
-        </section>
-      )}
-      {participation.length > 0 && (
-        <section><h2>Took part in</h2>
-          <ul>{participation.map((p) => <li>{[p.title, formatDate(p.date)].filter(Boolean).join(', ')}</li>)}</ul>
-        </section>
-      )}
-      {skills.length > 0 && (
-        <section><h2>Skills</h2>
-          <ul>{skills.map((s) => <li><strong>{s.title}</strong>: {sentenceList(s.items)}</li>)}</ul>
-        </section>
-      )}
-      {languages.length > 0 && (
-        <section><h2>Languages</h2>
-          <p>{sentenceList(languages.map((l) => `${l.name}${l.level ? ` (${l.level})` : ''}`))}</p>
-        </section>
-      )}
-    </article>
+    <ResumePaper />
 
     {person.videoResume && (
       <div class="video no-print">
         <h2>Video résumé</h2>
-        <Player url={person.videoResume} title="my video résumé" />
+        <Player url={person.videoResume} title="Video résumé" resume />
       </div>
     )}
   </div>
@@ -87,15 +32,6 @@ const judges = profiles.filter((p) => p.network !== 'github');
 <style>
   .page { max-width: 920px; padding-top: clamp(24px, 4vw, 48px); }
   .tools { display: flex; flex-wrap: wrap; gap: 14px; justify-content: flex-end; margin-bottom: 20px; }
-  .paper { padding: clamp(20px, 6vw, 72px); }
-  h1 { font-size: clamp(2.8rem, 7vw, 5rem); }
-  .tag { font-size: 1.2em; margin-block: 10px 6px; }
-  header .links { margin-top: 4px; gap: 4px 20px; }
-  header .links a { font-weight: 400; overflow-wrap: anywhere; }
-  section { margin-top: 32px; }
-  section h2 { font-size: 1.9rem; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1.5px solid var(--ink); }
-  section ul { list-style: none; padding: 0; display: grid; gap: 8px; }
-  section li { max-width: none; }
   .video { margin-top: 56px; }
   .video h2 { font-size: 2.6rem; margin-bottom: 20px; }
 </style>

@@ -1,6 +1,7 @@
 ---
 import { loadData } from '../lib/data';
 import { navItems } from '../lib/site';
+import Lamp from './Lamp.astro';
 
 interface Props { path: string }
 const { path } = Astro.props;
@@ -29,10 +30,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
       </ul>
     </nav>
     <div class="head-tools">
-      <button class="theme" type="button" data-theme-toggle aria-label="Switch between light and dark">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18Z" /></svg>
-      </button>
       <button class="menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu">Menu</button>
+      <Lamp />
     </div>
   </div>
 </header>
@@ -49,12 +48,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
   li a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   .mark { position: absolute; left: 0; bottom: 1px; width: 100%; height: 8px; overflow: visible; view-transition-name: pen-mark; }
   .mark path { fill: none; stroke: var(--p2); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-  .head-tools { display: flex; align-items: center; gap: 6px; }
-  .theme { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: var(--ink); }
-  .theme svg { width: 24px; height: 24px; transition: rotate .45s var(--ease); }
-  .theme circle { fill: none; stroke: currentColor; stroke-width: 2; }
-  .theme path { fill: currentColor; }
-  :global(:root[data-theme='dark']) .theme svg { rotate: 180deg; }
+  .head-tools { align-self: stretch; display: flex; align-items: center; gap: 6px; }
   .menu-btn { display: none; }
 
   @media (max-width: 860px) {

@@ -1,10 +1,8 @@
 ---
 import Photo from '../components/Photo.astro';
-import AwardSheet from '../components/AwardSheet.astro';
-import Viewer from '../components/Viewer.astro';
 import { loadData } from '../lib/data';
 import { pattern } from '../lib/drawings';
-import { formatDate, plural, year } from '../lib/format';
+import { formatDate, year } from '../lib/format';
 
 const { achievements, participation } = loadData();
 const featured = achievements.filter((a) => a.featured);
@@ -50,7 +48,7 @@ const years = [...new Set(achievements.map((a) => year(a.date)))];
           <ul class="ruled">
             {achievements.filter((a) => year(a.date) === y).map((a) => (
               <li>
-                <a href={`/achievements/#${a.id}`} data-open={a.id}>
+                <a href={`/achievements/#${a.id}`} data-open={a.id} draggable="false">
                   <strong>{a.result}</strong>
                   <span>{a.title}<small class="muted">{[a.organiser, formatDate(a.date, a.dateLabel)].filter(Boolean).join(', ')}</small></span>
                 </a>
@@ -59,13 +57,23 @@ const years = [...new Set(achievements.map((a) => year(a.date)))];
           </ul>
         </div>
       ))}
-      {participation.length > 0 && (
-        <p><a href="/achievements/#took-part">See {participation.length === 1 ? 'one more event' : `${plural(participation.length, 'more event')} and courses`} I took part in</a></p>
-      )}
     </div>
   </div>
-  {achievements.map((a) => <template data-detail={a.id}><AwardSheet item={a} /></template>)}
-  <Viewer />
+  {participation.length > 0 && (
+    <div class="wrap took">
+      <h3 id="took-part-home">Also took part in</h3>
+      <ul class="tickets" aria-labelledby="took-part-home" data-lenis-prevent-horizontal>
+        {participation.map((p, i) => (
+          <li style={`--tilt:${[-1.6, 1.1, -0.7, 1.8, -1.2, 0.8][i % 6]}deg`}>
+            <a class="ticket" href={`/achievements/#took-${p.id}`} data-open={`took-${p.id}`} draggable="false">
+              <span class="stub">{year(p.date) || 'Event'}</span>
+              <span class="what">{p.short || p.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
 </section>
 
 <script>
@@ -75,13 +83,26 @@ const years = [...new Set(achievements.map((a) => year(a.date)))];
 <style>
   #achievements { overflow-x: clip; }
   .ach { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
-  .drum { order: 2; min-width: 0; }
+  .drum { order: 2; min-width: 0; position: sticky; top: 84px; }
   .by-year { display: grid; gap: 40px; }
   .by-year h3 { margin-bottom: 14px; }
   .by-year a { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 16px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
   .by-year a:hover span { text-decoration: underline; }
   .by-year strong { font-weight: 800; color: var(--p1); }
   .by-year small { display: block; font-size: .92rem; }
+
+  /* Events as torn-off entry tickets. Wide screens show them all; phones slide them sideways. */
+  .took { margin-top: clamp(48px, 6vw, 88px); }
+  .took h3 { margin-bottom: 20px; }
+  .tickets { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 16px; }
+  .tickets li { max-width: 300px; min-width: 0; filter: drop-shadow(0 0 .8px var(--edge)) drop-shadow(0 0 .8px var(--edge)); }
+  .ticket { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 186px; color: var(--ink); text-decoration: none; background: var(--sheet); rotate: var(--tilt); transition: rotate .3s var(--ease), translate .3s var(--ease);
+    -webkit-mask: radial-gradient(circle 8px at 0 78px, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 78px, #0000 97%, #000) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle 8px at 0 78px, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 78px, #0000 97%, #000) right / 51% 100% no-repeat; }
+  .ticket:hover, .ticket:focus-visible { rotate: 0deg; translate: 0 -8px; }
+  .ticket:focus-visible { outline-offset: -4px; }
+  .stub { flex: none; display: flex; align-items: end; height: 78px; padding: 0 16px 6px; border-bottom: 2px dashed var(--edge); font: 800 3.3rem/1 var(--font); font-stretch: 75%; letter-spacing: -.02em; color: var(--p1); }
+  .what { padding: 14px 16px 16px; font-weight: 700; font-size: 1.12rem; line-height: 1.22; }
 
   .ring { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
   .face { width: min(310px, 100%); height: 420px; max-width: none; }
@@ -92,7 +113,6 @@ const years = [...new Set(achievements.map((a) => year(a.date)))];
   .face-art { position: absolute; left: 0; right: 0; bottom: 0; height: 148px; }
   .face-art :global(img) { width: 100%; height: 100%; object-fit: cover; }
 
-  .drum:global(.is-3d) { position: relative; }
   .drum:global(.is-3d) .ring { position: relative; display: block; height: 470px; perspective: 1500px; perspective-origin: 50% 30%; touch-action: pan-y; cursor: grab; user-select: none; }
   .drum:global(.is-3d.is-dragging) .ring, .drum:global(.is-3d.is-dragging) button { cursor: grabbing; }
   .drum:global(.is-3d) .face { position: absolute; left: 50%; top: 24px; margin-left: -155px; width: 310px; backface-visibility: hidden; }
@@ -102,9 +122,14 @@ const years = [...new Set(achievements.map((a) => year(a.date)))];
   :global(html:not(.js)) .drum { display: none; }
   :global(html:not(.js)) .ach { grid-template-columns: minmax(0, 1fr); }
 
+  @media (max-width: 760px) {
+    .tickets { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 168px; gap: 14px; overflow-x: auto; margin-inline: calc(-1 * var(--pad)); padding: 14px var(--pad) 18px; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); scrollbar-width: none; }
+    .tickets::-webkit-scrollbar { display: none; }
+    .tickets li { scroll-snap-align: start; }
+  }
   @media (max-width: 900px) {
     .ach { grid-template-columns: minmax(0, 1fr); }
-    .drum { order: 0; }
+    .drum { order: 0; position: static; }
     .face { height: 360px; }
     .face strong { font-size: 5rem; }
     .face strong.is-long { font-size: 2.8rem; }

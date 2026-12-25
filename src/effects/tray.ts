@@ -109,7 +109,7 @@ function start(el: HTMLElement) {
   }
 
   function loop(now: number) {
-    const dt = Math.min(0.032, (now - last) / 1000 || 0.016);
+    const dt = Math.min(0.032, Math.max(0, now - last) / 1000 || 0.016);
     last = now;
     step(dt / 2); step(dt / 2);
     draw();

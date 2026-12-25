@@ -1,16 +1,17 @@
-/* One place for colour, type and spacing. Light = engineering pad, dark = cutting mat. */
+/* One place for colour, type and spacing. Light = deep blue ink on warm white paper. Dark = the same sheet inverted: warm white ink on deep blue. */
 :root {
   color-scheme: light;
-  --bg: #e3eddc;
-  --grid: #cfddc6;
-  --sheet: #f8fbf5;
-  --ink: #17213b;
-  --p1: #2337c6;       /* pen 1: links, buttons, drawn lines */
-  --p2: #c8261a;       /* pen 2: only things that are live or current */
-  --graphite: #56606b;
-  --on-p1: #f8fbf5;
-  --edge: #17213b;
-  --photo-paper: #f8fbf5;
+  --bg: #f8f3e7;
+  --grid: #e9e1cd;
+  --sheet: #fffdf8;
+  --ink: #14204f;
+  --p1: #1f35b5;       /* pen 1: links, buttons, drawn lines */
+  --p2: #c2311f;       /* pen 2: only things that are live or current */
+  --graphite: #565e7e;
+  --on-p1: #fffdf8;
+  --edge: #14204f;
+  --lamp: #ffc53d;     /* the bulb in the header, lit */
+  --lamp-on: 1;
 
   --font: 'Anek', 'Anek Bangla', system-ui, sans-serif;
   --cell: 32px;
@@ -23,29 +24,33 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0f4035;
-  --grid: #1b5144;
-  --sheet: #164d40;
-  --ink: #f1f6ec;
-  --p1: #f4c63a;
-  --p2: #ff9c85;
-  --graphite: #a9c7b8;
-  --on-p1: #0f4035;
-  --edge: #a9c7b8;
+  --bg: #13205a;
+  --grid: #213076;
+  --sheet: #1b2a6b;
+  --ink: #fbf6e9;
+  --p1: #fbebc8;
+  --p2: #ff9b83;
+  --graphite: #bac3e6;
+  --on-p1: #13205a;
+  --edge: #bac3e6;
+  --lamp: #13205a;
+  --lamp-on: 0;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #0f4035;
-    --grid: #1b5144;
-    --sheet: #164d40;
-    --ink: #f1f6ec;
-    --p1: #f4c63a;
-    --p2: #ff9c85;
-    --graphite: #a9c7b8;
-    --on-p1: #0f4035;
-    --edge: #a9c7b8;
+    --bg: #13205a;
+    --grid: #213076;
+    --sheet: #1b2a6b;
+    --ink: #fbf6e9;
+    --p1: #fbebc8;
+    --p2: #ff9b83;
+    --graphite: #bac3e6;
+    --on-p1: #13205a;
+    --edge: #bac3e6;
+    --lamp: #13205a;
+    --lamp-on: 0;
   }
 }
 

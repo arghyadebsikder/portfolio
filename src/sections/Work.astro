@@ -63,7 +63,7 @@ const fly = featured.length > 2;
   .fly:global(.is-3d) .fly-stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; display: flex; flex-direction: column; padding-top: 28px; }
   .fly:global(.is-3d) .section-head { margin-bottom: 12px; position: relative; z-index: 12; }
   .fly:global(.is-3d) .stage { position: relative; flex: 1; display: block; perspective: 1300px; perspective-origin: 62% 38%; }
-  .fly:global(.is-3d) .card { position: absolute; left: 0; right: 0; margin: auto; top: 0; bottom: 0; width: min(920px, 100%); height: min(540px, calc(100% - 48px)); will-change: transform; backface-visibility: hidden; }
+  .fly:global(.is-3d) .card { position: absolute; left: 0; right: 0; margin: auto; top: 0; bottom: 0; width: min(920px, 100%); height: min(540px, calc(100% - 48px)); will-change: transform, opacity; backface-visibility: hidden; contain: layout style; }
   .fly:global(.is-3d) :global(canvas.curl) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
 
   @media (max-width: 860px) {

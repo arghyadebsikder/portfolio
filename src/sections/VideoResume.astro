@@ -11,12 +11,12 @@ const { person, videos } = loadData();
         <h2>Watch and read</h2>
         <p>Watch my video résumé here, or read the written one.</p>
         <div class="actions">
-          <a class="btn ghost" href="/resume/">Read the résumé</a>
+          <a class="btn ghost" href="/resume/" data-open="resume">Read the résumé</a>
           {videos.length > 0 && <a class="btn ghost" href="/videos/">All videos</a>}
         </div>
       </div>
       <div class="players">
-        {person.videoResume && <Player url={person.videoResume} title="my video résumé" />}
+        {person.videoResume && <Player url={person.videoResume} title="Video résumé" resume />}
         {videos.slice(0, 2).map((v) => <Player url={v.url} title={v.title} />)}
       </div>
     </div>

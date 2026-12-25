@@ -1,10 +1,13 @@
 ---
-// One dialog per page. Buttons with data-open="<id>" show the matching <template data-detail="<id>">.
+// The one pop-up of a page. See Details.astro for what it can show.
 ---
-<dialog class="viewer" data-viewer aria-label="Certificate and details">
+<dialog class="viewer" data-viewer aria-label="Details">
   <div class="viewer-sheet sheet">
-    <button class="btn ghost small viewer-close" type="button" data-close>Close</button>
-    <div data-slot></div>
+    <div class="viewer-bar">
+      <strong data-label></strong>
+      <button class="btn ghost small" type="button" data-close>Close</button>
+    </div>
+    <div class="viewer-body" data-slot data-lenis-prevent></div>
   </div>
   <canvas aria-hidden="true"></canvas>
 </dialog>
@@ -16,22 +19,34 @@
 <style is:global>
   .viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); }
   .viewer[open] { display: grid; place-items: center; }
-  .viewer::backdrop { background: rgb(10 24 30 / .55); }
+  .viewer::backdrop { background: rgb(10 16 48 / .62); }
   .viewer canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
   .viewer.is-moving canvas { display: block; }
   .viewer.is-moving .viewer-sheet { visibility: hidden; }
-  .viewer-sheet { position: relative; width: min(960px, 100% - 28px); max-height: calc(100% - 28px); overflow: auto; overscroll-behavior: contain; padding: clamp(20px, 4vw, 48px); }
-  .viewer-close { position: absolute; top: 14px; right: 14px; z-index: 1; }
+  .viewer-sheet { display: flex; flex-direction: column; width: min(980px, 100% - 24px); max-height: calc(100% - 24px); max-height: calc(100dvh - 24px); }
+  .viewer-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 12px 10px clamp(18px, 4vw, 44px); border-bottom: 1.5px solid var(--edge); user-select: none; }
+  .viewer-bar strong { font-size: 1.15rem; }
+  .viewer-body { overflow: auto; overscroll-behavior: contain; padding: clamp(20px, 3.4vw, 40px) clamp(18px, 4vw, 44px) clamp(24px, 4vw, 48px); }
+
   .award { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
   .award-text { display: grid; gap: 14px; }
   .award-result { font: 800 clamp(5rem, 13vw, 9rem)/.86 var(--font); font-stretch: 75%; color: var(--p1); overflow-wrap: anywhere; }
   .award-result.is-long { font-size: clamp(3.2rem, 9vw, 5.5rem); }
-  .award-proof { display: grid; gap: 18px; padding-top: 36px; }
-  .award-proof figure { margin: 0; display: grid; gap: 6px; }
+  .award-proof { display: grid; gap: 18px; min-width: 0; }
+  .award-proof figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
   .award-proof img { width: 100%; height: auto; box-shadow: 0 0 0 1.5px var(--edge); }
+  .award-proof .zoom { display: block; padding: 0; border: 0; background: none; font: inherit; cursor: zoom-in; overflow: auto; overscroll-behavior: contain; }
   .award-drawn .art { aspect-ratio: 13 / 8; box-shadow: 0 0 0 1.5px var(--edge); padding: 10px; }
+  .award-drawn .project-photo { aspect-ratio: 13 / 8; object-fit: cover; }
+  .award.is-zoomed { grid-template-columns: minmax(0, 1fr); }
+  .award.is-zoomed .award-proof { order: -1; }
+  .award.is-zoomed .zoom { cursor: zoom-out; }
+  .award.is-zoomed .zoom img { width: max(100%, 820px); max-width: none; }
+
+  .resume-pop { display: grid; gap: 28px; }
+  .viewer .resume-pop .paper { padding: 0; box-shadow: none; }
+
   @media (max-width: 760px) {
     .award { grid-template-columns: minmax(0, 1fr); }
-    .award-proof { padding-top: 0; }
   }
 </style>

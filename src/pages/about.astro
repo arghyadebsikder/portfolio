@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Details from '../components/Details.astro';
 import Photo from '../components/Photo.astro';
 import Journey from '../sections/Journey.astro';
 import { loadData } from '../lib/data';
@@ -49,7 +50,7 @@ const jsonLd = {
       {paragraphs(person.story).map((t) => <p>{t}</p>)}
     </div>
     {person.photo && (
-      <figure class="sheet"><Photo name={person.photo} alt={`Portrait of ${person.name}`} sizes="(min-width: 860px) 420px, 90vw" eager /></figure>
+      <figure class="portrait"><Photo name={person.photo} alt={`Portrait of ${person.name}`} sizes="(min-width: 860px) 420px, 90vw" eager /></figure>
     )}
   </div>
 
@@ -109,7 +110,7 @@ const jsonLd = {
               <h3 class="row-title">{p.link ? <a href={p.link} rel="noopener">{p.title}</a> : p.title}</h3>
               <p class="muted">{[p.organiser, formatDate(p.date)].filter(Boolean).join(', ')}</p>
               {p.detail && <p>{p.detail}</p>}
-              {p.certificate && <p><a href={`/achievements/#took-${p.id}`}>See the certificate</a></p>}
+              {p.certificate && <p><a class="btn ghost small" href={`/achievements/#took-${p.id}`} data-open={`took-${p.id}`}>See the certificate</a></p>}
             </li>
           ))}
         </ul>
@@ -142,6 +143,7 @@ const jsonLd = {
       </div>
     </section>
   ))}
+  <Details projects />
 </Base>
 
 <style>
@@ -149,7 +151,9 @@ const jsonLd = {
   .intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(28px, 6vw, 96px); align-items: start; margin-top: clamp(32px, 5vw, 64px); }
   .story { display: grid; gap: 1em; }
   .who { font-size: 1.3em; font-weight: 600; line-height: 1.45; }
-  figure { margin: 0; padding: 12px; background: var(--photo-paper); }
+  /* The cut-out photo stands in front of a disc in the main pen colour. */
+  .portrait { position: relative; margin: 0; isolation: isolate; }
+  .portrait::before { content: ''; position: absolute; z-index: -1; left: .2%; width: 98.6%; bottom: 1.2%; aspect-ratio: 1; border-radius: 50%; background: var(--p1); }
   figure :global(img) { width: 100%; height: auto; }
   .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px 48px; }
   .split h2 { font-size: clamp(2.4rem, 5vw, 4.5rem); }

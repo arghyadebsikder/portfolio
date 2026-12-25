@@ -1,30 +1,28 @@
 ---
 import { loadData } from '../lib/data';
 import { codeforcesFor } from '../lib/codeforces-build';
-import { monthlyBars, ratingLine } from '../lib/charts';
+import { monthlyBars, ratingLine, tally } from '../lib/charts';
+import { judges } from '../lib/solved';
+import { vjudgeFor } from '../lib/vjudge';
 import { formatDate, sentenceList } from '../lib/format';
 
+const list = await judges();
 const { profiles } = loadData();
-const judges = profiles.filter((p) => p.network !== 'github');
-const cf = judges.find((p) => p.network === 'codeforces');
+const cf = profiles.find((p) => p.network === 'codeforces');
+const vj = profiles.find((p) => p.network === 'vjudge');
 const live = cf ? await codeforcesFor(cf.handle) : null;
-const rows = judges.map((p) => {
-  const fresh = p === cf && live ? live : null;
-  return {
-    ...p,
-    solved: fresh?.solved ?? p.solved,
-    rating: fresh?.rating ?? p.rating,
-    checked: fresh?.checked ?? p.checked,
-  };
-});
+const vjudge = vj ? await vjudgeFor(vj.handle) : null;
+const known = list.filter((p) => p.solved);
+const total = known.reduce((sum, p) => sum + p.solved!, 0);
 ---
-{judges.length > 0 && (
+{list.length > 0 && (
   <section class="section" id="profiles" data-solving data-handle={cf?.handle}>
     <div class="wrap">
       <div class="section-head"><h2>Problem solving</h2></div>
       <div class="solve">
         <div class="words">
-          <p>I solve problems on {sentenceList(judges.map((p) => p.name))}.</p>
+          <p>I solve problems on {sentenceList(list.map((p) => p.name))}.</p>
+          {known.length > 1 && <p>That makes <span data-total>{total}</span> solved on {sentenceList(known.map((p) => p.name))} together.</p>}
           {live?.rating && (
             <p>My Codeforces rating is <span data-cf="rating">{live.rating}</span>{live.maxRating ? <>, with a best of <span data-cf="maxRating">{live.maxRating}</span> across <span data-cf="contests">{live.contests.length}</span> rated contests</> : null}.</p>
           )}
@@ -34,10 +32,10 @@ const rows = judges.map((p) => {
           <table>
             <thead><tr><th scope="col">Site</th><th scope="col">Solved</th><th scope="col">Rating</th><th scope="col" class="checked">Checked</th></tr></thead>
             <tbody>
-              {rows.map((p) => (
+              {list.map((p) => (
                 <tr data-network={p.network}>
                   <th scope="row"><a href={p.url} rel="me noopener">{p.name}</a><small class="muted">{p.handle}</small>{p.checked && <small class="muted when">checked {formatDate(p.checked)}</small>}</th>
-                  <td data-cell="solved">{p.solved ?? <a href={p.url} rel="noopener">See profile</a>}</td>
+                  <td data-cell="solved" data-solved={p.solved}>{p.solved || <a href={p.url} rel="noopener">See profile</a>}</td>
                   <td data-cell="rating">{p.rating ?? ''}</td>
                   <td data-cell="checked" class="muted checked">{p.checked ? formatDate(p.checked) : ''}</td>
                 </tr>
@@ -45,17 +43,31 @@ const rows = judges.map((p) => {
             </tbody>
           </table>
         </div>
-        {live && (
-          <>
-            <figure>
-              <figcaption><h3>Problems solved each month</h3><span class="muted">Codeforces data</span></figcaption>
-              <div class="chart chart-bars" data-chart="monthly" set:html={monthlyBars(live.monthly)} />
-            </figure>
-            <figure>
-              <figcaption><h3>Contest rating</h3><span class="muted">Codeforces data</span></figcaption>
-              <div class="chart chart-line" data-chart="rating" set:html={ratingLine(live.contests)} />
-            </figure>
-          </>
+        {live && [
+          { key: 'monthly', title: 'Problems solved each month', html: monthlyBars(live.monthly), kind: 'chart-bars' },
+          { key: 'rating', title: 'Contest rating', html: ratingLine(live.contests), kind: 'chart-line' },
+        ].map((c) => (
+          <figure data-draw>
+            <figcaption>
+              <h3>{c.title}</h3>
+              <div class="switch" role="group" aria-label={`${c.title}: how to show it`} data-switch hidden>
+                <button type="button" data-view="chart" aria-pressed="true">Chart</button>
+                <button type="button" data-view="numbers" aria-pressed="false">Numbers</button>
+              </div>
+            </figcaption>
+            <div class:list={['chart', c.kind]} data-chart={c.key} set:html={c.html} />
+            <p class="source muted">From Codeforces</p>
+          </figure>
+        ))}
+        {vjudge && vjudge.judges.length > 1 && (
+          <figure class="tallies" data-draw>
+            <figcaption><h3>Where my {vjudge.solved} VJudge problems came from</h3></figcaption>
+            <ul>
+              {vjudge.judges.map(([name, n], i) => (
+                <li style={`--i:${i}`}><span>{name}</span><span class="marks"><Fragment set:html={tally(n)} /></span><b>{n}</b></li>
+              ))}
+            </ul>
+          </figure>
         )}
       </div>
     </div>
@@ -65,6 +77,7 @@ const rows = judges.map((p) => {
 
 <script>
   import '../effects/codeforces-live';
+  import '../effects/solving';
 </script>
 
 <style>
@@ -77,12 +90,19 @@ const rows = judges.map((p) => {
   th small { display: block; font-weight: 400; font-size: .88rem; overflow-wrap: anywhere; }
   td[data-cell='solved'], td[data-cell='rating'] { font-weight: 800; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
   td[data-cell='solved'] a { font-size: 1rem; white-space: nowrap; }
-  .when { display: none; }
+  th .when { display: none; }
   figure { margin: 0; min-width: 0; }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; min-height: 44px; margin-bottom: 12px; }
   figcaption h3 { font-size: 1.4rem; font-stretch: 85%; line-height: 1.15; }
-  figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin-bottom: 14px; }
+  .source { margin-top: 8px; font-size: .92rem; }
+  .switch { display: flex; border: 1.5px solid var(--edge); border-radius: var(--radius); overflow: hidden; }
+  .switch[hidden] { display: none; }
+  .switch button { min-height: 40px; padding: 6px 14px 4px; border: 0; background: var(--sheet); color: var(--ink); font: 600 1rem var(--font); cursor: pointer; }
+  .switch button[aria-pressed='true'] { background: var(--p1); color: var(--on-p1); }
+  .switch button:focus-visible { outline-offset: -4px; }
 
-  .chart { padding: 20px 18px 12px; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); }
+  /* Chart and numbers lie on top of each other, so the sheet keeps its size when it is turned over. */
+  .chart { display: grid; container-type: inline-size; padding: 20px 18px 12px; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); }
   .chart :global(.bars) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; height: 220px; border-bottom: 1.5px solid var(--edge); }
   .chart :global(.bar) { position: relative; display: flex; flex-direction: column; justify-content: end; align-items: center; min-width: 0; }
   .chart :global(.bar i) { width: min(100%, 26px); height: calc(var(--v) * 180px); border-radius: 4px 4px 0 0; border: 1.5px solid var(--p1); border-bottom: 0;
@@ -104,17 +124,62 @@ const rows = judges.map((p) => {
   }
   .chart :global(.bar:first-child[data-tip]::after), .chart :global(.point:first-of-type[data-tip]::after), .chart :global(.bar:nth-child(2)[data-tip]::after) { left: 0; translate: 0; }
   .chart :global(.bar:last-child[data-tip]::after), .chart :global(.bar:nth-last-child(2)[data-tip]::after), .chart :global(.point:last-of-type[data-tip]::after) { left: auto; right: 0; translate: 0; }
-  .chart :global(details) { margin-top: 10px; font-size: .95rem; }
-  .chart :global(summary) { cursor: pointer; color: var(--graphite); padding: 6px 0; }
-  .chart :global(td), .chart :global(th) { text-align: left; padding: 4px 18px 4px 0; border: 0; }
+  .chart :global(.view) { grid-area: 1 / 1; min-width: 0; transition: opacity .25s; }
+  :global(html:not(.js)) .chart :global(.view) { grid-area: auto; }
+  :global(html.js) figure:not(:global(.shows-numbers)) :global(.view-numbers), :global(.shows-numbers) :global(.view-chart) { visibility: hidden; opacity: 0; }
+
+  .chart :global(section + section) { margin-top: 16px; }
+  .chart :global(h4) { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .chart :global(h4 span) { font: 400 .92rem var(--font); letter-spacing: 0; color: var(--graphite); }
+  .chart :global(ol) { list-style: none; padding: 0; display: grid; gap: 5px; }
+  .chart :global(.months) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .chart :global(.months li) { display: grid; padding: 5px 0 3px 8px; border-radius: 3px; background: color-mix(in srgb, var(--p1) calc(6% + var(--v) * 26%), var(--sheet)); line-height: 1.15; }
+  .chart :global(.months .off) { background: none; opacity: .5; }
+  .chart :global(.months span), .chart :global(.results span) { font-size: .82rem; color: var(--ink); }
+  .chart :global(.months b), .chart :global(.results b) { font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .chart :global(.results) { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0 18px; }
+  .chart :global(.results li) { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 8px 0 6px; border-top: 1.5px solid var(--grid); line-height: 1.2; }
+  .chart :global(.results span) { grid-column: 1 / -1; }
+  .chart :global(.results b) { font-size: 1.35rem; }
+  .chart :global(.results em) { font-style: normal; font-weight: 700; font-size: .95rem; font-variant-numeric: tabular-nums; color: var(--graphite); }
+  .chart :global(.results .up) { color: var(--p1); }
+  .chart :global(.results .down) { color: var(--p2); }
+  @container (min-width: 520px) {
+    .chart :global(.months) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .chart :global(.results) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+    .chart :global(.results li) { padding: 12px 0 9px; }
+    .chart :global(.results b) { font-size: 1.7rem; }
+  }
+
+  /* Drawing themselves: bars grow, the line runs along, points appear as it passes, tallies are counted out. */
+  .chart :global(.bar i) { transform-origin: bottom; transition: scale .7s calc(var(--i) * 45ms) var(--ease); }
+  .chart :global(.bar b) { transition: opacity .3s calc(var(--i) * 45ms + 420ms); }
+  .chart :global(.bar:hover i) { background: var(--p1); }
+  .chart :global(.plot svg) { clip-path: inset(-20px -20px -20px -20px); transition: clip-path 1.5s cubic-bezier(.35, 0, .3, 1); }
+  .chart :global(.point) { transition: scale .35s calc(var(--at) * 1.25s + 120ms) var(--ease), opacity .2s calc(var(--at) * 1.25s + 120ms); }
+  .tallies { grid-column: 1 / -1; }
+  .tallies ul { list-style: none; padding: 18px clamp(16px, 2.4vw, 32px) 14px; columns: 2; column-gap: clamp(32px, 5vw, 72px); background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); }
+  .tallies li { display: grid; grid-template-columns: 8.2em minmax(0, 1fr) 2em; gap: 12px; align-items: center; max-width: none; padding: 7px 0 5px; break-inside: avoid; border-bottom: 1px solid var(--grid); font-weight: 600; }
+  .tallies b { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .marks { display: flex; flex-wrap: wrap; gap: 4px 7px; clip-path: inset(0); transition: clip-path calc(.5s + .9s * (14 - var(--i)) / 14) calc(var(--i) * 60ms) steps(24); }
+  .marks :global(svg) { width: 29px; height: 21px; fill: none; stroke: var(--p1); stroke-width: 2; stroke-linecap: round; }
+  :global(.is-blank) *, :global(.is-blank) :global(*) { transition: none !important; }
+  :global(.is-blank) :global(.bar i) { scale: 1 0; }
+  :global(.is-blank) :global(.bar b), :global(.is-blank) :global(.point) { opacity: 0; }
+  :global(.is-blank) :global(.point) { scale: 0; }
+  :global(.is-blank) :global(.plot svg) { clip-path: inset(-20px 100% -20px -20px); }
+  :global(.is-blank) .marks { clip-path: inset(0 100% 0 0); }
 
   @media (max-width: 860px) {
     .solve { grid-template-columns: minmax(0, 1fr); }
     th, td { padding: 12px 8px; }
+    .tallies ul { columns: 1; }
   }
   @media (max-width: 560px) {
+    .tallies li { grid-template-columns: 6.4em minmax(0, 1fr) 1.8em; }
+    .marks :global(svg) { width: 24px; height: 18px; }
     .checked { display: none; }
-    .when { display: block; }
+    th .when { display: block; }
   }
   @media (max-width: 860px) {
     .chart :global(.bars) { height: 180px; }

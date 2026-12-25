@@ -88,14 +88,18 @@
     const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
     const canvas = el('canvas', { width: Math.round(bitmap.width * scale), height: Math.round(bitmap.height * scale) });
     const g = canvas.getContext('2d');
-    g.fillStyle = '#fff';
-    g.fillRect(0, 0, canvas.width, canvas.height);
     g.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     const toBlob = (type, quality) => new Promise((r) => canvas.toBlob(r, type, quality));
     let blob = await toBlob('image/webp', 0.82);
-    // Safari cannot write WebP from a canvas and hands back a PNG instead.
-    if (!blob || blob.type !== 'image/webp') blob = await toBlob('image/jpeg', 0.84);
-    const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+    // Safari cannot write WebP from a canvas and hands back a PNG instead. That is kept only for a picture
+    // with a see-through background; any other picture becomes a JPG, which is much smaller.
+    if (!blob || blob.type !== 'image/webp') {
+      const alpha = g.getImageData(0, 0, canvas.width, canvas.height).data;
+      let clear = false;
+      for (let i = 3; i < alpha.length && !clear; i += 40) clear = alpha[i] < 250;
+      if (!clear) blob = await toBlob('image/jpeg', 0.84);
+    }
+    const ext = { 'image/webp': 'webp', 'image/png': 'png' }[blob.type] || 'jpg';
     const base = slug(file.name.replace(/\.[^.]+$/, '')) || 'picture';
     const used = new Set([...pictures.keys(), ...imagesUsed(data).map((i) => i.name)]);
     let name = `${base}.${ext}`;
@@ -143,7 +147,7 @@
       return row;
     }
 
-    const labelled = ['image', 'photos', 'compare', 'entries'].includes(field.type)
+    const labelled = ['image', 'photos', 'compare', 'entries', 'refs'].includes(field.type)
       ? el('span', { class: 'label' }, title())
       : el('label', { htmlFor: id }, title());
     row.append(labelled);
@@ -158,6 +162,23 @@
       row.append(el('input', { id, type: 'text', value: (value || []).join(', '), oninput: (e) => set(e.target.value.split(',').map((t) => t.trim()).filter(Boolean)) }));
     } else if (field.type === 'number') {
       row.append(el('input', { id, type: 'text', inputMode: 'numeric', value: value ?? '', oninput: (e) => { const t = e.target.value.trim(); set(t === '' ? '' : Number.isFinite(+t) ? +t : t); } }));
+    } else if (field.type === 'refs') {
+      // Tick boxes for entries of other sections. They are stored as "section/id".
+      const box = el('div', { class: 'refs' });
+      for (const key of field.from) {
+        const section = LISTS.find((s) => s.key === key);
+        for (const item of data[key]) {
+          if (!item[section.title]) continue;
+          item.id ||= uniqueId(section, item);
+          const ref = `${key}/${item.id}`;
+          box.append(el('label', {},
+            el('input', {
+              type: 'checkbox', checked: (value || []).includes(ref),
+              onchange: (e) => set([...(obj[field.key] || []).filter((r) => r !== ref), ...(e.target.checked ? [ref] : [])]),
+            }), nameOf(section, item)));
+        }
+      }
+      row.append(box);
     } else if (field.type === 'image') {
       const box = el('div', { class: 'pictures' });
       if (value) box.append(el('div', { class: 'picture' }, thumb(value), el('span', {}, value), el('button', { type: 'button', onclick: () => { set(''); render(); } }, 'Remove')));
@@ -312,6 +333,14 @@
       out[s.key].forEach((item, i) => {
         if (!item.id) item.id = data[s.key][i].id = uniqueId(s, data[s.key][i]);
       });
+      // A tick for an entry that has been deleted since is dropped.
+      for (const field of s.fields.filter((f) => f.type === 'refs')) {
+        out[s.key].forEach((item) => {
+          if (!item[field.key]) return;
+          item[field.key] = item[field.key].filter((r) => { const [key, id] = r.split('/'); return out[key]?.some((x) => x.id === id); });
+          if (!item[field.key].length) delete item[field.key];
+        });
+      }
       if (s.key === 'more') out.more.forEach((m) => { if (m.entries) m.entries = m.entries.filter((e) => Object.keys(e).length); });
     }
     // Sections and ids first, so the file stays readable.

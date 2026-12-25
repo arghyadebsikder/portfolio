@@ -37,6 +37,8 @@ function show(section: HTMLElement, data: Codeforces) {
     if (el && value !== null && value !== undefined) el.textContent = String(value);
   };
   const row = 'tr[data-network="codeforces"]';
+  const sum = section.querySelector('[data-total]'), before = Number(section.querySelector<HTMLElement>(`${row} [data-cell="solved"]`)?.dataset.solved);
+  if (sum && before) sum.textContent = String(Number(sum.textContent) - before + data.solved);
   set(`${row} [data-cell="solved"]`, data.solved);
   set(`${row} [data-cell="rating"]`, data.rating);
   set(`${row} [data-cell="checked"]`, formatDate(data.checked));

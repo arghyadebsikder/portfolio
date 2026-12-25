@@ -35,12 +35,15 @@ export function createCurl(stage: HTMLElement) {
     const fade = 1 - Math.max(0, (progress - 0.72) / 0.28);
     const css = getComputedStyle(document.documentElement);
     const paper = css.getPropertyValue('--sheet'), edge = css.getPropertyValue('--edge');
-    const STEP = 5;
     ctx.globalAlpha = fade;
 
     try {
-      for (let s = 0; s < H; s += STEP) {
-        const h = Math.min(STEP, H - s);
+      // The part that still lies flat is one piece; only the bend is cut into strips.
+      const flat = Math.max(0, Math.min(H, fold));
+      if (flat > 0) ctx.drawElementImage(page, 0, 0, W, flat, left * ratio, (top - lift) * ratio, W * ratio, flat * ratio);
+      const step = Math.max(4, Math.PI * R / 34);
+      for (let s = flat; s < H; s += step) {
+        const h = Math.min(step, H - s);
         let y = s, depth = 0, angle = 0;
         if (s > fold) {
           const arc = s - fold;

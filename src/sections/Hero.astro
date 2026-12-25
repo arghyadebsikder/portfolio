@@ -18,6 +18,7 @@ const size = person.photo ? await portraitSize(person.photo) : null;
       <p class="tagline" data-build-box>{person.tagline}</p>
       <div class="actions" data-build-box>
         {projects.length > 0 && <a class="btn" href="#projects">See the work</a>}
+        <a class="btn ghost" href="/resume/" data-open="resume">Show my résumé</a>
         <a class="btn ghost" href="#contact">Write to me</a>
       </div>
     </div>
@@ -25,6 +26,7 @@ const size = person.photo ? await portraitSize(person.photo) : null;
     {photo && size && (
       <figure class="portrait" data-portrait data-photo={photo.src}>
         <div class="stage" data-build-portrait style={`aspect-ratio:${size.width}/${size.height}`}>
+          <span class="disc" aria-hidden="true"></span>
           <picture>
             <source type="image/avif" srcset={photo.avif} sizes="(min-width: 861px) 40vw, 80vw" />
             <img src={photo.src} srcset={photo.srcset} sizes="(min-width: 861px) 40vw, 80vw" width={photo.width} height={photo.height} alt={`Portrait of ${person.name}`} fetchpriority="high" />
@@ -55,13 +57,17 @@ const size = person.photo ? await portraitSize(person.photo) : null;
   .portrait { margin: 0; justify-self: center; width: min(100%, calc((100svh - 190px) * .84)); min-width: 0; }
   .stage { position: relative; touch-action: pan-y; }
   .stage img, .lines, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .stage img { object-fit: cover; opacity: 0; background: var(--photo-paper); }
-  .lines { background: var(--p1); -webkit-mask: url(/media/portrait-lines.svg) center / 100% 100% no-repeat; mask: url(/media/portrait-lines.svg) center / 100% 100% no-repeat; }
+  .stage img { object-fit: cover; clip-path: inset(100% 0 0 0); }
+  .lines { background: var(--p1); -webkit-mask: url(/media/portrait-lines.svg) center / 100% 100% no-repeat; mask: url(/media/portrait-lines.svg) center / 100% 100% no-repeat; transition: opacity .3s; }
   .stage canvas { pointer-events: none; }
+  /* "Show the photo": a disc in the main pen colour grows, and the cut-out photo rises in front of it. */
+  .disc { position: absolute; left: .2%; width: 98.6%; bottom: 1.2%; aspect-ratio: 1; border-radius: 50%; background: var(--p1); scale: 0; transform-origin: 50% 100%; transition: scale .45s var(--ease); }
+  .portrait:global(.is-photo) .disc { scale: 1; }
+  .portrait:global(.is-photo) .stage img { clip-path: inset(0 0 0 0); transition: clip-path .6s .08s var(--ease); }
+  .portrait:global(.is-photo) .lines { opacity: 0; }
+  .portrait:global(.is-photo) canvas { visibility: hidden; }
   /* Without WebGL the photo shows through a circle that follows the pointer. */
-  .portrait:global(.no-gl) .stage img { opacity: 1; clip-path: circle(var(--r, 0px) at var(--x, 50%) var(--y, 50%)); transition: clip-path .15s; }
-  .portrait:global(.is-photo) .stage img { opacity: 1; clip-path: none; }
-  .portrait:global(.is-photo) .lines, .portrait:global(.is-photo) canvas { visibility: hidden; }
+  .portrait:global(.no-gl:not(.is-photo)) .stage img { background: var(--p1); clip-path: circle(var(--r, 0px) at var(--x, 50%) var(--y, 50%)); transition: clip-path .15s; }
   .peek { display: block; margin: 8px auto 0; min-height: 40px; padding: 6px 10px; background: none; border: 0; color: var(--graphite); font: 600 1rem var(--font); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
   .peek[hidden] { display: none; }
 

@@ -1,8 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
-import AwardSheet from '../components/AwardSheet.astro';
-import Viewer from '../components/Viewer.astro';
+import Details from '../components/Details.astro';
 import { loadData } from '../lib/data';
 import { formatDate, paragraphs, year } from '../lib/format';
 
@@ -73,9 +72,7 @@ const names: Record<string, string> = { contest: 'Contests', olympiad: 'Olympiad
       </section>
     )}
   </div>
-  {achievements.map((a) => <template data-detail={a.id}><AwardSheet item={a} /></template>)}
-  {participation.map((p) => <template data-detail={`took-${p.id}`}><AwardSheet item={p} /></template>)}
-  <Viewer />
+  <Details />
 </Base>
 
 <script>

@@ -38,8 +38,11 @@ If the file has a mistake, the build stops, names the problem, and the site that
 
 ## Things worth doing
 
+**[docs/what-to-add.md](docs/what-to-add.md) is the full checklist** of what is still missing and what to check. In short:
+
 - **Portrait:** `content/images/portrait.webp` was cut out of the old profile picture. Upload your original photo
-  (plain white background) through the form for a sharper drawing.
+  through the form for a sharper drawing; a PNG or WebP with the background removed looks best.
+- **Logo:** add it under *Site settings* and it becomes the icon of the browser tab.
 - **Project photos:** every place without one says so. The form lists them under *About me*.
 - **New certificates:** choose a photo or scan under *Certificate picture* in the form. The form takes pictures, not PDFs.
 - **Contact form:** without a form service the button opens the visitor's email app. To receive messages directly,
@@ -59,6 +62,7 @@ served as AVIF, with WebP for older browsers, in several sizes so phones downloa
 
 ```
 content/            your words (portfolio.json) and pictures (images/)
+docs/               the checklist of what to add
 public/             files served as they are: résumé PDF, icon, robots.txt
 src/pages/          one file per address
 src/sections/       the parts of the home page
@@ -86,4 +90,5 @@ tests/              checks
 | `npm run form` | Rebuilds the data form after changing the rules or `tools/form/` |
 
 Codeforces numbers are fetched when the site is built and refreshed in the visitor's browser once a day.
-If Codeforces cannot be reached, `src/lib/codeforces-snapshot.json` is used.
+VJudge numbers are fetched when the site is built. If a site cannot be reached, the saved copy next to the code is used
+(`src/lib/codeforces-snapshot.json`, `src/lib/vjudge-snapshot.json`). Beecrowd blocks this, so its number is typed into the form.

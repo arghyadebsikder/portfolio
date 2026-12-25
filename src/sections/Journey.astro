@@ -1,10 +1,25 @@
 ---
 import { loadData } from '../lib/data';
 import { journeyArt } from '../lib/drawings';
+import { judges } from '../lib/solved';
+import type { JourneyStep } from '../lib/types';
 
 interface Props { heading?: boolean }
 const { heading = true } = Astro.props;
-const { journey } = loadData();
+const { journey, projects, achievements, participation } = loadData();
+const counted = (await judges()).filter((p) => p.solved);
+
+/** The entries ticked for a step. An entry that is hidden or deleted is simply left out. */
+const cameOut = (step: JourneyStep) => (step.links ?? []).flatMap((ref) => {
+  const [kind, id] = ref.split('/');
+  const project = kind === 'projects' && projects.find((x) => x.id === id);
+  if (project) return [{ open: `work-${id}`, href: `/work/${id}/`, mark: '', title: project.title }];
+  const award = kind === 'achievements' && achievements.find((x) => x.id === id);
+  if (award) return [{ open: id, href: `/achievements/#${id}`, mark: award.result, title: award.title }];
+  const event = kind === 'participation' && participation.find((x) => x.id === id);
+  if (event) return [{ open: `took-${id}`, href: `/achievements/#took-${id}`, mark: '', title: event.short || event.title }];
+  return [];
+});
 ---
 {journey.length > 0 && (
   <section class="section" id="journey">
@@ -13,17 +28,33 @@ const { journey } = loadData();
       <div class="path-box" data-journey>
         <svg class="line" aria-hidden="true"></svg>
         <ol>
-          {journey.map((step) => (
-            <li>
-              <span class="stop art" data-stop><Fragment set:html={journeyArt(step.drawing)} /></span>
-              <div>
-                <h3>{step.title}</h3>
-                <p class="muted">{step.period}</p>
-                <p>{step.text}</p>
-              </div>
-            </li>
-          ))}
+          {journey.map((step) => {
+            const slips = cameOut(step);
+            return (
+              <li data-step>
+                <button class="stop art" type="button" data-stop aria-label={`Draw ${step.title} again`}><Fragment set:html={journeyArt(step.drawing)} /></button>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p class="muted">{step.period}</p>
+                  <p>{step.text}</p>
+                  {step.showSolved && counted.length > 0 && (
+                    <p class="counts">{counted.map((p) => <span><b>{p.solved}</b> solved on {p.name}</span>)}</p>
+                  )}
+                  {slips.length > 0 && (
+                    <ul class="slips">
+                      {slips.map((s) => (
+                        <li><a href={s.href} data-open={s.open} draggable="false">{s.mark && <b>{s.mark}</b>}{s.title}</a></li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ol>
+        <button class="rider" type="button" data-rider hidden tabindex="-1" aria-hidden="true" title="Drag the pen">
+          <svg viewBox="0 0 44 56"><path class="body" d="M4 2h36v26H4z" /><path class="nib" d="M15 28h14v11l-7 13-7-13Z" /></svg>
+        </button>
       </div>
     </div>
   </section>
@@ -38,17 +69,40 @@ const { journey } = loadData();
   .path-box { position: relative; }
   .line { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
   .line :global(path) { fill: none; stroke: var(--p1); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 1; }
-  ol { position: relative; list-style: none; padding: 0; display: grid; gap: clamp(40px, 6vw, 72px); }
-  li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: clamp(18px, 3vw, 40px); align-items: center; max-width: 640px; }
-  li:nth-child(even) { margin-left: min(34%, 440px); }
-  li:nth-child(3n) { margin-left: min(17%, 220px); }
-  .stop { display: block; width: 112px; height: 112px; padding: 20px; border-radius: 50%; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); }
-  .stop :global(path) { stroke-dasharray: 1 1; stroke-dashoffset: 0; transition: stroke-dashoffset .8s var(--ease); }
-  .path-box:global(.is-drawing) .stop:not(:global(.is-drawn)) :global(path) { stroke-dashoffset: 1; }
+  ol { position: relative; list-style: none; padding: 0; display: grid; gap: clamp(56px, 8vw, 104px); }
+  ol > li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: clamp(18px, 3vw, 40px); align-items: center; max-width: 660px; }
+  ol > li:nth-child(even) { margin-left: min(34%, 440px); }
+  ol > li:nth-child(3n) { margin-left: min(17%, 220px); }
+
+  .stop { position: relative; z-index: 1; display: block; width: 112px; height: 112px; padding: 20px; border: 0; border-radius: 50%; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); cursor: pointer; transition: background-color .35s, color .35s, scale .35s var(--ease); }
+  .stop:hover { scale: 1.06; }
+  .stop :global(path) { stroke-dasharray: 1 1; stroke-dashoffset: 0; transition: stroke-dashoffset .9s var(--ease); }
+  .path-box:global(.is-drawing) .stop:not(:global(.is-drawn)) :global(path) { stroke-dashoffset: 1; transition: none; }
+  /* The stop the pen is at. */
+  .path-box:global(.is-drawing) :global(.is-here) .stop { background: var(--p1); color: var(--on-p1); scale: 1.08; }
+  .path-box:global(.is-drawing) :global(.is-here) .stop :global(.pen2) { stroke: currentColor; }
+
   h3 { margin-bottom: 4px; }
-  li p + p { margin-top: 8px; }
+  ol p + p { margin-top: 8px; }
+  .counts { display: flex; flex-wrap: wrap; gap: 2px 20px; }
+  .counts b { font-weight: 800; color: var(--p1); }
+  .slips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .slips a { display: inline-block; padding: 8px 14px 6px; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); color: var(--ink); font-weight: 600; font-size: 1rem; line-height: 1.25; text-decoration: none; transition: translate .2s var(--ease), box-shadow .2s var(--ease); }
+  .slips a:hover { translate: -2px -2px; box-shadow: 0 0 0 1.5px var(--edge), 3.5px 3.5px 0 1px var(--p1); }
+  .slips b { margin-right: 8px; font-weight: 800; color: var(--p1); }
+
+  /* The pen that draws the line. Its tip is at the end of the line; it can be dragged along it. */
+  .rider { position: absolute; left: 0; top: 0; z-index: 2; width: 44px; height: 60px; margin: -54px 0 0 -22px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; transition: opacity .2s; }
+  .rider[hidden] { display: none; }
+  .rider:global(.is-held) { cursor: grabbing; }
+  .rider:global(.is-under) { opacity: 0; pointer-events: none; }
+  .rider svg { width: 36px; height: 46px; margin: 8px auto 0; overflow: visible; }
+  .rider .body { fill: var(--sheet); stroke: var(--p2); stroke-width: 3; }
+  .rider .nib { fill: var(--p2); }
+
   @media (max-width: 700px) {
-    li, li:nth-child(even), li:nth-child(3n) { grid-template-columns: 64px minmax(0, 1fr); margin-left: 0; align-items: start; gap: 18px; }
+    ol > li, ol > li:nth-child(even), ol > li:nth-child(3n) { grid-template-columns: 64px minmax(0, 1fr); margin-left: 0; align-items: start; gap: 18px; }
     .stop { width: 64px; height: 64px; padding: 11px; }
+    .rider svg { width: 29px; height: 37px; margin-top: 17px; }
   }
 </style>

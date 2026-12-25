@@ -1,4 +1,5 @@
 import { plot } from '../lib/hershey';
+import { SmoothScroll } from './smooth-scroll';
 
 const root = document.documentElement;
 const overlay = document.querySelector<HTMLElement>('[data-build]');
@@ -12,11 +13,13 @@ if (overlay) {
 function finish(el: HTMLElement) {
   el.remove();
   root.classList.remove('will-build', 'building');
+  SmoothScroll.unlock('build');
   dispatchEvent(new Event('built'));
 }
 
 async function run(el: HTMLElement) {
   root.classList.add('building');
+  SmoothScroll.lock('build');
   try { sessionStorage.setItem('built', '1'); } catch {}
   if (new URLSearchParams(location.search).has('build')) history.replaceState(null, '', location.pathname);
 
@@ -129,7 +132,7 @@ async function run(el: HTMLElement) {
 
   const start = performance.now();
   const frame = (now: number) => {
-    const t = (now - start) / total;
+    const t = Math.max(0, now - start) / total;
 
     // Layout
     const a = part(t, 0, 0.34);

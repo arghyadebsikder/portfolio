@@ -1,14 +1,7 @@
-// Parts present on every page: theme switch, menu, header that steps out of the way.
-const root = document.documentElement;
-const head = document.querySelector<HTMLElement>('[data-head]');
+// Parts present on every page: the menu and a header that steps out of the way. The lamp is in lamp.ts.
+import { SmoothScroll } from './smooth-scroll';
 
-document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
-  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  root.dataset.theme = dark ? 'light' : 'dark';
-  try { localStorage.setItem('theme', root.dataset.theme); } catch {}
-  window.dispatchEvent(new Event('themechange'));
-});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => window.dispatchEvent(new Event('themechange')));
+const head = document.querySelector<HTMLElement>('[data-head]');
 
 const menuButton = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
 function setMenu(open: boolean) {
@@ -16,7 +9,7 @@ function setMenu(open: boolean) {
   head.classList.toggle('is-open', open);
   menuButton.setAttribute('aria-expanded', String(open));
   menuButton.textContent = open ? 'Close' : 'Menu';
-  root.style.overflow = open ? 'hidden' : '';
+  if (open) SmoothScroll.lock('menu'); else SmoothScroll.unlock('menu');
   document.querySelector('main')?.toggleAttribute('inert', open);
   document.querySelector('#contact')?.toggleAttribute('inert', open);
 }
@@ -35,4 +28,3 @@ addEventListener('scroll', () => {
     lastY = y;
   }
 }, { passive: true });
-export {};

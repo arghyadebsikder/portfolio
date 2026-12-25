@@ -1,0 +1,23 @@
+---
+// A short view of one project for the pop-up. The full story is on the project's own page.
+import ProjectArt from './ProjectArt.astro';
+import { sentenceList } from '../lib/format';
+import type { Project } from '../lib/types';
+
+interface Props { project: Project }
+const { project } = Astro.props;
+---
+<div class="award project-sheet">
+  <div class="award-text">
+    <h3>{project.title}</h3>
+    {project.summary && <p>{project.summary}</p>}
+    {project.tools?.length ? <p class="muted">Built with {sentenceList(project.tools)}</p> : null}
+    <p><a class="btn small" href={`/work/${project.id}/`}>Go to the project page</a></p>
+  </div>
+  <div class="award-proof">
+    <figure class="award-drawn">
+      <div class="shot"><ProjectArt project={project} sizes="(min-width: 760px) 440px, 90vw" /></div>
+      {!project.photos?.length && <figcaption class="muted">Photo not added yet. This is a drawing.</figcaption>}
+    </figure>
+  </div>
+</div>

@@ -1,4 +1,6 @@
-// The genie effect: a sheet is pulled out of the thing that was clicked, and sucked back on close.
+// The pop-up and its genie effect: a sheet is pulled out of the thing that was pressed, and sucked back on close.
+import { SmoothScroll } from './smooth-scroll';
+
 const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const DURATION = 440;
@@ -7,6 +9,7 @@ if (viewer) setup(viewer);
 
 function setup(viewer: HTMLDialogElement) {
   const slot = viewer.querySelector<HTMLElement>('[data-slot]')!;
+  const label = viewer.querySelector<HTMLElement>('[data-label]')!;
   const sheet = viewer.querySelector<HTMLElement>('.viewer-sheet')!;
   const canvas = viewer.querySelector('canvas')!;
   let opener: HTMLElement | null = null;
@@ -23,10 +26,13 @@ function setup(viewer: HTMLDialogElement) {
     if (!template || moving) return;
     opener = button;
     slot.replaceChildren(template.content.cloneNode(true));
+    label.textContent = template.dataset.label ?? '';
+    viewer.setAttribute('aria-label', slot.querySelector('h3')?.textContent ?? label.textContent);
+    slot.scrollTop = 0;
+    SmoothScroll.lock('viewer');
     if (reduced.matches) { viewer.showModal(); return; }
     viewer.classList.add('is-moving');
     viewer.showModal();
-    sheet.scrollTop = 0;
     await animate(rectOf(opener), sheet.getBoundingClientRect(), false);
     viewer.classList.remove('is-moving');
   }
@@ -38,8 +44,6 @@ function setup(viewer: HTMLDialogElement) {
       await animate(rectOf(opener), sheet.getBoundingClientRect(), true);
     }
     viewer.close();
-    viewer.classList.remove('is-moving');
-    opener?.focus({ preventScroll: true });
   }
 
   // A flat drawing of the sheet, cut into strips for the animation.
@@ -51,15 +55,16 @@ function setup(viewer: HTMLDialogElement) {
     const colour = (n: string) => css.getPropertyValue(n).trim();
     g.fillStyle = colour('--sheet'); g.fillRect(0, 0, off.width, off.height);
     g.strokeStyle = colour('--edge'); g.lineWidth = 3; g.strokeRect(0, 0, off.width, off.height);
-    const pad = Math.min(48, off.width * 0.06);
+    g.beginPath(); g.moveTo(0, 60); g.lineTo(off.width, 60); g.stroke();
+    const pad = Math.min(48, off.width * 0.06), top = 90;
     const big = Math.min(140, off.width * 0.2);
     g.textBaseline = 'top';
     g.fillStyle = colour('--p1');
     g.font = `800 ${big}px ${colour('--font')}`;
-    g.fillText(slot.querySelector('.award-result')?.textContent ?? '', pad, pad);
+    g.fillText(slot.querySelector('.award-result')?.textContent ?? '', pad, top);
     g.fillStyle = colour('--ink');
     g.font = `800 ${Math.min(40, off.width * 0.07)}px ${colour('--font')}`;
-    let line = '', y = pad + big + 14;
+    let line = '', y = top + (slot.querySelector('.award-result') ? big + 14 : 0);
     const maxWidth = off.width > 700 ? off.width / 2 - pad : off.width - pad * 2;
     for (const word of (slot.querySelector('h3')?.textContent ?? '').split(' ')) {
       if (line && g.measureText(`${line} ${word}`).width > maxWidth) { g.fillText(line, pad, y); y += 42; line = word; }
@@ -67,7 +72,7 @@ function setup(viewer: HTMLDialogElement) {
     }
     g.fillText(line, pad, y);
     g.strokeStyle = colour('--p1'); g.lineWidth = 1.5;
-    const x0 = off.width > 700 ? off.width / 2 : pad, y0 = off.width > 700 ? pad + 40 : y + 70;
+    const x0 = off.width > 700 ? off.width / 2 : pad, y0 = off.width > 700 ? top : y + 70;
     const w = off.width - x0 - pad, h = Math.min(off.height - y0 - pad, w * 0.62);
     for (let i = 0; i < 14 && h > 40; i++) {
       g.beginPath();
@@ -95,7 +100,7 @@ function setup(viewer: HTMLDialogElement) {
     return new Promise<void>((done) => {
       const start = performance.now();
       const frame = (now: number) => {
-        const linear = Math.min(1, (now - start) / DURATION);
+        const linear = Math.min(1, Math.max(0, now - start) / DURATION);
         const p = closing ? 1 - linear : linear;
         g.clearRect(0, 0, innerWidth, innerHeight);
         for (let i = 0; i < STRIPS; i++) {
@@ -119,8 +124,26 @@ function setup(viewer: HTMLDialogElement) {
     const button = (e.target as HTMLElement).closest<HTMLElement>('[data-open]');
     if (button && !viewer.contains(button) && !e.defaultPrevented) { e.preventDefault(); open(button); }
   });
+  // Pressing a certificate makes it as wide as the sheet; pressing it again makes it small.
+  slot.addEventListener('click', (e) => {
+    const zoom = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom]');
+    if (!zoom) return;
+    const large = zoom.closest('.award')!.classList.toggle('is-zoomed');
+    zoom.setAttribute('aria-pressed', String(large));
+    zoom.querySelectorAll('source, img').forEach((el) => el.setAttribute('sizes', large ? '1600px' : '440px'));
+    const note = zoom.parentElement?.querySelector('figcaption');
+    if (note) note.textContent = large ? 'Press the picture to make it smaller.' : 'Press the picture to make it larger.';
+    slot.scrollTo(0, 0);
+  });
   viewer.querySelector('[data-close]')!.addEventListener('click', close);
   viewer.addEventListener('click', (e) => { if (e.target === viewer) close(); });
+  viewer.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } });
   viewer.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  // However it was closed, by us or by the browser itself (the back gesture on Android), the page is let go again.
+  viewer.addEventListener('close', () => {
+    viewer.classList.remove('is-moving');
+    SmoothScroll.unlock('viewer');
+    opener?.focus({ preventScroll: true });
+  });
 }
 export {};

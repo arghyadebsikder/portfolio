@@ -1,4 +1,4 @@
-// Liquid cursor reveal: moving over the portrait works like wet ink. The photo shows through, then dries back to lines.
+// Liquid cursor reveal: moving over the portrait spills ink. The photo shows inside it, then the ink dries back to lines.
 const figure = document.querySelector<HTMLElement>('[data-portrait]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COUNT = 24;
@@ -25,7 +25,7 @@ function setup(figure: HTMLElement) {
   if (!program) return fallback(figure, stage);
 
   const uniform = (n: string) => gl.getUniformLocation(program, n);
-  const uPts = uniform('uPts'), uRes = uniform('uRes'), uTime = uniform('uTime'), uPaper = uniform('uPaper'), uPen = uniform('uPen'), uUnit = uniform('uUnit');
+  const uPts = uniform('uPts'), uRes = uniform('uRes'), uTime = uniform('uTime'), uInk = uniform('uInk'), uUnit = uniform('uUnit');
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const at = gl.getAttribLocation(program, 'p');
@@ -36,7 +36,8 @@ function setup(figure: HTMLElement) {
   const texture = gl.createTexture();
   const upload = () => {
     gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     ready = true;
   };
@@ -46,8 +47,8 @@ function setup(figure: HTMLElement) {
     const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim().slice(1);
     return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16) / 255) as [number, number, number];
   };
-  let paper = hex('--photo-paper'), pen = hex('--p2');
-  addEventListener('themechange', () => { paper = hex('--photo-paper'); pen = hex('--p2'); });
+  let ink = hex('--p1');
+  addEventListener('themechange', () => { ink = hex('--p1'); });
 
   interface Drop { x: number; y: number; r: number; born: number; life: number }
   const drops: Drop[] = [];
@@ -89,8 +90,7 @@ function setup(figure: HTMLElement) {
       gl!.uniform2f(uRes, canvas.width, canvas.height);
       gl!.uniform1f(uTime, now / 1000);
       gl!.uniform1f(uUnit, ratio);
-      gl!.uniform3f(uPaper, ...paper);
-      gl!.uniform3f(uPen, ...pen);
+      gl!.uniform3f(uInk, ...ink);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     }
     if (drops.length) requestAnimationFrame(frame);
@@ -111,7 +111,7 @@ function setup(figure: HTMLElement) {
     swept = true;
     const t0 = performance.now();
     const step = (now: number) => {
-      const t = Math.min(1, (now - t0) / 1100);
+      const t = Math.min(1, Math.max(0, now - t0) / 1100);
       add(stage.clientWidth * (0.16 + 0.68 * t), stage.clientHeight * (0.36 + 0.14 * Math.sin(t * 6.2)), 1.05);
       if (t < 1) requestAnimationFrame(step);
     };
@@ -142,10 +142,10 @@ function fallback(figure: HTMLElement, stage: HTMLElement) {
 
 function build(gl: WebGLRenderingContext) {
   const vertex = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }';
-  // Metaballs make the drops merge and split like ink; noise roughens the edge; the rim is drawn in red pen.
+  // Metaballs make the drops merge and split like ink; noise roughens the edge.
   const fragment = `precision mediump float;
 uniform vec3 uPts[${COUNT}]; uniform vec2 uRes; uniform float uTime; uniform float uUnit;
-uniform sampler2D uTex; uniform vec3 uPaper; uniform vec3 uPen;
+uniform sampler2D uTex; uniform vec3 uInk;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 4375.85); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
   return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
@@ -157,8 +157,8 @@ void main(){
   for (int i = 0; i < ${COUNT}; i++) { vec2 d = p - uPts[i].xy; float r = uPts[i].z; f += r*r*r*r / (dot(d,d)*dot(d,d) + 1.0); }
   float a = smoothstep(0.78, 0.92, f);
   if (a <= 0.0) discard;
-  vec3 photo = texture2D(uTex, at / uRes).rgb * uPaper;
-  vec3 col = mix(uPen, photo, smoothstep(1.0, 1.22, f));
+  vec4 photo = texture2D(uTex, at / uRes) * smoothstep(0.96, 1.16, f);
+  vec3 col = photo.rgb + uInk * (1.0 - photo.a);
   gl_FragColor = vec4(col * a, a);
 }`;
   const program = gl.createProgram()!;

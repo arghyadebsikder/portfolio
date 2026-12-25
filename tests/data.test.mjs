@@ -53,6 +53,18 @@ test('picture names cannot point outside the images folder', () => {
   assert.match(messages(data), /must be a picture file name/);
 });
 
+test('journey steps link to entries that exist', () => {
+  const data = real();
+  for (const step of data.journey) {
+    for (const ref of step.links ?? []) {
+      const [section, id] = ref.split('/');
+      assert.ok(data[section]?.some((x) => x.id === id), ref);
+    }
+  }
+  data.journey[0].links = ['../secret'];
+  assert.match(messages(data), /must be a list of entries/);
+});
+
 test('an empty file of the right shape is valid apart from the required boxes', () => {
   const data = emptyData('2026-01-01');
   data.person = { name: 'A', tagline: 'B', email: 'a@b.co' };

@@ -3,6 +3,7 @@ import latinFont from '../assets/fonts/anek-latin-subset.woff2?url';
 import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
+import '../styles/smooth-scroll.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { loadData } from '../lib/data';
@@ -40,9 +41,12 @@ const image = absolute(`/og/${ogImage}.png`, data);
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e3eddc" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f4035" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f3e7" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#13205a" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    {data.site.logo ? <link rel="icon" href="/icon-96.png" type="image/png" sizes="96x96" /> : <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />}
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap.xml" />
     <link rel="preload" as="font" type="font/woff2" href={latinFont} crossorigin />
     <script is:inline>

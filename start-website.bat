@@ -17,8 +17,10 @@ if errorlevel 1 (
   exit /b 1
 )
 
-if not exist node_modules\astro\package.json (
-  echo First run: installing what the site needs. This takes a minute or two.
+rem Installs on the first run, and again when package.json asks for something that is not here yet.
+node -e "const fs=require('fs'); const need=Object.keys(require('./package.json').dependencies); process.exit(need.every(n=>fs.existsSync('node_modules/'+n+'/package.json'))?0:1)"
+if errorlevel 1 (
+  echo Installing what the site needs. This takes a minute or two.
   call npm ci
   if errorlevel 1 (
     echo Installing failed. Check your internet connection and run this file again.

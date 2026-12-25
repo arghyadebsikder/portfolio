@@ -1,19 +1,21 @@
 # Design
 
 **The idea:** the site looks like a sheet being drawn by the pen plotter Arghya built.
-Light theme: an engineering pad. Dark theme: a green cutting mat.
+Light theme: deep blue ink on warm white paper. Dark theme: the same sheet inverted, warm white ink on deep blue.
 
 ## Colour (`src/styles/tokens.css`)
 
 | Name | Light | Dark | Used for |
 |---|---|---|---|
-| `--bg` | #E3EDDC | #0F4035 | the pad |
-| `--grid` | #CFDDC6 | #1B5144 | ruled squares |
-| `--sheet` | #F8FBF5 | #164D40 | sheets lying on the pad |
-| `--ink` | #17213B | #F1F6EC | text |
-| `--p1` | #2337C6 | #F4C63A | pen one: links, buttons, drawn lines |
-| `--p2` | #C8261A | #FF9C85 | pen two: only what is live or current |
-| `--graphite` | #56606B | #A9C7B8 | secondary text |
+| `--bg` | #F8F3E7 | #13205A | the paper |
+| `--grid` | #E9E1CD | #213076 | ruled squares |
+| `--sheet` | #FFFDF8 | #1B2A6B | sheets lying on it |
+| `--ink` | #14204F | #FBF6E9 | text |
+| `--p1` | #1F35B5 | #FBEBC8 | pen one: links, buttons, drawn lines |
+| `--p2` | #C2311F | #FF9B83 | pen two: only what is live or current |
+| `--graphite` | #565E7E | #BAC3E6 | secondary text |
+
+No green anywhere.
 
 Text keeps a contrast of at least 4.5 to 1 in both themes.
 
@@ -37,16 +39,25 @@ without JavaScript.
 | Effect | Where | File |
 |---|---|---|
 | Agentic build | first visit to the home page | `src/effects/build.ts` |
-| Liquid cursor reveal | portrait | `src/effects/liquid.ts` |
+| Lamp with a pull cord; the new theme spreads out from it | header | `src/effects/lamp.ts`, `theme.ts` |
+| Smooth scrolling (Lenis) | every page | `src/effects/smooth-scroll.ts` |
+| Liquid cursor reveal, cut-out photo in front of a disc | portrait | `src/effects/liquid.ts` |
 | 3D page flythrough, with a page curl in browsers that support HTML-in-Canvas | selected work | `src/effects/flythrough.ts`, `curl.ts` |
 | Cylinder carousel | achievements | `src/effects/drum.ts` |
-| Genie | opening and closing a certificate | `src/effects/genie.ts` |
-| Self-drawing pen line | journey | `src/effects/journey.ts` |
+| Genie | opening and closing any pop-up | `src/effects/genie.ts` |
+| Charts and tally marks that draw themselves | problem solving | `src/effects/solving.ts` |
+| Pen that draws the line and can be dragged; the line swings when crossed | journey | `src/effects/journey.ts` |
+| Video player with a pen-wave timeline | video résumé, videos | `src/effects/player.ts` |
 | Object momentum | tray in the footer | `src/effects/tray.ts` |
 | Clip-path reveal | project pictures | `src/pages/work/` |
 | Particle disintegration | page not found | `src/effects/disintegrate.ts` |
 
 To remove an effect, delete its file and the line that imports it; the section keeps its still version.
+
+## Pressing things
+
+A link that leads to another page goes there. Every other button opens the pop-up in place. Buttons and pictures
+cannot be selected or dragged by accident; reading text can always be selected.
 
 ## Never
 

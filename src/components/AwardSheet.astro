@@ -2,13 +2,11 @@
 // The full view of one result, or one event taken part in, opened from the drum or a list.
 import Photo from './Photo.astro';
 import { pattern } from '../lib/drawings';
-import { picture } from '../lib/media';
 import { formatDate, paragraphs } from '../lib/format';
 import type { Achievement, Participation } from '../lib/types';
 
 interface Props { item: Achievement | Participation }
 const item = Astro.props.item as Partial<Achievement> & Partial<Participation> & { id: string; title: string };
-const full = item.certificate ? await picture(item.certificate) : null;
 ---
 <div class="award">
   <div class="award-text">
@@ -21,10 +19,10 @@ const full = item.certificate ? await picture(item.certificate) : null;
   <div class="award-proof">
     {item.certificate ? (
       <figure>
-        <a href={full!.src} target="_blank" rel="noopener">
+        <button class="zoom" type="button" data-zoom aria-pressed="false" aria-label={`Make the certificate for ${item.title} larger`}>
           <Photo name={item.certificate} alt={`Certificate for ${item.title}`} sizes="(min-width: 760px) 440px, 90vw" />
-        </a>
-        <figcaption class="muted">Open the picture to read it full size.</figcaption>
+        </button>
+        <figcaption class="muted">Press the picture to make it larger.</figcaption>
       </figure>
     ) : (
       <figure class="award-drawn">

@@ -1,0 +1,29 @@
+---
+// The sheets that open in a pop-up on this page. A button with data-open="<id>" shows the template with that id:
+// results by their id, events as "took-<id>", projects as "work-<id>", and the résumé as "resume".
+import AwardSheet from './AwardSheet.astro';
+import ProjectSheet from './ProjectSheet.astro';
+import ResumePaper from './ResumePaper.astro';
+import Viewer from './Viewer.astro';
+import { loadData } from '../lib/data';
+
+interface Props { projects?: boolean; resume?: boolean }
+const { projects: withProjects = false, resume = false } = Astro.props;
+const { achievements, participation, projects, person } = loadData();
+const file = `${person.name.replace(/\s+/g, '-')}-resume.pdf`;
+---
+{achievements.map((a) => <template data-detail={a.id} data-label="Result"><AwardSheet item={a} /></template>)}
+{participation.map((p) => <template data-detail={`took-${p.id}`} data-label="Took part"><AwardSheet item={p} /></template>)}
+{withProjects && projects.map((p) => <template data-detail={`work-${p.id}`} data-label="Project"><ProjectSheet project={p} /></template>)}
+{resume && (
+  <template data-detail="resume" data-label="Résumé">
+    <div class="resume-pop">
+      <div class="actions">
+        <a class="btn small" href="/resume.pdf" download={file}>Download PDF</a>
+        <a class="btn ghost small" href="/resume/">Open as a page</a>
+      </div>
+      <ResumePaper heading="h3" />
+    </div>
+  </template>
+)}
+<Viewer />
