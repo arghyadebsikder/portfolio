@@ -37,17 +37,29 @@ function settle() {
 addEventListener('keydown', (e) => { if (KEYS.has(e.key)) settle(); }, { passive: true, capture: true });
 addEventListener('mousedown', (e) => { if (e.clientX >= document.documentElement.clientWidth) settle(); }, { passive: true, capture: true });
 
+/** How wide the scroll bar is. Hiding it must not move the page sideways, so the page is padded by as much. */
+function barWidth() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;top:-99px;width:50px;height:50px;overflow:scroll';
+  document.body.append(probe);
+  const width = probe.offsetWidth - probe.clientWidth;
+  probe.remove();
+  return width;
+}
+
 export const SmoothScroll = {
   /** Holds the page still while a menu, a pop-up or the opening animation is up. */
   lock(reason: string) {
+    if (!locks.size) document.body.style.paddingRight = `${barWidth()}px`;
     locks.add(reason);
-    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden'; // on <body> it would let go of everything sticky
     lenis?.stop();
   },
   unlock(reason: string) {
     locks.delete(reason);
     if (locks.size) return;
-    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
+    document.body.style.paddingRight = '';
     lenis?.start();
   },
   to(target: HTMLElement | number) {

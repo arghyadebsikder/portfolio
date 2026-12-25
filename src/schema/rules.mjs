@@ -29,9 +29,9 @@ export const OBJECTS = [
     key: 'site', label: 'Site settings',
     fields: [
       f('url', 'Website address', 'url', req),
-      f('logo', 'Logo for the browser tab', 'image', { help: 'A square picture works best. Empty means the drawn letter A is used.' }),
+      f('logo', 'Logo for the browser tab', 'image', { help: 'A square picture works best. Empty means your portrait is used.' }),
       f('formEndpoint', 'Contact form service address', 'url', {
-        help: 'Optional. A form address from a service such as Formspree or Web3Forms. Empty means the form opens the visitor\'s email app.',
+        help: 'Messages are sent through this address. For FormSubmit it is https://formsubmit.co/ajax/ followed by your email. Empty means the form opens the visitor\'s email app.',
       }),
       f('formKey', 'Contact form access key', 'text', { help: 'Only if your form service gives you a key.' }),
     ],
@@ -63,6 +63,7 @@ export const LISTS = [
       f('tools', 'Tools used', 'tags', { help: 'Separate with commas.' }),
       f('year', 'Year'),
       f('role', 'My part'),
+      f('team', 'Made together with', 'tags', { help: 'Names of the others in the team, separated with commas. Leave it empty if you made it alone.' }),
       f('type', 'Kind of project', 'text', { help: 'For example Robotics. Used for the filter on the Work page.' }),
       f('drawing', 'Drawing shown when there is no photo', 'select', { options: ['pattern', 'plotter', 'lock', 'head', 'tree', 'battery'] }),
       f('photos', 'Photos', 'photos'),

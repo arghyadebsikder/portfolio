@@ -10,8 +10,7 @@
   --graphite: #565e7e;
   --on-p1: #fffdf8;
   --edge: #14204f;
-  --lamp: #ffc53d;     /* the bulb in the header, lit */
-  --lamp-on: 1;
+  --portrait-lines: url(/media/portrait-lines.svg);
 
   --font: 'Anek', 'Anek Bangla', system-ui, sans-serif;
   --cell: 32px;
@@ -33,8 +32,7 @@
   --graphite: #bac3e6;
   --on-p1: #13205a;
   --edge: #bac3e6;
-  --lamp: #13205a;
-  --lamp-on: 0;
+  --portrait-lines: url(/media/portrait-lines-dark.svg);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -49,8 +47,7 @@
     --graphite: #bac3e6;
     --on-p1: #13205a;
     --edge: #bac3e6;
-    --lamp: #13205a;
-    --lamp-on: 0;
+    --portrait-lines: url(/media/portrait-lines-dark.svg);
   }
 }
 

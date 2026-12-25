@@ -37,7 +37,7 @@ const profiles = await judges();
   )}
   {projects.length > 0 && (
     <section><Part class="paper-part">Projects</Part>
-      <ul>{projects.map((p) => <li><strong>{p.title}</strong>{p.summary && <>. {p.summary}</>}{p.tools?.length ? <> Built with {sentenceList(p.tools)}.</> : null}</li>)}</ul>
+      <ul>{projects.map((p) => <li><strong>{p.title}</strong>{p.summary && <>. {p.summary}</>}{p.tools?.length ? <> Built with {sentenceList(p.tools)}.</> : null}{p.role && <> My part: {p.role}.</>}</li>)}</ul>
     </section>
   )}
   {achievements.length > 0 && (

@@ -44,7 +44,7 @@ const image = absolute(`/og/${ogImage}.png`, data);
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f3e7" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#13205a" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    {data.site.logo ? <link rel="icon" href="/icon-96.png" type="image/png" sizes="96x96" /> : <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />}
+    {data.site.logo || data.person.photo ? <link rel="icon" href="/icon-96.png" type="image/png" sizes="96x96" /> : <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />}
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap.xml" />

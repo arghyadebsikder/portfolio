@@ -156,9 +156,11 @@ const jsonLd = {
   .portrait::before { content: ''; position: absolute; z-index: -1; left: .2%; width: 98.6%; bottom: 1.2%; aspect-ratio: 1; border-radius: 50%; background: var(--p1); }
   figure :global(img) { width: 100%; height: auto; }
   .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px 48px; }
+  .ruled .btn { margin-top: 10px; }
   .split h2 { font-size: clamp(2.4rem, 5vw, 4.5rem); }
   @media (max-width: 860px) {
     .intro, .split { grid-template-columns: minmax(0, 1fr); }
-    figure { max-width: 380px; }
+    figure { max-width: 380px; margin-inline: auto; }
+    .portrait { width: 100%; margin-inline: auto; }
   }
 </style>

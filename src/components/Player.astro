@@ -6,8 +6,8 @@ import { pattern } from '../lib/drawings';
 import { youtubeId } from '../lib/format';
 import { picture } from '../lib/media';
 
-interface Props { url: string; title: string; resume?: boolean }
-const { url, title, resume = false } = Astro.props;
+interface Props { url: string; title: string; resume?: boolean; place?: 'page' | 'viewer' }
+const { url, title, resume = false, place = 'page' } = Astro.props;
 const { person } = loadData();
 const id = youtubeId(url);
 const face = resume && person.photo ? await picture(person.photo) : null;
@@ -36,7 +36,7 @@ const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
         <strong data-rest-title>Paused</strong>
         <div class="actions">
           <button class="btn small" type="button" data-toggle><span data-rest-go>Keep watching</span></button>
-          {resume && !onResumePage && <a class="btn ghost small" href="/resume/" data-open="resume">Read the résumé</a>}
+          {resume && !onResumePage && place === 'page' && <a class="btn ghost small" href="/resume/" data-open="resume" data-at="written">Read the résumé</a>}
           {resume && <a class="btn ghost small" href="#contact">Write to me</a>}
         </div>
       </div>
@@ -98,7 +98,8 @@ const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
 
   /* The pause card also hides the suggestions YouTube puts over a paused video. */
   .rest { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; padding: clamp(14px, 5cqi, 36px); background: rgb(12 20 60 / .72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #fffdf8; pointer-events: none; }
-  .rest[hidden] { display: none; }
+  .rest { transition: opacity .3s ease, visibility .3s; }
+  .rest[hidden] { opacity: 0; visibility: hidden; }
   .rest a, .rest button { pointer-events: auto; }
   .rest strong { font: 800 clamp(1.6rem, 8cqi, 3.6rem)/1 var(--font); font-stretch: 75%; }
   .rest .actions { gap: 10px; }
@@ -153,7 +154,9 @@ const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
   /* Scrolled past while it plays: the player follows along in the corner. */
   .undock { display: none; position: absolute; z-index: 5; top: 8px; right: 8px; min-height: 36px; padding: 4px 12px 2px; border: 0; border-radius: var(--radius); background: rgb(12 20 60 / .78); color: #fffdf8; font: 700 .95rem var(--font); cursor: pointer; }
   .player:global(.is-mini) .deck { position: fixed; right: 20px; bottom: 20px; z-index: 45; width: 360px; animation: dock .35s var(--ease); }
+  .player:global(.was-mini) .deck { animation: return .45s var(--ease); }
   .player:global(.is-mini) .undock { display: block; }
   .player:global(.is-mini) .rest .actions a { display: none; }
   @keyframes dock { from { translate: 0 40px; opacity: 0; } }
+  @keyframes return { from { opacity: 0; } }
 </style>

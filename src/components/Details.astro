@@ -2,6 +2,7 @@
 // The sheets that open in a pop-up on this page. A button with data-open="<id>" shows the template with that id:
 // results by their id, events as "took-<id>", projects as "work-<id>", and the résumé as "resume".
 import AwardSheet from './AwardSheet.astro';
+import Player from './Player.astro';
 import ProjectSheet from './ProjectSheet.astro';
 import ResumePaper from './ResumePaper.astro';
 import Viewer from './Viewer.astro';
@@ -18,7 +19,8 @@ const file = `${person.name.replace(/\s+/g, '-')}-resume.pdf`;
 {resume && (
   <template data-detail="resume" data-label="Résumé">
     <div class="resume-pop">
-      <div class="actions">
+      {person.videoResume && <Player url={person.videoResume} title="Video résumé" resume place="viewer" />}
+      <div class="actions" data-part="written">
         <a class="btn small" href="/resume.pdf" download={file}>Download PDF</a>
         <a class="btn ghost small" href="/resume/">Open as a page</a>
       </div>

@@ -39,5 +39,6 @@ const width = Math.max(...lines.map((l) => l.width));
   .dust:global(.is-live) svg { visibility: hidden; }
   .dust:global(.is-live) canvas { display: block; }
   .actions { position: relative; z-index: 2; justify-content: center; margin-top: 140px; }
-  .actions button[hidden] { display: none; }
+  .actions button { transition: opacity .35s, visibility .35s, translate .18s var(--ease), box-shadow .18s var(--ease); }
+  .actions button[hidden] { display: inline-flex; visibility: hidden; opacity: 0; }
 </style>

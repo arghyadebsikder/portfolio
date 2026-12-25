@@ -12,6 +12,13 @@ function fail(lines: string[]): never {
   throw new Error(`\ncontent/portfolio.json has ${lines.length === 1 ? 'a problem' : 'problems'}:\n  - ${lines.join('\n  - ')}\n`);
 }
 
+/** Keeps "5.0 / 5.0", "C / C++" and "GPA 5.0" on one line, wherever they are written. */
+const knit = (value: any): any =>
+  typeof value === 'string' ? value.replace(/ \/ /g, '\u00a0/\u00a0').replace(/\b(C?GPA) (?=\d)/g, '$1\u00a0')
+  : Array.isArray(value) ? value.map(knit)
+  : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, knit(v)]))
+  : value;
+
 export function loadData(): Portfolio {
   if (cache && !import.meta.env.DEV) return cache; // in dev, re-read so edits show on refresh
 
@@ -41,6 +48,6 @@ export function loadData(): Portfolio {
   const newestFirst = (a: { date?: string }, b: { date?: string }) => sortKey(b).localeCompare(sortKey(a));
   for (const key of ['achievements', 'talks', 'videos', 'participation']) raw[key].sort(newestFirst);
 
-  cache = raw as Portfolio;
+  cache = knit(raw) as Portfolio;
   return cache;
 }

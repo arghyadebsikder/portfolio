@@ -1,0 +1,33 @@
+---
+// The theme switch: a cord that hangs from the top of the page. Pull it, or press it. The disc at its end is half
+// dark, half light, and turns over with the theme.
+---
+<button class="cord" type="button" data-cord aria-label="Pull the cord to switch between light and dark" title="Pull the cord">
+  <svg viewBox="0 0 60 112" aria-hidden="true" focusable="false">
+    <path class="rope" data-cord-rope d="M30-30V62" />
+    <g data-cord-end transform="translate(30 62)">
+      <path class="knot" d="M0-1v5" />
+      <g class="disc"><circle class="field" cy="13" r="9.5" /><path class="half" d="M0 3.5a9.5 9.5 0 0 1 0 19Z" /></g>
+    </g>
+  </svg>
+</button>
+
+<script>
+  import '../effects/cord';
+</script>
+
+<style>
+  .cord { position: relative; align-self: start; width: 60px; height: 100px; margin: 0 -14px -36px 0; padding: 0; background: none; border: 0; color: var(--ink); cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  .cord:global(.is-held) { cursor: grabbing; }
+  .cord:focus-visible { outline-offset: -4px; }
+  svg { position: absolute; left: 0; top: 0; width: 60px; height: 112px; max-width: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .knot { stroke-width: 4; }
+  .field { fill: var(--sheet); transition: fill .2s; }
+  .half { fill: var(--ink); stroke: none; }
+  .disc { transform-origin: 0 13px; transition: scale .25s var(--ease), rotate .7s var(--ease); }
+  .cord:hover .disc { scale: 1.14; }
+  .cord:global(.is-armed) .field { fill: var(--p2); }
+  :global(:root[data-theme='dark']) .disc { rotate: 180deg; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .disc { rotate: 180deg; } }
+  @media (max-width: 860px) { .cord { margin: 0 -12px -40px 0; } }
+</style>

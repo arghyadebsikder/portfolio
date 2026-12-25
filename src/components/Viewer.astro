@@ -19,11 +19,17 @@
 <style is:global>
   .viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); }
   .viewer[open] { display: grid; place-items: center; }
-  .viewer::backdrop { background: rgb(10 16 48 / .62); }
+  /* The page behind is dimmed by the pop-up itself and not by ::backdrop, which could only appear and vanish at once. */
+  .viewer::backdrop { background: transparent; }
+  .viewer::before { content: ''; position: fixed; inset: 0; background: rgb(10 16 48 / .62); opacity: 0; transition: opacity .5s ease; }
+  .viewer.is-lit::before { opacity: 1; }
   .viewer canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
   .viewer.is-moving canvas { display: block; }
-  .viewer.is-moving .viewer-sheet { visibility: hidden; }
-  .viewer-sheet { display: flex; flex-direction: column; width: min(980px, 100% - 24px); max-height: calc(100% - 24px); max-height: calc(100dvh - 24px); }
+  .viewer.is-moving .viewer-sheet { pointer-events: none; }
+  .viewer-sheet { position: relative; z-index: 1; opacity: 0; transition: opacity .2s linear; display: flex; flex-direction: column; width: min(980px, 100% - 24px); max-height: calc(100% - 24px); max-height: calc(100dvh - 24px); }
+  .viewer.is-shown .viewer-sheet { opacity: 1; }
+  .viewer-body img { transition: opacity .35s ease; }
+  .viewer-body img.is-coming { opacity: 0; }
   .viewer-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 12px 10px clamp(18px, 4vw, 44px); border-bottom: 1.5px solid var(--edge); user-select: none; }
   .viewer-bar strong { font-size: 1.15rem; }
   .viewer-body { overflow: auto; overscroll-behavior: contain; padding: clamp(20px, 3.4vw, 40px) clamp(18px, 4vw, 44px) clamp(24px, 4vw, 48px); }

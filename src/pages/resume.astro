@@ -9,18 +9,14 @@ const { person } = loadData();
 <Base path="/resume/" ogImage="resume" title={`Résumé of ${person.name}`}
   description={`Education, projects, results and skills of ${person.name}${person.university ? `, ${person.university}` : ''}.`}>
   <div class="wrap page">
+    {person.videoResume && (
+      <div class="video no-print"><Player url={person.videoResume} title="Video résumé" resume /></div>
+    )}
     <div class="tools no-print">
       <a class="btn" href="/resume.pdf" download={`${person.name.replace(/\s+/g, '-')}-resume.pdf`}>Download PDF</a>
       <button class="btn ghost" type="button" data-print hidden>Print this page</button>
     </div>
     <ResumePaper />
-
-    {person.videoResume && (
-      <div class="video no-print">
-        <h2>Video résumé</h2>
-        <Player url={person.videoResume} title="Video résumé" resume />
-      </div>
-    )}
   </div>
 </Base>
 
@@ -32,8 +28,12 @@ const { person } = loadData();
 <style>
   .page { max-width: 920px; padding-top: clamp(24px, 4vw, 48px); }
   .tools { display: flex; flex-wrap: wrap; gap: 14px; justify-content: flex-end; margin-bottom: 20px; }
-  .video { margin-top: 56px; }
-  .video h2 { font-size: 2.6rem; margin-bottom: 20px; }
+  .video { margin-bottom: clamp(28px, 4vw, 44px); }
+  @media (max-width: 560px) {
+    .video { margin-bottom: 20px; }
+    .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tools .btn { padding-inline: 8px; }
+  }
 </style>
 
 <style is:global>

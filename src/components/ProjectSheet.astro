@@ -12,6 +12,8 @@ const { project } = Astro.props;
     <h3>{project.title}</h3>
     {project.summary && <p>{project.summary}</p>}
     {project.tools?.length ? <p class="muted">Built with {sentenceList(project.tools)}</p> : null}
+    {project.role && <p class="muted">My part: {project.role}</p>}
+    {project.team?.length ? <p class="muted">Made in a team with {sentenceList(project.team)}</p> : null}
     <p><a class="btn small" href={`/work/${project.id}/`}>Go to the project page</a></p>
   </div>
   <div class="award-proof">

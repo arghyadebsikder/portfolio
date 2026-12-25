@@ -124,7 +124,7 @@ const total = known.reduce((sum, p) => sum + p.solved!, 0);
   }
   .chart :global(.bar:first-child[data-tip]::after), .chart :global(.point:first-of-type[data-tip]::after), .chart :global(.bar:nth-child(2)[data-tip]::after) { left: 0; translate: 0; }
   .chart :global(.bar:last-child[data-tip]::after), .chart :global(.bar:nth-last-child(2)[data-tip]::after), .chart :global(.point:last-of-type[data-tip]::after) { left: auto; right: 0; translate: 0; }
-  .chart :global(.view) { grid-area: 1 / 1; min-width: 0; transition: opacity .25s; }
+  .chart :global(.view) { grid-area: 1 / 1; min-width: 0; transition: opacity .35s ease, visibility .35s; }
   :global(html:not(.js)) .chart :global(.view) { grid-area: auto; }
   :global(html.js) figure:not(:global(.shows-numbers)) :global(.view-numbers), :global(.shows-numbers) :global(.view-chart) { visibility: hidden; opacity: 0; }
 
@@ -179,10 +179,16 @@ const total = known.reduce((sum, p) => sum + p.solved!, 0);
     .tallies li { grid-template-columns: 6.4em minmax(0, 1fr) 1.8em; }
     .marks :global(svg) { width: 24px; height: 18px; }
     .checked { display: none; }
+    figcaption { gap: 10px; }
+    figcaption h3 { flex: 1 0 100%; }
+    .switch { flex: 1; }
+    .switch button { flex: 1; }
     th .when { display: block; }
   }
   @media (max-width: 860px) {
-    .chart :global(.bars) { height: 180px; }
-    .chart :global(.bar i) { height: calc(var(--v) * 145px); }
+    .chart { align-items: center; }
+    .chart :global(.bars) { height: 208px; }
+    .chart :global(.bar i) { height: calc(var(--v) * 170px); }
+    .chart :global(.plot) { height: 236px; }
   }
 </style>

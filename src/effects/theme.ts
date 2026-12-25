@@ -12,6 +12,15 @@ function paintBar() {
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', colour));
 }
 
+/** Each theme has its own portrait drawing. The other one is fetched ahead, so that it is there when the colours change. */
+const drawings = document.querySelector('[data-portrait]') ? ['/media/portrait-lines.svg', '/media/portrait-lines-dark.svg'] : [];
+const fetchDrawings = () => drawings.map(async (src) => {
+  const img = new Image();
+  img.src = src;
+  try { await img.decode(); } catch {}
+});
+if (drawings.length) addEventListener('load', () => setTimeout(fetchDrawings, 2500), { once: true });
+
 export async function switchTheme(x: number, y: number) {
   if (busy) return;
   const apply = () => {
@@ -23,6 +32,7 @@ export async function switchTheme(x: number, y: number) {
   if (reduced.matches || !document.startViewTransition) { apply(); return; }
 
   busy = true;
+  await Promise.race([Promise.all(fetchDrawings()), new Promise((r) => setTimeout(r, 250))]);
   root.classList.add('theme-spread');
   try {
     const change = document.startViewTransition(apply);
@@ -30,7 +40,7 @@ export async function switchTheme(x: number, y: number) {
     const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.animate(
       { clipPath: [`circle(6px at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
-      { duration: 780, easing: 'cubic-bezier(.45, .05, .25, 1)', pseudoElement: '::view-transition-new(root)', fill: 'both' },
+      { duration: 950, easing: 'cubic-bezier(.4, 0, .15, 1)', pseudoElement: '::view-transition-new(root)', fill: 'both' },
     );
     await change.finished;
   } catch {

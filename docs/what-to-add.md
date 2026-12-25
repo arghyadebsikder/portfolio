@@ -11,12 +11,12 @@ Every project shows a drawing and the words "Photo not added yet" until it has a
 |---|---|---|---|---|
 | 2D Pen Plotter | done | done (Arduino) | [ ] | [ ] |
 | Smart Attendance and Locker System | [ ] | [ ] | [ ] | [ ] |
-| Facial Beauty Recognizing Robotic Head | [ ] | [ ] | [ ] | [ ] |
-| Anti-Deforestation System | [ ] | [ ] | [ ] | [ ] |
+| Anti-Deforestation System | done | done | done (3, from the EnviroSense repository) | done, except what went wrong |
 
 - [ ] Photos: two to five each. One of the whole machine, one close up, one of it working.
 - [ ] Story, a few sentences each: the problem, what you built, what went wrong, the result.
-- [ ] The year, and your part if you worked in a team.
+- [ ] The year, and your part if you worked in a team (done for the Anti-Deforestation System).
+- [ ] Anti-Deforestation System: why the newest code uses Wi-Fi instead of LoRa radio. That is a good "What went wrong".
 - [ ] A short video and the code link, if there are any.
 
 ## 2. Achievements and events
@@ -58,18 +58,18 @@ These stay off the site until they have at least one entry.
 ## 6. Pictures of you and your logo
 
 - [ ] **Original portrait:** the photo on the site was cut out of the old profile picture, which is only 576 pixels wide. The original file would be sharper. If you can, use one with the background already removed.
-- [ ] **Logo:** no logo file was found in the old site, so the tab shows a letter A in the site's own type and colours. Add yours under *Site settings*, *Logo for the browser tab*. A square PNG of 512 by 512 pixels is best.
+- [ ] **Logo (only if you want one):** the browser tab shows your portrait. If you ever have a logo, add it under *Site settings*, *Logo for the browser tab*, and it takes the place of the portrait.
 
 ## 7. Résumé PDF
 
 `public/resume.pdf` was corrected by hand: "6h" is now "6th", CodeTrap says Summer, a line that was there twice is gone,
-and the phone and email icons are in their right places. Your original in Canva still has the old text.
+the phone and email icons are in their right places, and the project list matches the site. Your original in Canva still has the old text.
 
 - [ ] Make the same changes in Canva before you export the next version, then replace `public/resume.pdf` (not in the form).
 - [ ] The PDF shows your phone number to everyone. Keep it only if you want that.
 
 ## 8. Behind the scenes
 
-- [ ] **Contact form:** it opens the visitor's email app for now. Create a free form at Web3Forms or Formspree and paste its address under *Site settings*, so messages reach you directly.
+- [ ] **Contact form, once after publishing:** open the live site, send yourself a message with the form, then press the activation link in the email that FormSubmit sends you (look in spam too). Until then messages do not arrive.
 - [ ] **Google:** add `www.arghya.online` to Google Search Console and submit `https://www.arghya.online/sitemap.xml`. Do the same at Bing Webmaster Tools. This helps people find you by name.
 - [ ] Link to `https://www.arghya.online` from your LinkedIn, GitHub, YouTube, Facebook and Codeforces profiles.

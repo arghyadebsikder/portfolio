@@ -1,40 +1,33 @@
-// The lamp cord is a small rope: seven points held together by fixed lengths. It hangs, swings when the page
-// scrolls, and follows the hand that pulls it. Let go after a good pull and the light switches.
+// The cord is a small rope: eight points held together by fixed lengths. It hangs, swings when the page scrolls,
+// and follows the hand that pulls it. Let go after a good pull and the theme switches.
 import { switchTheme } from './theme';
 
-const lamp = document.querySelector<HTMLButtonElement>('[data-lamp]');
-if (lamp) setup(lamp);
+const cord = document.querySelector<HTMLButtonElement>('[data-cord]');
+if (cord) setup(cord);
 
-function setup(lamp: HTMLButtonElement) {
-  const head = lamp.querySelector<SVGGElement>('[data-lamp-head]')!;
-  const cord = lamp.querySelector<SVGPathElement>('[data-lamp-cord]')!;
-  const bead = lamp.querySelector<SVGCircleElement>('[data-lamp-bead]')!;
+function setup(cord: HTMLButtonElement) {
+  const rope = cord.querySelector<SVGPathElement>('[data-cord-rope]')!;
+  const grip = cord.querySelector<SVGGElement>('[data-cord-end]')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const TOP = { x: 44, y: 36 };
-  const LENGTH = 46, PARTS = 6, ARMED = 24, FAR = 62;
+  const TOP = { x: 30, y: -30 }; // above the edge of the page, so the cord comes from somewhere
+  const LENGTH = 92, PARTS = 7, ARMED = 24, FAR = 62;
   const part = LENGTH / PARTS;
   const points = Array.from({ length: PARTS + 1 }, (_, i) => ({ x: TOP.x, y: TOP.y + i * part, px: TOP.x, py: TOP.y + i * part }));
   const end = points[PARTS];
   let hand: { x: number; y: number } | null = null;
-  let swing = 0, spin = 0, raf = 0, calm = 0, last = 0;
+  let raf = 0, calm = 0, last = 0;
 
   function step() {
-    // The shade is a heavy pendulum that the cord tugs at.
-    spin += -swing * 0.03 + (points[1].x - points[0].x) * 0.006;
-    spin *= 0.94;
-    swing += spin;
-    points[0].x = TOP.x - swing * 1.05;
-    points[0].y = TOP.y;
     for (let i = 1; i <= PARTS; i++) {
       const p = points[i];
-      const vx = (p.x - p.px) * 0.965, vy = (p.y - p.py) * 0.965;
+      const vx = (p.x - p.px) * 0.972, vy = (p.y - p.py) * 0.972;
       p.px = p.x; p.py = p.y;
-      p.x += vx; p.y += vy + 0.55;
+      p.x += vx; p.y += vy + 0.5;
     }
-    if (hand) { end.x = hand.x; end.y = hand.y; }
-    const stretch = hand ? Math.max(1, Math.hypot(hand.x - points[0].x, hand.y - points[0].y) / LENGTH) : 1;
-    for (let k = 0; k < 10; k++) {
+    if (hand) { end.x += (hand.x - end.x) * 0.55; end.y += (hand.y - end.y) * 0.55; }
+    const stretch = hand ? Math.max(1, Math.hypot(end.x - TOP.x, end.y - TOP.y) / LENGTH) : 1;
+    for (let k = 0; k < 12; k++) {
       for (let i = 1; i <= PARTS; i++) {
         const a = points[i - 1], b = points[i];
         const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
@@ -48,15 +41,15 @@ function setup(lamp: HTMLButtonElement) {
   }
 
   function draw() {
-    let d = `M${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+    let d = `M${points[0].x} ${points[0].y}`;
     for (let i = 1; i < PARTS; i++) {
       const p = points[i], q = points[i + 1];
       d += `Q${p.x.toFixed(1)} ${p.y.toFixed(1)} ${((p.x + q.x) / 2).toFixed(1)} ${((p.y + q.y) / 2).toFixed(1)}`;
     }
-    cord.setAttribute('d', `${d}L${end.x.toFixed(1)} ${end.y.toFixed(1)}`);
-    bead.setAttribute('cx', end.x.toFixed(1));
-    bead.setAttribute('cy', (end.y + 4).toFixed(1));
-    head.style.transform = `rotate(${swing.toFixed(2)}deg)`;
+    rope.setAttribute('d', `${d}L${end.x.toFixed(1)} ${end.y.toFixed(1)}`);
+    const before = points[PARTS - 1];
+    const lean = (Math.atan2(before.x - end.x, end.y - before.y) * 180) / Math.PI;
+    grip.setAttribute('transform', `translate(${end.x.toFixed(1)} ${end.y.toFixed(1)}) rotate(${lean.toFixed(1)})`);
   }
 
   function frame(now: number) {
@@ -68,26 +61,26 @@ function setup(lamp: HTMLButtonElement) {
     if (steps) last = now;
     for (let i = 0; i < steps; i++) step();
     draw();
-    const energy = points.reduce((s, p) => s + Math.abs(p.x - p.px) + Math.abs(p.y - p.py - 0), 0) + Math.abs(spin) * 10;
+    const energy = points.reduce((s, p) => s + Math.abs(p.x - p.px) + Math.abs(p.y - p.py), 0);
     calm = energy < 0.35 && !hand ? calm + 1 : 0;
     if (calm < 30) raf = requestAnimationFrame(frame);
   }
   const run = () => { calm = 0; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
   const flip = () => {
-    const r = lamp.getBoundingClientRect();
-    return switchTheme(r.left + 32, r.top + 36);
+    const r = cord.getBoundingClientRect();
+    return switchTheme(r.left + end.x, r.top + end.y + 13);
   };
 
   let from = { x: 0, y: 0 }, moved = false, wasDrag = false;
-  lamp.addEventListener('pointerdown', (e) => {
+  cord.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     from = { x: e.clientX, y: e.clientY }; moved = false; wasDrag = false;
-    lamp.setPointerCapture(e.pointerId);
-    lamp.classList.add('is-held');
+    cord.setPointerCapture(e.pointerId);
+    cord.classList.add('is-held');
   });
-  lamp.addEventListener('pointermove', (e) => {
-    if (!lamp.classList.contains('is-held')) return;
+  cord.addEventListener('pointermove', (e) => {
+    if (!cord.classList.contains('is-held')) return;
     const dx = e.clientX - from.x, dy = e.clientY - from.y;
     if (!moved && Math.hypot(dx, dy) < 5) return;
     moved = true;
@@ -96,16 +89,16 @@ function setup(lamp: HTMLButtonElement) {
     const side = 46 * Math.tanh(dx / 60);
     hand = { x: TOP.x + side, y: TOP.y + LENGTH + down };
     const armed = down > ARMED;
-    if (armed !== lamp.classList.contains('is-armed')) {
-      lamp.classList.toggle('is-armed', armed);
+    if (armed !== cord.classList.contains('is-armed')) {
+      cord.classList.toggle('is-armed', armed);
       if (armed) navigator.vibrate?.(8);
     }
     run();
   });
   const release = () => {
-    if (!lamp.classList.contains('is-held')) return;
-    const armed = lamp.classList.contains('is-armed');
-    lamp.classList.remove('is-held', 'is-armed');
+    if (!cord.classList.contains('is-held')) return;
+    const armed = cord.classList.contains('is-armed');
+    cord.classList.remove('is-held', 'is-armed');
     hand = null;
     wasDrag = moved;
     if (!moved) return;
@@ -113,18 +106,18 @@ function setup(lamp: HTMLButtonElement) {
     run();
     if (armed) flip();
   };
-  lamp.addEventListener('pointerup', release);
-  lamp.addEventListener('pointercancel', () => { lamp.classList.remove('is-armed'); release(); });
+  cord.addEventListener('pointerup', release);
+  cord.addEventListener('pointercancel', () => { cord.classList.remove('is-armed'); release(); });
 
   // A press, a tap or the keyboard: the cord is tugged for you.
-  lamp.addEventListener('click', () => {
+  cord.addEventListener('click', () => {
     if (wasDrag) { wasDrag = false; return; }
     if (!reduced.matches) {
       hand = { x: TOP.x - 3, y: TOP.y + LENGTH + 20 };
       run();
-      setTimeout(() => { hand = null; end.py = end.y + 8; run(); }, 110);
+      setTimeout(() => { hand = null; end.py = end.y + 8; run(); }, 190);
     }
-    setTimeout(flip, reduced.matches ? 0 : 120);
+    setTimeout(flip, reduced.matches ? 0 : 200);
   });
 
   if (reduced.matches) return;
@@ -137,6 +130,9 @@ function setup(lamp: HTMLButtonElement) {
     lastPush = performance.now();
     push(Math.max(-3, Math.min(3, by * 0.05)));
   }, { passive: true });
+  cord.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !hand) push(1.6); });
   // One small swing, so it is clear that the cord can be pulled.
-  setTimeout(() => push(4.5), 1400);
+  const greet = () => setTimeout(() => push(innerWidth < 861 ? 2.2 : 4.2), 900);
+  if (document.documentElement.classList.contains('will-build')) addEventListener('built', greet, { once: true });
+  else greet();
 }

@@ -1,7 +1,7 @@
 ---
 import { loadData } from '../lib/data';
 import { navItems } from '../lib/site';
-import Lamp from './Lamp.astro';
+import Cord from './Cord.astro';
 
 interface Props { path: string }
 const { path } = Astro.props;
@@ -14,8 +14,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     <a class="brand" href="/">{data.person.name}</a>
     <nav class="menu" id="menu" aria-label="Main">
       <ul>
-        {items.map((item) => (
-          <li>
+        {items.map((item, i) => (
+          <li style={`--i:${i}`}>
             <a href={item.href} aria-current={path === item.href ? 'page' : isCurrent(item.href) ? 'true' : undefined}>
               {item.label}
               {isCurrent(item.href) && (
@@ -26,12 +26,12 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
             </a>
           </li>
         ))}
-        <li><a href="#contact">Contact</a></li>
+        <li style={`--i:${items.length}`}><a href="#contact">Contact</a></li>
       </ul>
     </nav>
     <div class="head-tools">
-      <button class="menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu">Menu</button>
-      <Lamp />
+      <button class="menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu"><span>Menu</span><span aria-hidden="true">Close</span></button>
+      <Cord />
     </div>
   </div>
 </header>
@@ -39,7 +39,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
 <style>
   .head { position: sticky; top: 0; z-index: 40; transition: translate .3s var(--ease), background-color .2s, box-shadow .2s; }
   .head:global(.is-stuck) { background: var(--bg); box-shadow: 0 1.5px 0 var(--edge); }
-  .head:global(.is-away) { translate: 0 -102%; }
+  .head:global(.is-away) { translate: 0 calc(-100% - 56px); } /* the cord hangs lower than the header */
   .head:focus-within { translate: 0 0; }
   .head-row { display: flex; align-items: center; gap: 24px; min-height: 76px; }
   .brand { margin-right: auto; font-weight: 800; font-stretch: 82%; font-size: 1.3rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
@@ -55,16 +55,23 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     .head-row { min-height: 64px; flex-wrap: wrap; gap: 0 12px; }
     .brand { font-size: 1.15rem; }
     .menu { order: 3; width: 100%; padding-bottom: 8px; }
-    :global(.js) .menu-btn { display: inline-block; min-height: 44px; padding: 8px 6px; background: none; border: 0; color: var(--ink); font: 700 1.0625rem var(--font); cursor: pointer; }
-    :global(.js) .menu { display: none; }
-    :global(.js) .head:global(.is-open) { background: var(--bg); translate: none; }
-    :global(.js) .head:global(.is-open) .menu {
-      display: block; position: fixed; inset: 64px 0 0; padding: 12px var(--pad) 40px; overflow-y: auto;
+    :global(.js) .menu-btn { display: inline-grid; place-items: center; min-height: 44px; padding: 8px 6px; background: none; border: 0; color: var(--ink); font: 700 1.0625rem var(--font); cursor: pointer; }
+    .menu-btn span { grid-area: 1 / 1; transition: opacity .3s, translate .4s var(--ease); }
+    .menu-btn span + span, .head:global(.is-open) .menu-btn span { opacity: 0; translate: 0 8px; }
+    .head:global(.is-open) .menu-btn span + span { opacity: 1; translate: 0 0; }
+    .head:global(.is-open) .menu-btn span:first-child { translate: 0 -8px; }
+    /* The menu is a sheet that rolls down under the header and rolls up again. */
+    :global(.js) .menu {
+      position: absolute; left: 0; right: 0; top: 64px; height: calc(100dvh - 64px); padding: 12px var(--pad) 40px; overflow-y: auto;
       background: var(--bg); border-top: 1.5px solid var(--edge);
+      visibility: hidden; clip-path: inset(0 0 100% 0); transition: clip-path .5s var(--ease), visibility 0s .5s;
     }
-    :global(.js) .head:global(.is-open) ul { flex-direction: column; }
-    :global(.js) .head:global(.is-open) li { border-bottom: 1.5px solid var(--grid); }
-    :global(.js) .head:global(.is-open) li a { font: 800 2.6rem/1.1 var(--font); font-stretch: 75%; padding: 14px 0 12px; }
-    :global(.js) .head:global(.is-open) .mark { width: 4em; bottom: 6px; }
+    :global(.js) .head:global(.is-open) { background: var(--bg); translate: none; }
+    :global(.js) .head:global(.is-open) .menu { visibility: visible; clip-path: inset(0); transition: clip-path .6s var(--ease), visibility 0s; }
+    :global(.js) .menu ul { flex-direction: column; flex-wrap: nowrap; }
+    :global(.js) .menu li { max-width: none; border-bottom: 1.5px solid var(--grid); }
+    :global(.js) .menu li a { display: block; font: 800 clamp(2rem, 7svh, 2.6rem)/1.1 var(--font); font-stretch: 75%; padding: 14px 0 12px; opacity: 0; translate: 0 -18px; transition: opacity .3s, translate .5s var(--ease); }
+    :global(.js) .head:global(.is-open) li a { opacity: 1; translate: 0 0; transition-delay: calc(.06s + var(--i) * .045s); }
+    :global(.js) .menu .mark { width: 4em; bottom: 6px; }
   }
 </style>

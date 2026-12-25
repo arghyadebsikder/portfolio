@@ -4,6 +4,7 @@ import Photo from '../../components/Photo.astro';
 import Player from '../../components/Player.astro';
 import Compare from '../../components/Compare.astro';
 import { loadData } from '../../lib/data';
+import { picture } from '../../lib/media';
 import { projectArt } from '../../lib/drawings';
 import { paragraphs, sentenceList, youtubeId } from '../../lib/format';
 import type { Project } from '../../lib/types';
@@ -18,16 +19,16 @@ const next = projects[(projects.findIndex((p) => p.id === project.id) + 1) % pro
 const [first, ...gallery] = project.photos ?? [];
 const story = [
   ['The problem', project.problem],
-  ['What I built', project.built],
+  [project.team?.length ? 'What we built' : 'What I built', project.built],
   ['What went wrong', project.wentWrong],
   ['The result', project.result],
 ].filter(([, text]) => text);
-const links = [['Code', project.code], ['Demo', project.demo], ['Document', project.docs]].filter(([, url]) => url);
-const facts = [['Year', project.year], ['My part', project.role], ['Built with', project.tools?.length ? sentenceList(project.tools) : '']].filter(([, v]) => v);
+const links = [[project.code?.includes('//github.com/') ? 'Code on GitHub' : 'Code', project.code], ['Demo', project.demo], ['Document', project.docs]].filter(([, url]) => url);
+const facts = [['Year', project.year], ['My part', project.role], ['Team', project.team?.length ? sentenceList([person.name, ...project.team]) : ''], ['Built with', project.tools?.length ? sentenceList(project.tools) : '']].filter(([, v]) => v);
 ---
 <Base path={`/work/${project.id}/`} ogImage={`project-${project.id}`} title={`${project.title} by ${person.name}`}
   description={project.summary || `${project.title}, a project by ${person.name}.`}
-  jsonLd={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: project.title, description: project.summary, author: { '@type': 'Person', name: person.name } }}>
+  jsonLd={{ '@context': 'https://schema.org', '@type': project.code ? 'SoftwareSourceCode' : 'CreativeWork', name: project.title, description: project.summary, author: [person.name, ...(project.team ?? [])].map((name) => ({ '@type': 'Person', name })), image: first ? new URL((await picture(first.file)).src, Astro.site).href : undefined, codeRepository: project.code || undefined }}>
   <article>
     <div class="wrap page-head">
       <h1 class={project.title.length > 44 ? 'long' : undefined}>{project.title}</h1>
@@ -109,9 +110,10 @@ const facts = [['Year', project.year], ['My part', project.role], ['Built with',
   @keyframes wipe { from { clip-path: inset(-2px 100% -2px -2px); } to { clip-path: inset(-2px -2px -2px -2px); } }
   .block { margin-top: clamp(40px, 6vw, 80px); max-width: 920px; }
   .story { display: grid; gap: clamp(32px, 5vw, 64px); margin-top: clamp(40px, 6vw, 80px); }
-  .story section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 12px 32px; border-top: 1.5px solid var(--ink); padding-top: 18px; }
+  .story section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0 32px; border-top: 1.5px solid var(--ink); padding-top: 18px; }
   .story h2 { grid-row: span 8; font-size: clamp(2rem, 3.6vw, 3.25rem); }
   .story p { grid-column: 2; }
+  .story p + p { margin-top: 14px; }
   .pending { margin-top: 40px; }
   .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px; margin-top: clamp(40px, 6vw, 80px); }
   .out { margin-top: 40px; font-size: 1.2em; }
@@ -122,7 +124,7 @@ const facts = [['Year', project.year], ['My part', project.role], ['Built with',
   @media (max-width: 700px) {
     .story section { grid-template-columns: minmax(0, 1fr); }
     .story p { grid-column: 1; }
-    .story h2 { grid-row: auto; }
+    .story h2 { grid-row: auto; margin-bottom: 12px; }
     .drawn { aspect-ratio: 4 / 3; }
   }
 </style>

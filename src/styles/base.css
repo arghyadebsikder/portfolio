@@ -84,10 +84,10 @@ img, svg, canvas { -webkit-user-select: none; user-select: none; -webkit-user-dr
 /* Moving between pages: the red pen mark slides to the new menu item. */
 @view-transition { navigation: auto; }
 
-/* Pulling the lamp cord: the new theme spreads out from the lamp. The circle itself is animated in effects/theme.ts. */
+/* Pulling the cord: the new theme spreads out from its end. The circle itself is animated in effects/theme.ts. */
 .theme-spread .mark { view-transition-name: none !important; }
-.theme-spread .lamp { view-transition-name: lamp; }
+.theme-spread .cord { view-transition-name: cord; }
 .theme-spread::view-transition-old(root), .theme-spread::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 .theme-spread::view-transition-old(root) { z-index: 0; }
 .theme-spread::view-transition-new(root) { z-index: 1; }
-.theme-spread::view-transition-group(lamp) { z-index: 2; }
+.theme-spread::view-transition-group(cord) { z-index: 2; }

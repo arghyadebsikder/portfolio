@@ -42,11 +42,13 @@ If the file has a mistake, the build stops, names the problem, and the site that
 
 - **Portrait:** `content/images/portrait.webp` was cut out of the old profile picture. Upload your original photo
   through the form for a sharper drawing; a PNG or WebP with the background removed looks best.
-- **Logo:** add it under *Site settings* and it becomes the icon of the browser tab.
+- **Browser tab:** your portrait is the icon. A picture under *Site settings*, *Logo for the browser tab*, takes its place.
 - **Project photos:** every place without one says so. The form lists them under *About me*.
 - **New certificates:** choose a photo or scan under *Certificate picture* in the form. The form takes pictures, not PDFs.
-- **Contact form:** without a form service the button opens the visitor's email app. To receive messages directly,
-  create a form at a service such as Formspree or Web3Forms and paste its address under *Site settings*.
+- **Contact form:** messages go through FormSubmit (free, no account) to your inbox. The first message ever sent brings
+  an email from FormSubmit with an activation link; press it once and the form works from then on. If your email
+  address changes, change it under *Site settings* too and activate it again. With an empty address the button opens
+  the visitor's email app instead.
 - **Search engines:** after publishing, add the site to Google Search Console and Bing Webmaster Tools and submit
   `https://www.arghya.online/sitemap.xml`.
 

@@ -32,14 +32,15 @@ hanging sheets, a drum, a table, a pen line, a workbench. No repeated card grid.
 
 ## Motion
 
-One big moment per page; everything else answers something the visitor did. Things are drawn, wiped or
+One big moment per page; everything else answers something the visitor did. Nothing changes suddenly: colours,
+sheets and menus always take their time. Things are drawn, wiped or
 moved. Nothing fades in and slides up. Every effect has a still version for reduced motion and for visitors
 without JavaScript.
 
 | Effect | Where | File |
 |---|---|---|
-| Agentic build | first visit to the home page | `src/effects/build.ts` |
-| Lamp with a pull cord; the new theme spreads out from it | header | `src/effects/lamp.ts`, `theme.ts` |
+| Agentic build: a crowd of cursors puts the page together | first visit to the home page; again with `/?build` | `src/effects/build.ts`, `src/effects/opening/` |
+| A cord to pull; the new theme spreads out from its end | header | `src/effects/cord.ts`, `theme.ts` |
 | Smooth scrolling (Lenis) | every page | `src/effects/smooth-scroll.ts` |
 | Liquid cursor reveal, cut-out photo in front of a disc | portrait | `src/effects/liquid.ts` |
 | 3D page flythrough, with a page curl in browsers that support HTML-in-Canvas | selected work | `src/effects/flythrough.ts`, `curl.ts` |

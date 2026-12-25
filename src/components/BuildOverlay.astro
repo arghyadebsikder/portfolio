@@ -1,35 +1,15 @@
 ---
-// The opening, "agentic build": four pen carriers lay out the page, letter the name, plot the portrait
-// and report what the data holds. The real page is already underneath. See src/effects/build.ts.
-import { loadData } from '../lib/data';
-import { formatDate, plural } from '../lib/format';
-
-const data = loadData();
-const jobs = [
-  { id: 'layout', agent: 'Layout', text: 'measuring the sheet' },
-  { id: 'lettering', agent: 'Lettering', text: 'writing the name' },
-  { id: 'portrait', agent: 'Portrait', text: 'drawing from a photo' },
-  { id: 'data', agent: 'Data', text: `${plural(data.projects.length, 'project')}, ${plural(data.achievements.length, 'achievement')}, updated ${formatDate(data.updated).replace(/ \d{4}$/, '')}` },
-];
+// The opening, "agentic build": mouse cursors put the first page together. The real page is already underneath,
+// so visitors without JavaScript, search engines and people who skip it have it at once. See src/effects/build.ts.
 ---
-<div class="build" data-build data-name={data.person.name}>
-  <svg class="sheet-svg" aria-hidden="true"></svg>
-  <div class="portrait-ink" aria-hidden="true"></div>
-  <div class="log" aria-hidden="true">
-    <p>Building this page</p>
-    <ul>
-      {jobs.map((job) => (
-        <li data-job={job.id} data-state="waiting"><b>{job.agent}</b> <span>{job.text}</span> <em>waiting</em></li>
-      ))}
-    </ul>
+<div class="build" data-build>
+  <div class="paper-copies" data-paper aria-hidden="true"></div>
+  <div class="crowd" data-crowd aria-hidden="true"></div>
+  <div class="note" data-note>
+    <svg viewBox="0 0 72 18" aria-hidden="true"><path class="rest" d="M0 9H72" /><path data-wave d="M0 9" /></svg>
+    <span data-saying aria-hidden="true"></span>
+    <button type="button"><span class="tap">Tap to skip</span><span class="click">Skip</span></button>
   </div>
-  <button class="btn ghost small skip-build" type="button" data-skip>Skip</button>
-  {jobs.map((job) => (
-    <div class="carrier" data-carrier={job.id} aria-hidden="true">
-      <svg viewBox="0 0 44 56"><path class="body" d="M4 2h36v26H4z" /><path class="nib" d="M15 28h14v11l-7 13-7-13Z" /></svg>
-      <span>{job.agent}</span>
-    </div>
-  ))}
 </div>
 
 <script>
@@ -38,30 +18,55 @@ const jobs = [
 
 <style is:global>
   .build { display: none; }
-  html.will-build .build { display: block; position: fixed; inset: 0; z-index: 60; overflow: hidden; }
-  html.will-build body { overflow: hidden; }
+  html.will-build:not(.build-over) { overflow: hidden; }
+  html.will-build .build { display: block; position: fixed; inset: 0; z-index: 60; overflow: hidden; transition: opacity .5s ease; }
+  html.will-build .build.is-leaving { opacity: 0; pointer-events: none; }
+  .build.is-through { pointer-events: none; }
   .build::before { content: ''; position: absolute; inset: 0; opacity: var(--cover, 1); background-color: var(--bg);
     background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
     background-size: var(--cell) var(--cell); }
-  .build .sheet-svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: var(--ink-op, 1); }
-  .build .guide { stroke: var(--graphite); stroke-width: 1.5; }
-  .build .guide.dashed { stroke-dasharray: 7 6; }
-  .build .letter { stroke: var(--p1); stroke-width: var(--pen, 3); }
-  .build .portrait-ink { position: absolute; background: var(--p1); opacity: var(--ink-op, 1); clip-path: inset(0 0 100% 0);
-    -webkit-mask: url(/media/portrait-lines.svg) center / 100% 100% no-repeat; mask: url(/media/portrait-lines.svg) center / 100% 100% no-repeat; }
-  .build .log { position: absolute; left: var(--pad); bottom: 20px; opacity: var(--ink-op, 1); font-size: .95rem; line-height: 1.45; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); padding: 12px 16px 10px; max-width: calc(100% - 2 * var(--pad)); }
-  .build .log p { font-weight: 800; }
-  .build .log ul { list-style: none; padding: 0; }
-  .build .log li { max-width: none; }
-  .build .log em { font-style: normal; font-weight: 700; margin-left: 6px; color: var(--graphite); }
-  .build .log li[data-state='drawing'] em { color: var(--p2); }
-  .build .log li[data-state='waiting'] { opacity: .55; }
-  .build .skip-build { position: absolute; top: 16px; right: var(--pad); background: var(--sheet); }
-  .build .carrier { position: absolute; left: 0; top: 0; width: 44px; height: 56px; margin: -54px 0 0 -22px; will-change: transform; visibility: hidden; }
-  .build .carrier svg { width: 44px; height: 56px; overflow: visible; }
-  .build .carrier .body { fill: var(--sheet); stroke: var(--p2); stroke-width: 2.5; }
-  .build .carrier .nib { fill: var(--p2); }
-  .build .carrier span { position: absolute; left: 46px; top: 0; white-space: nowrap; padding: 2px 9px 0; font-weight: 700; font-size: .9rem; background: var(--p2); color: var(--sheet); }
-  .build .carrier.flip span { left: auto; right: 46px; }
-  @media (max-width: 860px) { .build .log { bottom: 12px; font-size: .85rem; } }
+
+  .build .paper-copies { position: absolute; inset: 0; opacity: var(--copies, 1); }
+  .build .paper-copies > * { position: absolute; }
+  .build span.copy { left: 0; top: 0; white-space: pre; line-height: normal; will-change: transform; }
+  .build .btn.copy { min-height: 0; padding: 2px 0 0; overflow: hidden; white-space: nowrap; transition: none; box-sizing: border-box; }
+  .build .btn.copy .label { flex: none; }
+  .build .guide { height: 1.5px; margin-top: -.75px; background: var(--graphite); opacity: .7; transform: scaleX(0); transform-origin: 0 50%; }
+  .build .frame { width: 0; height: 0; opacity: 0; border: 1.5px dashed var(--p1); }
+  .build .frame::before, .build .frame::after { content: ''; position: absolute; width: 9px; height: 9px; background: var(--sheet); border: 1.5px solid var(--p1); }
+  .build .frame::before { left: -5px; top: -5px; } .build .frame::after { right: -5px; bottom: -5px; }
+  .build .mark { background: var(--p1); opacity: .2; clip-path: inset(0 100% 0 0); }
+  .build .shade { pointer-events: none; max-width: none; }
+
+  .build .crowd { position: absolute; inset: 0; }
+  .build .cur { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; will-change: transform, opacity; --c: var(--p1); --o: var(--sheet); }
+  .build .cur.is-two { --c: var(--p2); }
+  .build .cur.is-ink { --c: var(--ink); }
+  .build .cur.is-paper { --c: var(--sheet); --o: var(--ink); }
+  .build .cur svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; max-width: none; overflow: visible; transform-origin: 0 0; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .build .cur g[data-s] { opacity: 0; transition: opacity .14s linear; }
+  .build .cur[data-shape='arrow'] [data-s='arrow'], .build .cur[data-shape='hand'] [data-s='hand'], .build .cur[data-shape='beam'] [data-s='beam'],
+  .build .cur[data-shape='cross'] [data-s='cross'], .build .cur[data-shape='pencil'] [data-s='pencil'] { opacity: 1; }
+  .build .cur .f { fill: var(--c); stroke: var(--o); stroke-width: 2; paint-order: stroke; }
+  .build .cur [data-s='hand'] .f { stroke-width: 1.6; }
+  .build .cur .n { stroke: var(--o); stroke-width: 1.5; }
+  .build .cur .o { stroke: var(--o); stroke-width: 5.5; }
+  .build .cur .l { stroke: var(--c); stroke-width: 2.4; }
+  .build .cur.is-paper .o { stroke: var(--bg); } .build .cur.is-paper .l { stroke: var(--ink); }
+  .build .cur i { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border: 2.5px solid var(--c); border-radius: 50%; opacity: 0; }
+  .build .cur.is-paper i { border-color: var(--ink); }
+  .build .cur b { position: absolute; left: 20px; top: 26px; padding: 3px 9px 1px; border-radius: 3px 10px 10px 10px; background: var(--c); color: var(--o); font: 700 .86rem/1.3 var(--font); white-space: nowrap; }
+  .build .cur.is-paper b { box-shadow: 0 0 0 1.5px var(--ink); }
+
+  .build .note { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 14px; padding: 6px 8px 6px 18px; opacity: 0; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); border-radius: 99px; white-space: nowrap; font-weight: 600; }
+  .build .note svg { width: 72px; height: 18px; fill: none; stroke: var(--p1); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .build .note .rest { stroke: var(--grid); }
+  .build .note [data-saying] { min-width: 15.5em; padding-top: 2px; }
+  .build .note button { min-height: 36px; padding: 6px 16px 4px; border: 0; border-radius: 99px; background: var(--ink); color: var(--bg); font: 700 1rem var(--font); cursor: pointer; }
+  @media (min-width: 861px) { .build .note .tap { display: none; } }
+  @media (max-width: 860px) {
+    .build .cur svg { scale: .82; }
+    .build .cur b { left: 16px; top: 21px; font-size: .78rem; }
+    .build .note [data-saying], .build .note .click { display: none; }
+  }
 </style>

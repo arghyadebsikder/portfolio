@@ -21,7 +21,7 @@
   },
   "site": {
     "url": "https://www.arghya.online",
-    "formEndpoint": "",
+    "formEndpoint": "https://formsubmit.co/ajax/arghyadebsikder@gmail.com",
     "formKey": ""
   },
   "achievements": [
@@ -113,16 +113,40 @@
       "featured": true
     },
     {
-      "id": "facial-beauty-robotic-head",
-      "title": "Facial Beauty Recognizing Robotic Head",
-      "drawing": "head",
-      "featured": true
-    },
-    {
       "id": "anti-deforestation",
       "title": "Anti-Deforestation System",
+      "summary": "EnviroSense watches a tree and raises the alarm when someone cuts it, when a storm brings it down, or when there is fire nearby.",
+      "tools": [
+        "ESP32",
+        "Arduino",
+        "LoRa radio",
+        "sensors for tilt, shaking and fire"
+      ],
+      "role": "Wrote and debugged the ESP32 code",
+      "team": [
+        "Mahadi Alam Shahib",
+        "Tahmid Ibne Mofazzol"
+      ],
       "drawing": "tree",
-      "featured": false
+      "photos": [
+        {
+          "file": "envirosense-prototype.webp",
+          "caption": "The prototype: the receiver on the left, the tree node with its solar panel on the right."
+        },
+        {
+          "file": "envirosense-circuit.webp",
+          "caption": "The wiring of both devices."
+        },
+        {
+          "file": "envirosense-dashboard.webp",
+          "caption": "The dashboard, here with example trees."
+        }
+      ],
+      "problem": "Illegal tree cutting and forest fires threaten forests, and the usual ways of watching over them often do not tell anyone in time.",
+      "built": "Two devices. The tree node sits on a tree and measures how far it leans, whether it shakes, and whether there is a flame nearby. It runs on a solar panel and a rechargeable battery. The receiver sounds a buzzer and shows the state of the trees on a web page that it serves itself, so it needs no internet.\n\nThe sensors are read together. A tree that tilts more than 50 degrees while it shakes is reported as being cut. A tree that tilts without shaking is reported as fallen in a storm. A flame sends a fire alert at once.\n\nThe system was designed around LoRa radio between the two devices. The newest code sends the alerts over the receiver's own Wi-Fi instead.",
+      "result": "The prototype is built, and the code for both devices is open for anyone to use. The receiver counts every incident, keeps a log that can be downloaded, and lets the person in charge mark an alert as dealt with.",
+      "code": "https://github.com/CoderTahmid/EnviroSense",
+      "featured": true
     }
   ],
   "journey": [

@@ -21,7 +21,7 @@ const tools = Object.keys(TOOLS) as (keyof typeof TOOLS)[];
     </p>
 
     <div class="desk">
-      <form class="contact" data-contact data-endpoint={site.formEndpoint || undefined} data-key={site.formKey || undefined} data-email={person.email} action={site.formEndpoint || `mailto:${person.email}`} method="post" enctype={site.formEndpoint ? undefined : 'text/plain'}>
+      <form class="contact" data-contact data-endpoint={site.formEndpoint || undefined} data-key={site.formKey || undefined} data-email={person.email} action={site.formEndpoint?.replace('formsubmit.co/ajax/', 'formsubmit.co/') || `mailto:${person.email}`} method="post" enctype={site.formEndpoint ? undefined : 'text/plain'}>
         <label>Your name <input name="name" required autocomplete="name" /></label>
         <label>Your email <input name="email" type="email" required autocomplete="email" /></label>
         <label>Message <textarea name="message" rows="5" required></textarea></label>
@@ -88,6 +88,8 @@ const tools = Object.keys(TOOLS) as (keyof typeof TOOLS)[];
   .trap { position: absolute; left: -9999px; }
   .send { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
   .send p { font-weight: 600; }
+  .send .btn { transition: opacity .3s, translate .18s var(--ease), box-shadow .18s var(--ease); }
+  .contact:global(.is-sending) .btn { opacity: .55; cursor: progress; }
   .contact:global(.has-error) { animation: shake .4s; }
   @keyframes shake { 20%, 60% { translate: -7px; } 40%, 80% { translate: 7px; } }
 
@@ -106,6 +108,10 @@ const tools = Object.keys(TOOLS) as (keyof typeof TOOLS)[];
 
   @media (max-width: 860px) {
     .desk { grid-template-columns: minmax(0, 1fr); }
-    .tray { min-height: 300px; }
+    .tray { min-height: 240px; }
+    .send .btn { width: 100%; }
+    .foot-links { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .foot-links ul { flex-direction: column; gap: 2px; }
+    .foot-links a { padding-block: 8px; }
   }
 </style>

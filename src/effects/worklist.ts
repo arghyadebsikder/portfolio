@@ -1,3 +1,5 @@
+import { soften } from './soften';
+
 // Work page: on touch screens pictures are wiped open as they scroll into view; a type filter appears for long lists.
 if (matchMedia('(hover: none)').matches) {
   const io = new IntersectionObserver((entries) => {
@@ -12,10 +14,13 @@ if (filters) {
   filters.addEventListener('click', (e) => {
     const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
     if (!button) return;
-    filters.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-    document.querySelectorAll<HTMLElement>('[data-type]').forEach((row) => {
-      row.hidden = button.dataset.filter !== '' && row.dataset.type !== button.dataset.filter;
+    soften(() => {
+      filters.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      document.querySelectorAll<HTMLElement>('[data-type]').forEach((row) => {
+        row.hidden = button.dataset.filter !== '' && row.dataset.type !== button.dataset.filter;
+      });
+      // A year heading disappears when the filter leaves it empty.
+      document.querySelectorAll<HTMLElement>('[data-year]').forEach((s) => { s.hidden = !s.querySelector('li:not([hidden])'); });
     });
   });
 }
-export {};

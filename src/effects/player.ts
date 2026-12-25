@@ -32,9 +32,13 @@ const clock = (s: number) => {
 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const roomy = matchMedia('(min-width: 861px) and (min-height: 560px)');
-let current: { pause(): void } | null = null; // only one video plays at a time
+let current: { box: HTMLElement; pause(): void } | null = null; // only one video plays at a time
 
-document.querySelectorAll<HTMLElement>('[data-player]').forEach(setup);
+const setupAll = (root: ParentNode) => root.querySelectorAll<HTMLElement>('[data-player]').forEach(setup);
+setupAll(document);
+// The résumé pop-up brings a player of its own, which stops when the pop-up closes.
+addEventListener('viewer:open', (e) => setupAll((e as CustomEvent<HTMLElement>).detail));
+addEventListener('viewer:closing', () => { if (current?.box.closest('dialog')) current.pause(); });
 
 function setup(box: HTMLElement) {
   const $ = <T extends Element = HTMLElement>(s: string) => box.querySelector<T>(s)!;
@@ -196,7 +200,7 @@ function setup(box: HTMLElement) {
     tube?.setVolume(+volume.value);
     if (muted !== (+volume.value === 0)) setMuted(+volume.value === 0);
   };
-  const handle = { pause: () => tube?.pauseVideo() };
+  const handle = { box, pause: () => tube?.pauseVideo() };
 
   /* ---------- full screen, and the small player in the corner ---------- */
 
@@ -221,6 +225,7 @@ function setup(box: HTMLElement) {
     if (on === box.classList.contains('is-mini')) return;
     box.style.minHeight = on ? `${box.offsetHeight}px` : '';
     box.classList.toggle('is-mini', on);
+    box.classList.toggle('was-mini', !on);
     requestAnimationFrame(draw);
   }
   new IntersectionObserver(([e]) => {

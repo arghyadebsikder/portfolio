@@ -6,7 +6,7 @@ export function formatDate(date?: string, label?: string): string {
   if (!date) return '';
   const [y, m, d] = date.split('-');
   if (!m) return y;
-  return `${d ? `${+d} ` : ''}${MONTHS[+m - 1]} ${y}`;
+  return `${d ? `${+d}\u00a0` : ''}${MONTHS[+m - 1]} ${y}`; // the day stays with its month at the end of a line
 }
 
 export const year = (date?: string) => (date || '').slice(0, 4);
