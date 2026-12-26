@@ -9,3 +9,18 @@ export const TOOLS: Record<string, string> = {
   camera: 'M8 30h22l8-12h24l8 12h22v54H8zM50 40a18 18 0 1 0 .1 0M50 50a8 8 0 1 0 .1 0M76 42h6',
   trophy: 'M30 12h40v26c0 28-40 28-40 0ZM30 20H14c0 18 8 24 18 24M70 20h16c0 18-8 24-18 24M50 60v16M34 88h32M40 76h20v12H40z',
 };
+
+/** Letters cut from the same sheet as the tools, with their screws. Only the ones the first name needs. */
+const LETTERS: Record<string, string> = {
+  A: 'M6 90L37 10H63L94 90H71L65 73H35L29 90ZM42 55H58L50 32ZM50 19h.1M21 81h.1M79 81h.1',
+  R: 'M14 10H58C96 10 96 57 69 60L92 90H66L46 62H36V90H14ZM36 28V45H56C68 45 68 28 56 28ZM25 19h.1M25 81h.1M75 81h.1',
+  G: 'M90 31L72 41C62 22 32 27 32 50C32 74 60 80 70 64H52V47H93C97 102 9 106 9 50C9 -3 78 -6 90 31ZM20 50h.1M50 17h.1M82 56h.1',
+  H: 'M10 10H33V39H67V10H90V90H67V59H33V90H10ZM21 19h.1M79 19h.1M21 81h.1M79 81h.1M50 49h.1',
+  Y: 'M5 10H31L50 41L69 10H95L61 60V90H39V60ZM20 19h.1M80 19h.1M50 81h.1',
+};
+
+/** The shapes of a name, or nothing when a letter is missing above. */
+export function nameShapes(name: string): string[] {
+  const letters = [...name.toUpperCase()];
+  return letters.every((l) => LETTERS[l]) ? letters.map((l) => LETTERS[l]) : [];
+}

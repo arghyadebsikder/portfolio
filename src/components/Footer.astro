@@ -3,12 +3,13 @@ import { loadData } from '../lib/data';
 import { link, navItems } from '../lib/site';
 import { plotSvg } from '../lib/hershey';
 import { toolIcon } from '../lib/drawings';
-import { TOOLS } from '../lib/tools';
+import { nameShapes, TOOLS } from '../lib/tools';
 import { formatDate } from '../lib/format';
 
 const data = loadData();
 const { person, site, links } = data;
 const tools = Object.keys(TOOLS) as (keyof typeof TOOLS)[];
+const letters = nameShapes(person.name.split(' ')[0]);
 ---
 <footer class="foot" id="contact">
   <div class="wrap">
@@ -34,8 +35,13 @@ const tools = Object.keys(TOOLS) as (keyof typeof TOOLS)[];
       </form>
 
       <div class="tray-box">
-        <div class="tray sheet" data-tray data-tools={JSON.stringify(TOOLS)}>
+        <div class="tray sheet" data-tray data-tools={JSON.stringify(TOOLS)} data-letters={JSON.stringify(letters)}>
           <canvas aria-hidden="true"></canvas>
+          {letters.length > 0 && (
+            <div class="tray-name" aria-hidden="true">
+              {letters.map((d) => <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d={d} /></svg>)}
+            </div>
+          )}
           <ul class="tray-still" aria-label="Things on my desk">
             {tools.map((t) => <li class="art" title={t}><Fragment set:html={toolIcon(t)} /></li>)}
           </ul>
@@ -99,7 +105,9 @@ const tools = Object.keys(TOOLS) as (keyof typeof TOOLS)[];
   .tray canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .tray-still { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: end; justify-content: center; gap: 18px 26px; padding: 26px; list-style: none; }
   .tray-still li { width: 72px; height: 72px; }
-  .tray:global(.is-live) .tray-still { display: none; }
+  .tray-name { position: absolute; inset: 24px 0 auto; display: flex; justify-content: center; gap: 6px; }
+  .tray-name svg { width: min(12%, 72px); height: auto; }
+  .tray:global(.is-live) :is(.tray-still, .tray-name) { display: none; }
   .tray-note { margin-top: 10px; }
 
   .foot-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; margin-top: clamp(48px, 7vw, 96px); padding-top: 18px; border-top: 1.5px solid var(--ink); }
@@ -110,6 +118,8 @@ const tools = Object.keys(TOOLS) as (keyof typeof TOOLS)[];
   @media (max-width: 860px) {
     .desk { grid-template-columns: minmax(0, 1fr); }
     .tray { min-height: 240px; }
+    .tray-still { gap: 12px 20px; padding: 16px; }
+    .tray-still li { width: 54px; height: 54px; }
     .send .btn { width: 100%; }
     .foot-links { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
     .foot-links ul { flex-direction: column; gap: 2px; }

@@ -52,7 +52,7 @@ without JavaScript.
 | Pen that draws the line and can be dragged; the line swings when crossed | journey | `src/effects/journey.ts` |
 | Video player with a pen-wave timeline; the play button on the cover opens it in full screen, and nothing covers a paused video | video résumé, videos | `src/effects/player.ts` |
 | Back to the top: the pen draws the line around the arrow as you read | every page, once the first screen is behind you | `src/components/ToTop.astro`, `src/effects/to-top.ts` |
-| Object momentum | tray in the footer | `src/effects/tray.ts` |
+| Object momentum: the parts drop on the letters of the first name and knock them down | tray in the footer | `src/effects/tray.ts` |
 | Small games: drawn in the same two pens, one for each project and one for problem solving | selected work, problem solving, project pages | `src/games/`, `src/effects/games.ts` |
 | Clip-path reveal | project pictures | `src/pages/work/` |
 | Particle disintegration | page not found | `src/effects/disintegrate.ts` |

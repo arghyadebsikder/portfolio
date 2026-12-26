@@ -1,4 +1,6 @@
 // The footer tray: parts from the workbench that can be picked up and thrown. Sleeps when still.
+// The first name hangs in the middle. The parts drop on it, and a letter that is pressed down far enough comes loose, takes
+// its neighbours along, and from then on is a part like all the others.
 const tray = document.querySelector<HTMLElement>('[data-tray]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -9,7 +11,9 @@ if (tray && !reduced) {
   observer.observe(tray);
 }
 
-interface Body { x: number; y: number; vx: number; vy: number; a: number; va: number; r: number; shape: Path2D; red: boolean; inside: boolean }
+interface Body { x: number; y: number; vx: number; vy: number; a: number; va: number; r: number; shape: Path2D; red: boolean; inside: boolean; letter?: number; home?: { x: number; y: number }; due?: number }
+
+const WRITE = 1.1, DROP = 1.7; // seconds: the name is drawn first, then the parts drop
 
 function start(el: HTMLElement) {
   const canvas = el.querySelector('canvas')!;
@@ -24,12 +28,24 @@ function start(el: HTMLElement) {
     const css = getComputedStyle(document.documentElement);
     ink = css.getPropertyValue('--ink'); red = css.getPropertyValue('--p2'); fill = css.getPropertyValue('--sheet');
   };
+  const letters: Body[] = [];
+  /** Where the letters hang: one row in the middle, as large as the tray allows. */
+  const hang = () => {
+    const r = Math.min(44, w / (letters.length * 2.16 + 1), h / 6);
+    letters.forEach((b, i) => {
+      const home = { x: w / 2 + (i - (letters.length - 1) / 2) * r * 2.12, y: h * 0.44 };
+      b.r = r;
+      if (b.home) Object.assign(b, home, { home });
+    });
+  };
   const resize = () => {
     const rect = el.getBoundingClientRect();
     const ratio = Math.min(devicePixelRatio || 1, 2);
     w = rect.width; h = rect.height;
     canvas.width = w * ratio; canvas.height = h * ratio;
     g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    hang();
+    draw(); // a new size empties the canvas
     wake();
   };
 
@@ -41,6 +57,22 @@ function start(el: HTMLElement) {
       a: (i - 3) * 0.2, va: 0, r, shape: new Path2D(d), red: name === 'pen' || name === 'trophy', inside: false,
     };
   });
+
+  (JSON.parse(el.dataset.letters || '[]') as string[]).forEach((d, i) => letters.push({
+    x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, r: 30, shape: new Path2D(d), red: false, inside: true, letter: i, home: { x: 0, y: 0 },
+  }));
+  const parts = bodies.length;
+  bodies.push(...letters);
+  const drop = letters.length ? DROP : 0;
+  let clock = 0;
+
+  function loosen(b: Body) {
+    if (!b.home) return;
+    b.home = b.due = undefined;
+    b.va += (b.letter! % 2 ? -1 : 1) * 1.4;
+    // The letters hold on to each other, so the ones next to it follow a moment later.
+    for (const next of letters) if (next.home && Math.abs(next.letter! - b.letter!) === 1) next.due ??= 0.16 + 0.05 * (next.letter! % 3);
+  }
 
   let held: Body | null = null;
   let pointer = { x: 0, y: 0, px: 0, py: 0, t: 0 };
@@ -60,14 +92,29 @@ function start(el: HTMLElement) {
       g!.beginPath(); g!.arc(50, 50, 50, 0, 7); g!.fill();
       g!.strokeStyle = b.red ? red : ink;
       g!.lineWidth = 2.2 / s;
-      g!.stroke(b.shape);
+      if (b.letter !== undefined && clock < WRITE) { // the pen writes the name
+        const from = b.letter * 0.09, t = Math.max(0, Math.min(1, (clock - from) / (WRITE - 0.09 * (letters.length - 1))));
+        if (t > 0) { g!.setLineDash([420 * t * t * (3 - 2 * t), 420]); g!.stroke(b.shape); g!.setLineDash([]); }
+      } else g!.stroke(b.shape);
       g!.restore();
     }
   }
 
   function step(dt: number) {
-    for (const b of bodies) {
-      if (b === held) continue;
+    clock += dt;
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i];
+      if (b === held || (i < parts && clock < drop)) continue;
+      if (b.home) {
+        // A hanging letter gives way and springs back, until it is pushed too far.
+        if (b.due !== undefined && (b.due -= dt) <= 0 || Math.hypot(b.x - b.home.x, b.y - b.home.y) > b.r * 0.42) loosen(b);
+        else {
+          b.vx += (-190 * (b.x - b.home.x) - 9 * b.vx) * dt; b.vy += (-190 * (b.y - b.home.y) - 9 * b.vy) * dt;
+          b.va += (-120 * b.a - 9 * b.va) * dt;
+          b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
+          continue;
+        }
+      }
       b.vy += 1500 * dt;
       b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
       if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.62; }
@@ -85,6 +132,7 @@ function start(el: HTMLElement) {
     for (let pass = 0; pass < 3; pass++) {
       for (let i = 0; i < bodies.length; i++) {
         for (let j = i + 1; j < bodies.length; j++) {
+          if (i < parts && clock < drop) continue; // still waiting above the tray
           const p = bodies[i], q = bodies[j];
           const dx = q.x - p.x, dy = q.y - p.y;
           const dist = Math.hypot(dx, dy) || 0.01;
@@ -99,7 +147,9 @@ function start(el: HTMLElement) {
             const k = -closing * 0.72;
             p.vx -= nx * k * wp; p.vy -= ny * k * wp;
             q.vx += nx * k * (1 - wp); q.vy += ny * k * (1 - wp);
-            p.va -= k / 90; q.va += k / 90;
+            if (closing > -70) { // leaning on each other: they rub, so a pile comes to rest
+              for (const b of [p, q]) if (b !== held) { b.va *= 0.93; b.vx *= 0.985; }
+            } else { p.va -= k / 90; q.va += k / 90; }
           }
         }
         const b = bodies[i];
@@ -111,9 +161,13 @@ function start(el: HTMLElement) {
   function loop(now: number) {
     const dt = Math.min(0.032, Math.max(0, now - last) / 1000 || 0.016);
     last = now;
+    const before = bodies.map((b) => [b.x, b.y, b.a]);
     step(dt / 2); step(dt / 2);
     draw();
-    const moving = held || bodies.some((b) => Math.hypot(b.vx, b.vy) > 22 || b.y < b.r);
+    const moving = held || bodies.some((b, i) => {
+      const [x, y, a] = before[i]; // what is seen to move, not the speed: in a pile, gravity always pulls a little
+      return Math.hypot(b.x - x, b.y - y) > 20 * dt || Math.abs(b.a - a) * b.r > 20 * dt || b.y < b.r || b.due !== undefined;
+    }) || clock < WRITE;
     quiet = moving ? 0 : quiet + dt;
     if (quiet < 0.8 && visible) requestAnimationFrame(loop);
     else running = false;
@@ -136,6 +190,7 @@ function start(el: HTMLElement) {
     const p = at(e);
     held = under(p.x, p.y) ?? null;
     if (!held) return;
+    loosen(held);
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor = 'var(--pointer-grabbing, grabbing)';
     pointer = { ...p, px: p.x, py: p.y, t: performance.now() };
