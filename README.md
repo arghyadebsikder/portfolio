@@ -49,6 +49,8 @@ If the file has a mistake, the build stops, names the problem, and the site that
 
 - **Portrait:** `content/images/portrait.webp` was cut out of the old profile picture. Upload your original photo
   through the form for a sharper drawing; a PNG or WebP with the background removed looks best.
+- **Video résumé:** link and cover picture are under *About me* in the form. The cover is `content/images/thumbnail.webp`, made from
+  `thumbnail.jpg`, which stays on your computer.
 - **Browser tab:** the icon is the picture under *Site settings*, *Picture for the browser tab* (now `tab-icon.webp`, your head and shoulders cut out of the portrait). Empty means the face from the portrait.
 - **Project photos:** a project without one shows its drawing. The form lists what is missing under *About me*.
 - **New certificates:** choose a photo or scan under *Certificate picture* in the form. The form takes pictures, not PDFs.

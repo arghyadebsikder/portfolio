@@ -37,6 +37,7 @@ full.experience = [{ id: 'a-job', title: 'Mentor', place: 'Club', detail: 'D' }]
 full.more = [{ id: 'volunteering', heading: 'Volunteering', entries: [{ title: 'Helper', detail: 'D', date: '2025', link: 'https://example.com' }] }];
 full.site.formEndpoint = 'https://example.com/form';
 full.site.logo = 'portrait.webp';
+full.person.videoCover = 'portrait.webp';
 full.journey[0].links = ['projects/not-there', 'participation/wice-2026'];
 full.profiles.find((p) => p.network === 'beecrowd').solved = 200;
 

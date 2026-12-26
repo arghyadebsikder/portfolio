@@ -1,0 +1,31 @@
+---
+// Back to the top. The pen draws the line around the arrow as you read: a full line means the end of the page.
+---
+<button class="to-top no-print" type="button" data-to-top aria-label="Back to the top" inert>
+  <svg viewBox="0 0 52 52" aria-hidden="true">
+    <rect class="read" x="1.5" y="1.5" width="49" height="49" rx="4" pathLength="1" />
+    <path class="arrow" d="M26 38V15M16 25l10-10 10 10" pathLength="1" />
+  </svg>
+</button>
+
+<script>
+  import '../effects/to-top';
+</script>
+
+<style>
+  .to-top { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; width: 52px; height: 52px; padding: 0; border: 0; border-radius: var(--radius); background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); opacity: 0; visibility: hidden; translate: 0 18px; transition: opacity .35s ease, translate .45s var(--ease), box-shadow .18s var(--ease), visibility .45s; }
+  .to-top:global(.is-shown) { opacity: 1; visibility: visible; translate: 0 0; }
+  svg { width: 100%; height: 100%; fill: none; stroke: var(--p1); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .arrow { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .6s .15s ease, translate .25s var(--ease); }
+  .to-top:global(.is-shown) .arrow { stroke-dashoffset: 0; }
+  .to-top:hover { box-shadow: 0 0 0 1.5px var(--edge), 4px 4px 0 var(--edge); }
+  .to-top:hover .arrow { translate: 0 -3px; }
+  .read { stroke-dasharray: 1; }
+  @supports (animation-timeline: scroll()) {
+    .read { animation: read linear both; animation-timeline: scroll(root); }
+  }
+  @keyframes read { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  /* It makes room for the small player in the corner. */
+  :global(body:has(.player.is-mini)) .to-top:global(.is-shown) { translate: 0 -278px; }
+  @media print { .to-top { display: none; } }
+</style>

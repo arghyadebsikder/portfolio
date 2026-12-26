@@ -6,6 +6,7 @@ import '../styles/base.css';
 import '../styles/smooth-scroll.css';
 import tokens from '../styles/tokens.css?raw';
 import Header from '../components/Header.astro';
+import ToTop from '../components/ToTop.astro';
 import Footer from '../components/Footer.astro';
 import { loadData } from '../lib/data';
 import { pointerCss } from '../lib/pointer';
@@ -81,6 +82,7 @@ const image = absolute(`/og/${ogImage}.png`, data);
       <slot />
     </main>
     <Footer />
+    <ToTop />
     <slot name="overlay" />
     <script>
       import '../effects/chrome';

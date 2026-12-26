@@ -7,3 +7,5 @@ _old-site/
 Thumbs.db
 # Original certificate files stay on this computer; the site uses the pictures in content/images.
 content/certificates/
+# The full-size original of the video cover; the site uses thumbnail.webp.
+content/images/thumbnail.jpg

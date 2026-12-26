@@ -20,6 +20,7 @@ export const OBJECTS = [
       f('university', 'University'),
       f('photo', 'Portrait', 'image', { help: 'A photo with the background removed (PNG or WebP) looks best. Plain white works too.' }),
       f('videoResume', 'Video résumé (YouTube link)', 'url'),
+      f('videoCover', 'Cover picture of the video résumé', 'image', { help: 'Shown until someone presses play. A wide picture (16:9) fits best; the play button stands at the bottom right. Empty means your portrait and the title.' }),
       f('intro', 'Short introduction', 'longtext'),
       f('aboutTitle', 'Heading on the About page'),
       f('story', 'Story', 'longtext', { help: 'Leave an empty line between paragraphs.' }),
@@ -320,6 +321,7 @@ export function imagesUsed(data) {
   const out = [];
   const add = (name, where) => { if (name) out.push({ name, where }); };
   add(data.person?.photo, 'About me');
+  add(data.person?.videoCover, 'About me');
   add(data.site?.logo, 'Site settings');
   for (const section of LISTS) {
     for (const [i, item] of (data[section.key] || []).entries()) {

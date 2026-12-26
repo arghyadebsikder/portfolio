@@ -67,6 +67,11 @@ export const SmoothScroll = {
     else if (typeof target === 'number') window.scrollTo({ top: target, behavior: 'instant' });
     else target.scrollIntoView();
   },
+  /** Glides to the top of a page that may be long: it sets off and arrives softly, and never takes more than two seconds. */
+  glideToTop() {
+    if (!lenis) { window.scrollTo({ top: 0, behavior: 'instant' }); return; }
+    lenis.scrollTo(0, { duration: Math.min(2, 0.9 + scrollY / 9000), easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2) });
+  },
   toTop() {
     if (lenis) { lenis.resize(); lenis.scrollTo(0, { immediate: true, force: true }); }
     else window.scrollTo({ top: 0, behavior: 'instant' });

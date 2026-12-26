@@ -9,8 +9,9 @@ interface Tube {
   getIframe(): HTMLIFrameElement; getAvailableQualityLevels?(): string[]; setOption?(module: string, option: string, value: unknown): void;
 }
 interface TubeApi { Player: new (host: HTMLElement, options: unknown) => Tube }
+type Turning = ScreenOrientation & { lock?(to: 'landscape'): Promise<void> }; // not on every phone
 type TubeWindow = Window & { YT?: TubeApi; onYouTubeIframeAPIReady?: () => void };
-const ENDED = 0, PLAYING = 1, PAUSED = 2, BUFFERING = 3;
+const ENDED = 0, PLAYING = 1, BUFFERING = 3;
 
 // YouTube no longer lets a page set the quality; it picks one that suits the size of its frame and the connection.
 // So the frame is made as large as the quality that is wanted, and scaled to the size of the screen on the page.
@@ -38,6 +39,7 @@ const clock = (s: number) => {
   return `${h ? `${h}:${String(m).padStart(2, '0')}` : m}:${String(t % 60).padStart(2, '0')}`;
 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const coarse = matchMedia('(pointer: coarse)');
 const roomy = matchMedia('(min-width: 861px) and (min-height: 560px)');
 let current: { box: HTMLElement; pause(): void } | null = null; // only one video plays at a time
 
@@ -59,6 +61,7 @@ function setup(box: HTMLElement) {
   let wanted = saving ? 'light' : 'best';
   let tube: Tube | null = null;
   let playing = false, ended = false, scrubbing = false, muted = false, dismissed = false, started = false;
+  let aim = -1; // where a jump goes, until YouTube reports that it has arrived
   let at = 0, total = 0, fraction = 0, phase = 0, height = 0, raf = 0, last = 0, idle = 0, pace = 1;
 
   /* ---------- the wave ---------- */
@@ -84,7 +87,8 @@ function setup(box: HTMLElement) {
     if (tube && !scrubbing) {
       // YouTube reports the time in steps; between them the clock runs on by itself.
       const told = tube.getCurrentTime() || 0;
-      at = playing && Math.abs(told - at) < 0.7 ? at + dt * pace : told;
+      if (aim >= 0 && Math.abs(told - aim) < 2) aim = -1;
+      if (aim < 0) at = playing && Math.abs(told - at) < 0.7 ? at + dt * pace : told;
       total = tube.getDuration() || total;
       fraction = tube.getVideoLoadedFraction() || 0;
       if (total) at = Math.min(at, total);
@@ -230,6 +234,7 @@ function setup(box: HTMLElement) {
   addEventListener('pointerdown', (e) => { if (menu.classList.contains('is-open') && !menu.contains(e.target as Node) && e.target !== quality) showMenu(false); });
 
   function fail() {
+    if (box.classList.contains('is-full')) toggleFull(); // YouTube's own player has its own button for that
     const frame = document.createElement('iframe');
     frame.src = `https://www.youtube-nocookie.com/embed/${box.dataset.player}?autoplay=1&rel=0`;
     frame.title = box.dataset.title ?? 'Video';
@@ -260,11 +265,7 @@ function setup(box: HTMLElement) {
     if (state === ENDED) { ended = true; playing = false; at = total; if (box.classList.contains('is-mini')) dock(false); }
     box.classList.toggle('is-waiting', state === BUFFERING);
     box.classList.toggle('is-playing', playing);
-    if (state === PLAYING || state === PAUSED || state === ENDED) {
-      rest.hidden = playing || scrubbing;
-      $('[data-rest-title]').textContent = ended ? 'That was the video' : 'Paused';
-      $('[data-rest-go]').textContent = ended ? 'Watch it again' : 'Keep watching';
-    }
+    if (state === PLAYING || state === ENDED) rest.hidden = !ended;
     box.querySelector('[data-bar] [data-toggle]')!.setAttribute('aria-label', playing ? 'Pause' : 'Play');
     wake();
     run();
@@ -279,6 +280,8 @@ function setup(box: HTMLElement) {
     if (!tube || !total) return;
     at = Math.max(0, Math.min(total, to));
     if (ended && at < total - 1) { ended = false; tube.playVideo(); }
+    aim = at;
+    setTimeout((to) => { if (aim === to) aim = -1; }, 3000, at);
     tube.seekTo(at, true);
     show();
   };
@@ -305,22 +308,34 @@ function setup(box: HTMLElement) {
 
   /* ---------- full screen, and the small player in the corner ---------- */
 
+  // Full screen turns and resizes the window. On the way back the page is laid out anew, and the player must be found
+  // where it was left.
+  let stood = 0, back = 0, away = false, seen = true;
+  const stay = () => { if (!box.closest('dialog')) scrollTo({ top: scrollY + box.getBoundingClientRect().top - stood, behavior: 'instant' }); };
+  const home = () => { away = false; box.style.minHeight = ''; back = performance.now() + 1000; stay(); if (!seen) follow(); };
+  addEventListener('resize', () => { if (performance.now() < back) stay(); });
+
   function full(on: boolean) {
+    if (on) { stood = box.getBoundingClientRect().top; box.style.minHeight = `${box.offsetHeight}px`; away = true; } // the page behind keeps its height
     box.classList.toggle('is-full', on);
     $('[data-full]').setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
-    if (on) { dock(false); SmoothScroll.lock('player'); } else SmoothScroll.unlock('player');
+    if (on) SmoothScroll.lock('player'); else SmoothScroll.unlock('player');
+    if (!on && !document.fullscreenElement) home();
     wake();
     requestAnimationFrame(draw);
   }
   const toggleFull = () => {
     const on = !box.classList.contains('is-full');
+    if (on) dock(false);
     full(on);
     // iPhones have no full screen for page elements; there the player fills the window instead.
-    if (on) deck.requestFullscreen?.().catch(() => {});
+    // A phone held upright turns the picture on its side, where there is a way to ask for it.
+    if (on) deck.requestFullscreen?.().then(() => { if (coarse.matches) return (window.screen.orientation as Turning).lock?.('landscape'); }).catch(() => {});
     else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   };
   document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && box.classList.contains('is-full')) full(false);
+    if (document.fullscreenElement) return;
+    if (box.classList.contains('is-full')) full(false); else if (away) home();
   });
   function dock(on: boolean) {
     if (on === box.classList.contains('is-mini')) return;
@@ -329,9 +344,10 @@ function setup(box: HTMLElement) {
     box.classList.toggle('was-mini', !on);
     requestAnimationFrame(draw);
   }
+  const follow = () => { if (playing && !dismissed && roomy.matches && !box.classList.contains('is-full')) dock(true); };
   new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) { dock(false); return; }
-    if (playing && !dismissed && roomy.matches && !box.classList.contains('is-full')) dock(true);
+    seen = e.isIntersecting;
+    if (seen) dock(false); else follow();
   }, { threshold: 0.12 }).observe(box);
 
   function wake() {
@@ -346,8 +362,15 @@ function setup(box: HTMLElement) {
     const m = e as MouseEvent;
     if (m.ctrlKey || m.metaKey || m.shiftKey) return;
     e.preventDefault();
+    if (!box.classList.contains('is-full')) toggleFull(); // the play button on the cover; the one in the bar plays in place
     start();
   });
+  rest.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => {
+    if (!box.classList.contains('is-full')) return;
+    const part = a.host === location.host && a.hash ? document.querySelector<HTMLElement>(a.hash) : null;
+    if (part) { e.preventDefault(); e.stopPropagation(); setTimeout(() => { back = 0; SmoothScroll.to(part); }, document.fullscreenElement ? 450 : 0); }
+    toggleFull();
+  }));
   box.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', toggle));
   $('[data-undock]').addEventListener('click', () => { dismissed = true; tube?.pauseVideo(); dock(false); });
   $('[data-mute]').addEventListener('click', () => setMuted(!muted));

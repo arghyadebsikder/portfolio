@@ -4,7 +4,7 @@ export interface Item { id: string; hidden?: boolean }
 
 export interface Person {
   name: string; nameBangla?: string; tagline: string; roles?: string[]; email: string;
-  location?: string; university?: string; photo?: string; videoResume?: string;
+  location?: string; university?: string; photo?: string; videoResume?: string; videoCover?: string;
   intro?: string; aboutTitle?: string; story?: string;
 }
 export interface Site { url: string; logo?: string; cvUrl?: string; formEndpoint?: string; formKey?: string }
