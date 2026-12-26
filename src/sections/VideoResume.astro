@@ -1,6 +1,7 @@
 ---
 import Player from '../components/Player.astro';
 import { loadData } from '../lib/data';
+import { resumeLink } from '../lib/site';
 
 const { person, videos } = loadData();
 ---
@@ -11,7 +12,7 @@ const { person, videos } = loadData();
         <h2>Watch and read</h2>
         <p>Watch my video résumé here, or read the written one.</p>
         <div class="actions">
-          <a class="btn ghost" href="/resume/" data-open="resume" data-at="written">Read the résumé</a>
+          <a class="btn ghost" {...resumeLink('written')}>Read the résumé</a>
           {videos.length > 0 && <a class="btn ghost" href="/videos/">All videos</a>}
         </div>
       </div>

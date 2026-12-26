@@ -1,6 +1,6 @@
 ---
 import { loadData } from '../lib/data';
-import { navItems } from '../lib/site';
+import { link, navItems } from '../lib/site';
 import Cord from './Cord.astro';
 
 interface Props { path: string }
@@ -16,7 +16,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
       <ul>
         {items.map((item, i) => (
           <li style={`--i:${i}`}>
-            <a href={item.href} aria-current={path === item.href ? 'page' : isCurrent(item.href) ? 'true' : undefined}>
+            <a {...link(item.href)} aria-current={path === item.href ? 'page' : isCurrent(item.href) ? 'true' : undefined}>
               {item.label}
               {isCurrent(item.href) && (
                 <svg class="mark" viewBox="0 0 48 8" preserveAspectRatio="none" aria-hidden="true">

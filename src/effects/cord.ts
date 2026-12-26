@@ -1,5 +1,6 @@
 // The cord is a small rope: eight points held together by fixed lengths. It hangs, swings when the page scrolls,
-// and follows the hand that pulls it. Let go after a good pull: it glides back up, and the theme switches as it arrives.
+// and follows the hand that pulls it. The theme switches at the very moment the cord has been pulled far enough, like the
+// click of a real one. Let go, and it glides back up.
 import { fetchDrawings, switchTheme } from './theme';
 
 const cord = document.querySelector<HTMLButtonElement>('[data-cord]');
@@ -11,14 +12,13 @@ function setup(cord: HTMLButtonElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   const TOP = { x: 30, y: -30 }; // above the edge of the page, so the cord comes from somewhere
-  const LENGTH = 92, PARTS = 7, ARMED = 24, FAR = 62, AIR = 0.958;
+  const LENGTH = 92, PARTS = 7, ENOUGH = 24, FAR = 62, AIR = 0.958;
   const part = LENGTH / PARTS;
   const points = Array.from({ length: PARTS + 1 }, (_, i) => ({ x: TOP.x, y: TOP.y + i * part, px: TOP.x, py: TOP.y + i * part }));
   const end = points[PARTS];
   let hand: { x: number; y: number } | null = null;
   let grasp = 0.55;             // how closely the end follows the hand
   let stretch = 1, shrink = 0;  // how far the cord is pulled out, and how fast that changes
-  let onHome: (() => void) | null = null;
   let raf = 0, calm = 0, last = 0;
 
   function step() {
@@ -36,7 +36,6 @@ function setup(cord: HTMLButtonElement) {
       // Let go, the cord winds back like a blind with a brake: it sets off softly and arrives softly.
       shrink += (1 - stretch) * 0.03 - shrink * 0.346;
       stretch = Math.max(1, stretch + shrink);
-      if (onHome && stretch < 1.08) { onHome(); onHome = null; }
     }
     for (let k = 0; k < 12; k++) {
       for (let i = 1; i <= PARTS; i++) {
@@ -80,16 +79,13 @@ function setup(cord: HTMLButtonElement) {
   }
   const run = () => { calm = 0; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
-  const flip = () => {
-    fetchDrawings();
-    onHome = () => { const r = cord.getBoundingClientRect(); switchTheme(r.left + end.x, r.top + end.y + 13); };
-    if (reduced.matches) { stretch = 1; onHome(); onHome = null; }
-  };
+  const flip = () => { const r = cord.getBoundingClientRect(); switchTheme(r.left + end.x, r.top + end.y + 13); };
 
-  let from = { x: 0, y: 0 }, moved = false, wasDrag = false;
+  let from = { x: 0, y: 0 }, moved = false, wasDrag = false, clicked = false;
   cord.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
-    from = { x: e.clientX, y: e.clientY }; moved = false; wasDrag = false;
+    from = { x: e.clientX, y: e.clientY }; moved = false; wasDrag = false; clicked = false;
+    fetchDrawings();
     cord.setPointerCapture(e.pointerId);
     cord.classList.add('is-held');
   });
@@ -103,25 +99,19 @@ function setup(cord: HTMLButtonElement) {
     const down = dy > 0 ? FAR * (1 - Math.exp(-dy / FAR)) : dy * 0.7;
     const side = 46 * Math.tanh(dx / 60);
     hand = { x: TOP.x + side, y: TOP.y + LENGTH + down };
-    const armed = down > ARMED;
-    if (armed !== cord.classList.contains('is-armed')) {
-      cord.classList.toggle('is-armed', armed);
-      if (armed) navigator.vibrate?.(8);
-    }
     run();
+    // Once for each pull, however far it goes on.
+    if (down > ENOUGH && !clicked) { clicked = true; navigator.vibrate?.(8); flip(); }
   });
   const release = () => {
     if (!cord.classList.contains('is-held')) return;
-    const armed = cord.classList.contains('is-armed');
-    cord.classList.remove('is-held', 'is-armed');
+    cord.classList.remove('is-held');
     hand = null;
     wasDrag = moved;
-    if (!moved) return;
-    run();
-    if (armed) flip();
+    if (moved) run();
   };
   cord.addEventListener('pointerup', release);
-  cord.addEventListener('pointercancel', () => { cord.classList.remove('is-armed'); release(); });
+  cord.addEventListener('pointercancel', release);
 
   // A press, a tap or the keyboard: the cord is tugged for you.
   cord.addEventListener('click', () => {
@@ -130,8 +120,9 @@ function setup(cord: HTMLButtonElement) {
       grasp = 0.17;
       hand = { x: TOP.x - 2, y: TOP.y + LENGTH + 22 };
       run();
-      setTimeout(() => { hand = null; run(); flip(); }, 240);
-    } else flip();
+      setTimeout(() => { hand = null; run(); }, 240);
+    }
+    flip();
   });
 
   if (reduced.matches) return;
@@ -144,6 +135,8 @@ function setup(cord: HTMLButtonElement) {
     lastPush = performance.now();
     push(Math.max(-1.2, Math.min(1.2, by * 0.03)));
   }, { passive: true });
+  cord.addEventListener('focus', fetchDrawings);
+  cord.addEventListener('pointerenter', fetchDrawings);
   cord.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !hand) push(0.8); });
   // One small swing, so it is clear that the cord can be pulled.
   const greet = () => setTimeout(() => push(innerWidth < 861 ? 1.3 : 1.9), 900);

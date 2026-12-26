@@ -26,7 +26,6 @@
   .half { fill: var(--ink); stroke: none; }
   .disc { transform-origin: 0 13px; transition: scale .25s var(--ease), rotate .7s var(--ease); }
   .cord:hover .disc { scale: 1.14; }
-  .cord:global(.is-armed) .field { fill: var(--p2); }
   :global(:root[data-theme='dark']) .disc { rotate: 180deg; }
   @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .disc { rotate: 180deg; } }
   @media (max-width: 860px) { .cord { margin: 0 -12px -40px 0; } }

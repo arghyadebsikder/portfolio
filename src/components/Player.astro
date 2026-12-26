@@ -4,15 +4,15 @@
 import { loadData } from '../lib/data';
 import { pattern } from '../lib/drawings';
 import { youtubeId } from '../lib/format';
-import { link } from '../lib/site';
+import { link, resumeLink } from '../lib/site';
 import { picture } from '../lib/media';
 
-interface Props { url: string; title: string; resume?: boolean; place?: 'page' | 'viewer' }
-const { url, title, resume = false, place = 'page' } = Astro.props;
+// `read`: false where the written résumé is next to the player, so that no button is needed to get there.
+interface Props { url: string; title: string; resume?: boolean; read?: boolean }
+const { url, title, resume = false, read = true } = Astro.props;
 const { person } = loadData();
 const id = youtubeId(url);
 const face = resume && person.photo ? await picture(person.photo) : null;
-const onResumePage = Astro.url.pathname.startsWith('/resume');
 const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
 // YouTube makes the last decision, by the size of the frame and the connection, so these are upper limits.
 const QUALITIES = [
@@ -43,7 +43,7 @@ const QUALITIES = [
         <strong data-rest-title>Paused</strong>
         <div class="actions">
           <button class="btn small" type="button" data-toggle><span data-rest-go>Keep watching</span></button>
-          {resume && !onResumePage && place === 'page' && <a class="btn ghost small" href="/resume/" data-open="resume" data-at="written">Read the résumé</a>}
+          {resume && read && <a class="btn ghost small" {...resumeLink('written')}>Read the résumé</a>}
           {resume && <a class="btn ghost small" href="#contact">Write to me</a>}
         </div>
       </div>

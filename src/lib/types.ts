@@ -7,7 +7,7 @@ export interface Person {
   location?: string; university?: string; photo?: string; videoResume?: string;
   intro?: string; aboutTitle?: string; story?: string;
 }
-export interface Site { url: string; logo?: string; formEndpoint?: string; formKey?: string }
+export interface Site { url: string; logo?: string; cvUrl?: string; formEndpoint?: string; formKey?: string }
 
 export interface Achievement extends Item {
   title: string; result: string; date: string; dateLabel?: string; organiser?: string;
@@ -15,7 +15,7 @@ export interface Achievement extends Item {
 }
 export interface Project extends Item {
   title: string; summary?: string; tools?: string[]; year?: string; role?: string; team?: string[]; type?: string;
-  drawing?: string; game?: string; photos?: Photo[]; problem?: string; built?: string; wentWrong?: string; result?: string;
+  drawing?: string; game?: string; photos?: Photo[]; problem?: string; built?: string; wentWrong?: string; result?: string; next?: string;
   compare?: Compare; video?: string; code?: string; demo?: string; docs?: string; featured?: boolean;
 }
 export interface JourneyStep extends Item { period: string; title: string; text: string; drawing?: string; links?: string[]; showSolved?: boolean }

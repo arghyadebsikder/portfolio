@@ -24,6 +24,7 @@ const jsonLd = {
   dateModified: data.updated,
   mainEntity: {
     '@type': 'Person',
+    '@id': absolute('/#person', data), // the CV website uses the same one
     name: person.name,
     alternateName: person.nameBangla || undefined,
     description: intro,
@@ -34,7 +35,7 @@ const jsonLd = {
     address: person.location || undefined,
     knowsLanguage: languages.map((l) => l.name),
     knowsAbout: skills.flatMap((s) => s.items),
-    sameAs: [...new Set([...links.map((l) => l.url), ...data.profiles.map((p) => p.url)])],
+    sameAs: [...new Set([...links.map((l) => l.url), ...data.profiles.map((p) => p.url), ...(data.site.cvUrl ? [data.site.cvUrl] : [])])],
   },
 };
 ---

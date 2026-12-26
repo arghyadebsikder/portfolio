@@ -28,6 +28,7 @@ const story = [
   [project.team?.length ? 'What we built' : 'What I built', project.built],
   ['What went wrong', project.wentWrong],
   ['The result', project.result],
+  ['What comes next', project.next],
 ].filter(([, text]) => text);
 const links = [[project.code?.includes('//github.com/') ? 'Code on GitHub' : 'Code', project.code], ['Demo', project.demo], ['Document', project.docs]].filter(([, url]) => url);
 const facts = [['Year', project.year], ['My part', project.role], ['Team', project.team?.length ? sentenceList([person.name, ...project.team]) : ''], ['Built with', project.tools?.length ? sentenceList(project.tools) : '']].filter(([, v]) => v);

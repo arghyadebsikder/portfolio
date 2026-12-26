@@ -4,13 +4,15 @@ import Player from '../components/Player.astro';
 import ResumePaper from '../components/ResumePaper.astro';
 import { loadData } from '../lib/data';
 
-const { person } = loadData();
+const { person, site } = loadData();
+// With a CV website set in the site settings, this address only sends visitors there.
+if (site.cvUrl) return Astro.redirect(site.cvUrl, 301);
 ---
 <Base path="/resume/" ogImage="resume" title={`Résumé of ${person.name}`}
   description={`Education, projects, results and skills of ${person.name}${person.university ? `, ${person.university}` : ''}.`}>
   <div class="wrap page">
     {person.videoResume && (
-      <div class="video no-print"><Player url={person.videoResume} title="Video résumé" resume /></div>
+      <div class="video no-print"><Player url={person.videoResume} title="Video résumé" resume read={false} /></div>
     )}
     <div class="tools no-print">
       <a class="btn" href="/resume.pdf" download={`${person.name.replace(/\s+/g, '-')}-resume.pdf`}>Download PDF</a>
@@ -33,18 +35,5 @@ const { person } = loadData();
     .video { margin-bottom: 20px; }
     .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .tools .btn { padding-inline: 8px; }
-  }
-</style>
-
-<style is:global>
-  @media print {
-    :root { --bg: #fff; --sheet: #fff; --ink: #000; --p1: #000; --graphite: #333; --edge: transparent; }
-    body { background: #fff !important; font-size: 10.5pt !important; }
-    .head, .foot, .skip, .no-print { display: none !important; }
-    .paper { box-shadow: none !important; padding: 0 !important; }
-    .paper h1 { font-size: 30pt !important; }
-    .paper h2 { font-size: 14pt !important; }
-    .paper section { margin-top: 14pt !important; break-inside: avoid; }
-    .page { width: 100% !important; max-width: none !important; padding: 0 !important; }
   }
 </style>

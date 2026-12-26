@@ -3,6 +3,9 @@
 The portfolio of Arghya Deb Sikder (অর্ঘ্য দেব সিকদার). A static site built with [Astro](https://astro.build):
 every fact on it comes from `content/portfolio.json`.
 
+The résumé has a small website of its own, `arghyadeb.cv`, in the folder and repository [MyCV](https://github.com/arghyadebsikder/MyCV).
+It takes its words from this repository, so one change here updates both.
+
 ## See it on your computer
 
 On Windows, double-click **`start-website.bat`**. The first run installs what the site needs (a minute or two),
@@ -21,7 +24,8 @@ You do not need to touch any code.
    - If you got `portfolio.json`: open the `content` folder of the repository, choose *Add file*, *Upload files*, and drop it there.
    - If you got `portfolio-update.zip` (you added pictures): unzip it, open the repository's first page, choose
      *Add file*, *Upload files*, and drag the whole `content` folder in.
-5. Vercel rebuilds the site by itself.
+5. Vercel rebuilds the site by itself. The CV website picks the change up within a day; to have it at once, start
+   *Publish* under *Actions* in its repository.
 
 If the file has a mistake, the build stops, names the problem, and the site that is already online stays as it is.
 
@@ -33,6 +37,7 @@ If the file has a mistake, the build stops, names the problem, and the site that
 | One or two featured projects | They sit side by side; three or four fly past as you scroll |
 | Fewer than three achievements | Flat cards instead of the turning drum |
 | More than ten achievements | Up to ten featured ones on the drum, all of them in the list |
+| No address of a CV website in the site settings | The résumé opens in a pop-up on the portfolio, with a page of its own |
 | No picture | A line drawing made for that entry |
 | A project with a drawing chosen | The front page shows the drawing, the project's own page shows the photos |
 | A project with a small game chosen | The game is on the front page and on the project's own page |
@@ -44,7 +49,7 @@ If the file has a mistake, the build stops, names the problem, and the site that
 
 - **Portrait:** `content/images/portrait.webp` was cut out of the old profile picture. Upload your original photo
   through the form for a sharper drawing; a PNG or WebP with the background removed looks best.
-- **Browser tab:** the icon is the picture under *Site settings*, *Picture for the browser tab* (now `tab-icon.webp`, your head cut out of the portrait). Empty means the face from the portrait.
+- **Browser tab:** the icon is the picture under *Site settings*, *Picture for the browser tab* (now `tab-icon.webp`, your head and shoulders cut out of the portrait). Empty means the face from the portrait.
 - **Project photos:** a project without one shows its drawing. The form lists what is missing under *About me*.
 - **New certificates:** choose a photo or scan under *Certificate picture* in the form. The form takes pictures, not PDFs.
 - **Contact form:** messages go through FormSubmit (free, no account) to your inbox. The first message ever sent brings
@@ -79,9 +84,6 @@ src/styles/         colours, type and shared styles
 tools/              the data form; its source is in tools/form/
 tests/              checks
 ```
-
-`index.html` and `404.html` at the top level are not part of the site. GitHub Pages serves them for
-`arghyadeb.cv` and they forward visitors to `www.arghya.online`.
 
 ## Commands
 

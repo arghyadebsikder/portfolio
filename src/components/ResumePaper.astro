@@ -1,5 +1,6 @@
 ---
-// The written résumé, made from content/portfolio.json. Used by the résumé page and by the pop-up on the home page.
+// The written résumé, made from content/portfolio.json, for the résumé page and the pop-up on the home page. Both are only
+// used when no CV website is set in the site settings.
 import { loadData } from '../lib/data';
 import { dateFor, formatDate, sentenceList } from '../lib/format';
 import { link } from '../lib/site';
@@ -12,43 +13,62 @@ const Part = heading === 'h1' ? 'h2' : 'h4';
 const data = loadData();
 const { person, links, education, experience, projects, achievements, participation, skills, languages } = data;
 const profiles = await judges();
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 ---
 <article class="paper sheet">
   <header>
     <Name class="paper-name">{person.name}</Name>
+    {person.nameBangla && <p class="bangla" lang="bn">{person.nameBangla}</p>}
     <p class="tag">{person.tagline}</p>
     <p>
       <a href={`mailto:${person.email}`}>{person.email}</a>{person.location && <>, {person.location}</>}
     </p>
     <ul class="links">
-      <li><a href={data.site.url}>{data.site.url.replace(/^https?:\/\//, '')}</a></li>
-      {links.slice(0, 3).map((l) => <li><a {...link(l.url)}>{l.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></li>)}
+      <li><a href="/">{data.site.url.replace(/^https?:\/\//, '')}</a></li>
+      {links.slice(0, 3).map((l) => <li><a {...link(l.url)}>{bare(l.url)}</a></li>)}
     </ul>
   </header>
 
   {education.length > 0 && (
     <section><Part class="paper-part">Education</Part>
-      <ul>{education.map((e) => <li><strong>{e.title}</strong>, {[e.place, e.period, e.detail].filter(Boolean).join(', ')}</li>)}</ul>
+      <ul>{education.map((e) => <li><strong>{e.title}</strong><span>{[e.place, e.period, e.detail].filter(Boolean).join(', ')}</span></li>)}</ul>
     </section>
   )}
   {experience.length > 0 && (
     <section><Part class="paper-part">Experience</Part>
-      <ul>{experience.map((e) => <li><strong>{e.title}</strong>, {[e.place, e.period].filter(Boolean).join(', ')}{e.detail && <p>{e.detail}</p>}</li>)}</ul>
+      <ul>{experience.map((e) => <li><strong>{e.title}</strong><span>{[e.place, e.period].filter(Boolean).join(', ')}</span>{e.detail && <span>{e.detail}</span>}</li>)}</ul>
     </section>
   )}
   {projects.length > 0 && (
     <section><Part class="paper-part">Projects</Part>
-      <ul>{projects.map((p) => <li><strong>{p.title}</strong>{p.summary && <>. {p.summary}</>}{p.tools?.length ? <> Built with {sentenceList(p.tools)}.</> : null}{p.role && <> My part: {p.role}.</>}</li>)}</ul>
+      <ul>
+        {projects.map((p) => (
+          <li>
+            <strong><a href={`/work/${p.id}/`}>{p.title}</a></strong>
+            {p.summary && <span>{p.summary}</span>}
+            {(p.tools?.length || p.role || p.team?.length) ? (
+              <span class="muted">{[
+                p.tools?.length ? `Built with ${sentenceList(p.tools)}.` : '',
+                p.role ? `My part: ${p.role}.` : '',
+                p.team?.length ? `Made with ${sentenceList(p.team)}.` : '',
+              ].filter(Boolean).join(' ')}</span>
+            ) : null}
+          </li>
+        ))}
+      </ul>
     </section>
   )}
   {achievements.length > 0 && (
     <section><Part class="paper-part">Achievements</Part>
-      <ul>{achievements.map((a) => <li><strong>{a.result}</strong>, {a.title}, {formatDate(a.date, a.dateLabel)}</li>)}</ul>
+      <div>
+        <ul class="short">{achievements.map((a) => <li><strong>{a.result}</strong><span>{a.title}, {formatDate(a.date, a.dateLabel)}</span></li>)}</ul>
+        <p class="more"><a href="/achievements/">See the certificates</a></p>
+      </div>
     </section>
   )}
   {profiles.length > 0 && (
     <section><Part class="paper-part">Problem solving</Part>
-      <ul>{profiles.map((p) => <li><strong>{p.name}</strong>: <a {...link(p.url)}>{p.handle}</a>{p.solved ? `, ${p.solved} solved` : ''}{p.checked && p.solved ? ` (checked ${formatDate(p.checked)})` : ''}</li>)}</ul>
+      <ul>{profiles.map((p) => <li><strong>{p.name}</strong><span><a {...link(p.url)}>{p.handle}</a>{p.solved ? `, ${p.solved} solved` : ''}{p.checked && p.solved ? ` (checked ${formatDate(p.checked)})` : ''}</span></li>)}</ul>
     </section>
   )}
   {participation.length > 0 && (
@@ -58,7 +78,7 @@ const profiles = await judges();
   )}
   {skills.length > 0 && (
     <section><Part class="paper-part">Skills</Part>
-      <ul>{skills.map((s) => <li><strong>{s.title}</strong>: {sentenceList(s.items)}</li>)}</ul>
+      <ul>{skills.map((s) => <li><strong>{s.title}</strong><span>{sentenceList(s.items)}</span></li>)}</ul>
     </section>
   )}
   {languages.length > 0 && (
@@ -69,13 +89,43 @@ const profiles = await judges();
 </article>
 
 <style>
-  .paper { padding: clamp(20px, 6vw, 72px); }
+  .paper { container-type: inline-size; padding: clamp(20px, 6vw, 72px); }
   .paper-name { font-size: clamp(2.8rem, 7vw, 5rem); }
+  .bangla { font-size: 1.25em; font-weight: 600; margin-top: 8px; }
   .tag { font-size: 1.2em; margin-block: 10px 6px; }
   header .links { margin-top: 4px; gap: 4px 20px; }
   header .links a { font-weight: 400; overflow-wrap: anywhere; }
-  section { margin-top: 32px; }
-  .paper-part { font-size: 1.9rem; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1.5px solid var(--ink); }
-  section ul { list-style: none; padding: 0; display: grid; gap: 8px; }
-  section li { max-width: none; }
+  /* Each part stands under a line. With room, its name is on the left and what belongs to it on the right. */
+  section { position: relative; margin-top: 28px; padding-top: 16px; }
+  section::before { content: ''; position: absolute; inset: 0 0 auto; height: 1.5px; background: var(--ink); transform-origin: 0 50%; }
+  .paper-part { font-size: 1.9rem; margin-bottom: 12px; }
+  ul:not(.links) { list-style: none; padding: 0; display: grid; gap: 14px; }
+  li { max-width: 68ch; }
+  li strong, li span { display: block; }
+  .short { gap: 8px !important; }
+  .short li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr); }
+  .more { margin-top: 12px; }
+  @container (min-width: 680px) {
+    section { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: 0 28px; margin-top: 40px; padding-top: 18px; }
+    .paper-part { margin: 0; line-height: 1.02; }
+  }
+</style>
+
+<style is:global>
+  /* On paper: only the résumé, black on white. */
+  @media print {
+    @page { margin: 14mm 15mm; }
+    :root { --bg: #fff !important; --sheet: #fff !important; --ink: #000 !important; --p1: #000 !important; --graphite: #333 !important; --edge: transparent !important; }
+    body { background: #fff !important; font-size: 10pt !important; line-height: 1.4 !important; }
+    .head, .foot, .skip, .no-print { display: none !important; }
+    .paper { box-shadow: none !important; padding: 0 !important; width: 100% !important; max-width: none !important; }
+    .paper .paper-name { font-size: 28pt !important; }
+    .paper .paper-part { font-size: 13pt !important; }
+    .paper section { margin-top: 11pt !important; padding-top: 6pt !important; border-top: .75pt solid #000; }
+    .paper section::before { display: none; }
+    .paper section ul { gap: 5pt !important; }
+    .paper li { break-inside: avoid; max-width: none; }
+    .paper .more { display: none; }
+    .page { width: 100% !important; max-width: none !important; padding: 0 !important; }
+  }
 </style>

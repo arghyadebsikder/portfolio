@@ -25,7 +25,7 @@ for (const key of ['achievements', 'projects', 'journey', 'links']) fifty[key] =
 const full = structuredClone(real);
 full.achievements[0].title = long;
 full.projects[0] = {
-  ...full.projects[0], title: long, year: '2025', role: 'Builder', type: 'Robotics', problem: 'P', built: 'B', wentWrong: 'W', result: 'R',
+  ...full.projects[0], title: long, year: '2025', role: 'Builder', type: 'Robotics', problem: 'P', built: 'B', wentWrong: 'W', result: 'R', next: 'N',
   photos: [{ file: 'portrait.webp', caption: 'One' }, { file: 'portrait.webp' }], compare: { before: 'portrait.webp', after: 'portrait.webp' },
   video: 'https://youtu.be/Ehj430Phkn0', code: 'https://example.com/code', featured: true,
 };
@@ -41,8 +41,8 @@ full.journey[0].links = ['projects/not-there', 'participation/wice-2026'];
 full.profiles.find((p) => p.network === 'beecrowd').solved = 200;
 
 const cases = [
-  { name: 'empty sections', data: empty, expect: { files: ['index.html', 'about/index.html', '404.html'] } },
-  { name: 'one of everything', data: one, expect: { files: ['work/pen-plotter/index.html'] } },
+  { name: 'empty sections', data: empty, expect: { files: ['index.html', 'about/index.html', '404.html'], has: { 'resume/index.html': /class="paper/ } } },
+  { name: 'one of everything', data: one, expect: { files: ['work/pen-plotter/index.html'], has: { 'resume/index.html': /url=https:\/\/arghyadeb\.cv/ } } },
   { name: 'fifty entries', data: fifty, expect: { files: ['work/pen-plotter-1/index.html'] } },
   { name: 'every field and very long titles', data: full, expect: { files: ['talks/index.html', 'research/index.html', 'videos/index.html'] } },
   { name: 'broken file', data: '{ "version": 2,', fails: /could not be read/ },
@@ -66,7 +66,10 @@ for (const [i, c] of cases.entries()) {
     if (run.status === 0) problems.push('the build should have stopped');
     else if (!c.fails.test(output)) problems.push(`the message does not say why:\n${output.slice(-600)}`);
   } else if (run.status !== 0) problems.push(output.slice(-1200));
-  else for (const file of c.expect.files) if (!fs.existsSync(path.join(out, file))) problems.push(`${file} was not built`);
+  else {
+    for (const file of c.expect.files) if (!fs.existsSync(path.join(out, file))) problems.push(`${file} was not built`);
+    for (const [file, words] of Object.entries(c.expect.has ?? {})) if (!words.test(fs.readFileSync(path.join(out, file), 'utf8'))) problems.push(`${file} does not have ${words}`);
+  }
   console.log(`${problems.length ? 'FAIL' : 'ok  '} ${c.name}`);
   for (const p of problems) console.log(`     ${p}`);
   failed += problems.length ? 1 : 0;

@@ -47,7 +47,7 @@ const tools = Object.keys(TOOLS) as (keyof typeof TOOLS)[];
     <div class="foot-links">
       <ul class="links" aria-label="Pages">
         <li><a href="/">Home</a></li>
-        {navItems(data).map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+        {navItems(data).map((i) => <li><a {...link(i.href)}>{i.label}</a></li>)}
       </ul>
       <ul class="links" aria-label="Profiles">
         {links.map((l) => <li><a {...link(l.url, 'me')}>{l.label}</a></li>)}

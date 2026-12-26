@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "person": {
     "name": "Arghya Deb Sikder",
     "nameBangla": "অর্ঘ্য দেব সিকদার",
@@ -21,6 +21,7 @@
   },
   "site": {
     "url": "https://www.arghya.online",
+    "cvUrl": "https://arghyadeb.cv/",
     "logo": "tab-icon.webp",
     "formEndpoint": "https://formsubmit.co/ajax/arghyadebsikder@gmail.com",
     "formKey": ""
@@ -100,25 +101,41 @@
     {
       "id": "pen-plotter",
       "title": "2D Pen Plotter",
-      "summary": "A plotter that grew out of my Arduino experiments. It can do my assignments for me.",
+      "summary": "A robot that writes and draws on paper for me, because I would rather build a machine than copy out an assignment by hand.",
       "tools": [
         "Arduino"
       ],
       "drawing": "plotter",
       "game": "plotter",
+      "problem": "I have never enjoyed writing out assignments by hand, and I have always been passionate about robotics and embedded systems. So I set out to build a robot that could write and draw for me.",
+      "built": "My first attempt was in class 8. I got about 60 percent of the way before a limited budget, few resources and the gaps in my own knowledge stopped me.\n\nIn college I tried again, and this time I finished a machine that works. It holds a pen and writes and draws on paper.",
+      "wentWrong": "It is not the ultra-precise plotter I had in mind. The budget and other circumstances left precision errors in its lines.",
+      "result": "A 2D pen plotter that I built myself and that does its job, on the second attempt.",
+      "next": "When I have the time and the budget, I will rebuild it and give it the precision it is missing today.",
       "featured": true
     },
     {
       "id": "smart-attendance-locker",
       "title": "Smart Attendance and Locker System",
+      "summary": "A library locker that opens with a student ID card or a phone, without a barcode queue or a key to carry.",
+      "tools": [
+        "NFC",
+        "a mobile app"
+      ],
+      "team": [
+        "MD Amir Hamza"
+      ],
       "drawing": "lock",
       "game": "locker",
+      "problem": "At the library of our Daffodil International University campus, each student's card is scanned by hand with a barcode reader, one at a time, and the student is then given an ordinary key for a locker. Sometimes the line gets very long.",
+      "built": "MD Amir Hamza and I are making that process digital. Our student ID cards already have an NFC tag inside. The student touches the card to the reader and is registered at that moment, which takes less effort than scanning a barcode.\n\nThe phone is the second way in. The student ID is linked to our mobile app, so a student can open and close the locker from the phone.\n\nIt also removes a limit of today's parcel lockers. The DigiBox lockers that Daraz uses, for example, have one screen, so only one person can use them at a time. With our system several people can open their lockers at once, which makes it practical for crowded places.",
+      "next": "This is a university course project and it is still in development. My goal is to take it further than the course and turn it into a system that can be installed and used in the real world.",
       "featured": true
     },
     {
       "id": "anti-deforestation",
       "title": "Anti-Deforestation System",
-      "summary": "EnviroSense watches a tree and raises the alarm when someone cuts it, when a storm brings it down, or when there is fire nearby.",
+      "summary": "EnviroSense is a device that guards a tree. It raises the alarm when someone cuts the tree, when a storm brings it down, or when there is fire nearby.",
       "tools": [
         "ESP32",
         "Arduino",
@@ -146,9 +163,10 @@
           "caption": "The dashboard, here with example trees."
         }
       ],
-      "problem": "Illegal tree cutting and forest fires threaten forests, and the usual ways of watching over them often do not tell anyone in time.",
-      "built": "Two devices. The tree node sits on a tree and measures how far it leans, whether it shakes, and whether there is a flame nearby. It runs on a solar panel and a rechargeable battery. The receiver sounds a buzzer and shows the state of the trees on a web page that it serves itself, so it needs no internet.\n\nThe sensors are read together. A tree that tilts more than 50 degrees while it shakes is reported as being cut. A tree that tilts without shaking is reported as fallen in a storm. A flame sends a fire alert at once.\n\nThe system was designed around LoRa radio between the two devices. The newest code sends the alerts over the receiver's own Wi-Fi instead.",
+      "problem": "Every year thousands of trees are cut down without permission, and many of the old trees that are left need protection. The forests are large and the forest department has few people, so nobody can watch every tree at once.",
+      "built": "The idea is to place one device on every few trees. The devices are designed to reach each other and a ground station at the forest department over LoRa, a radio that covers long distances with very little power. The vibration of a saw and the movement of a falling tree set off an alert to the forest department. A flame sensor watches for fire around the tree, so that the department and the fire service can be told at once.\n\nOur prototype has two devices. The tree node sits on a tree and measures how far it leans, whether it shakes, and whether there is a flame nearby. It runs on a solar panel and a rechargeable battery. The receiver sounds a buzzer and shows the state of the trees on a web page that it serves itself, so it needs no internet.\n\nThe sensors are read together. A tree that tilts more than 50 degrees while it shakes is reported as being cut. A tree that tilts without shaking is reported as fallen in a storm. A flame sends a fire alert at once.\n\nThe newest code of the prototype sends the alerts over the receiver's own Wi-Fi instead of LoRa.",
       "result": "The prototype is built, and the code for both devices is open for anyone to use. The receiver counts every incident, keeps a log that can be downloaded, and lets the person in charge mark an alert as dealt with.",
+      "next": "We plan to add gas sensors. When certain gases build up in a forest, a fire becomes more likely, so a warning at that point would give the forest department time to act before anything burns. We also want the finished device to be small enough to go unnoticed on a tree, and to connect many trees at once.",
       "code": "https://github.com/CoderTahmid/EnviroSense",
       "featured": true
     }

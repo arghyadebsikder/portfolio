@@ -30,6 +30,7 @@ export const OBJECTS = [
     fields: [
       f('url', 'Website address', 'url', req),
       f('logo', 'Picture for the browser tab', 'image', { help: 'A square picture with a clear background works best. Empty means the face from your portrait is used.' }),
+      f('cvUrl', 'Address of the CV website', 'url', { help: 'Every résumé button opens this address in a new tab. Empty means the résumé stays on the portfolio itself.' }),
       f('formEndpoint', 'Contact form service address', 'url', {
         help: 'Messages are sent through this address. For FormSubmit it is https://formsubmit.co/ajax/ followed by your email. Empty means the form opens the visitor\'s email app.',
       }),
@@ -72,6 +73,7 @@ export const LISTS = [
       f('built', 'What you built', 'longtext'),
       f('wentWrong', 'What went wrong', 'longtext'),
       f('result', 'The result', 'longtext'),
+      f('next', 'What comes next', 'longtext', { help: 'What you plan to add or improve.' }),
       f('compare', 'Before and after pictures', 'compare'),
       f('video', 'Video (YouTube link)', 'url'),
       f('code', 'Code link', 'url'),
