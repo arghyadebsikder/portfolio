@@ -40,7 +40,7 @@ without JavaScript.
 | Effect | Where | File |
 |---|---|---|
 | Agentic build: a crowd of cursors puts the page together | first visit to the home page; again with `/?build` | `src/effects/build.ts`, `src/effects/opening/` |
-| A cord to pull; the new theme spreads out from its end | header | `src/effects/cord.ts`, `theme.ts` |
+| A cord to pull; it glides back up without bouncing past its place, then the new theme spreads out from its end | header | `src/effects/cord.ts`, `theme.ts` |
 | Smooth scrolling (Lenis) | every page | `src/effects/smooth-scroll.ts` |
 | Liquid cursor reveal, cut-out photo in front of a disc | portrait | `src/effects/liquid.ts` |
 | 3D page flythrough, with a page curl in browsers that support HTML-in-Canvas | selected work | `src/effects/flythrough.ts`, `curl.ts` |

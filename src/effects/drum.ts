@@ -106,7 +106,25 @@ function setup(drum: HTMLElement) {
   });
   drum.querySelectorAll<HTMLButtonElement>('[data-turn]').forEach((b) =>
     b.addEventListener('click', () => goTo(current() + Number(b.dataset.turn))));
-  addEventListener('resize', draw);
-  draw();
+
+  // Beside the list the drum has less room. It gets smaller until its three sheets fit, instead of covering the list.
+  const beside = matchMedia('(min-width: 901px)');
+  function fit() {
+    ring.style.scale = '';
+    ring.style.marginBottom = '';
+    const turned = rot;
+    rot = 0;
+    draw();
+    const edges = faces.filter((f) => Number(f.style.opacity) > 0.99).map((f) => f.getBoundingClientRect());
+    rot = turned;
+    draw();
+    const wide = Math.max(...edges.map((r) => r.right)) - Math.min(...edges.map((r) => r.left));
+    const size = beside.matches ? Math.min(1, (drum.clientWidth + 48) / wide) : 1;
+    if (size === 1) return;
+    ring.style.scale = size.toFixed(3);
+    ring.style.marginBottom = `${Math.round(ring.offsetHeight * (size - 1))}px`;
+  }
+  addEventListener('resize', fit);
+  fit();
 }
 export {};

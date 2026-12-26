@@ -14,11 +14,12 @@ function paintBar() {
 
 /** Each theme has its own portrait drawing. The other one is fetched ahead, so that it is there when the colours change. */
 const drawings = document.querySelector('[data-portrait]') ? ['/media/portrait-lines.svg', '/media/portrait-lines-dark.svg'] : [];
-const fetchDrawings = () => drawings.map(async (src) => {
+let fetched: Promise<unknown> | null = null;
+export const fetchDrawings = () => (fetched ??= Promise.all(drawings.map(async (src) => {
   const img = new Image();
   img.src = src;
   try { await img.decode(); } catch {}
-});
+})));
 if (drawings.length) addEventListener('load', () => setTimeout(fetchDrawings, 2500), { once: true });
 
 export async function switchTheme(x: number, y: number) {
@@ -32,7 +33,7 @@ export async function switchTheme(x: number, y: number) {
   if (reduced.matches || !document.startViewTransition) { apply(); return; }
 
   busy = true;
-  await Promise.race([Promise.all(fetchDrawings()), new Promise((r) => setTimeout(r, 250))]);
+  await Promise.race([fetchDrawings(), new Promise((r) => setTimeout(r, 250))]);
   root.classList.add('theme-spread');
   try {
     const change = document.startViewTransition(apply);

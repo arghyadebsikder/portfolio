@@ -28,7 +28,6 @@ const item = Astro.props.item as Partial<Achievement> & Partial<Participation> &
     ) : (
       <figure class="award-drawn">
         <div class="art"><Fragment set:html={pattern(item.id, 520, 320)} /></div>
-        <figcaption class="muted">Certificate not added yet</figcaption>
       </figure>
     )}
     {item.photos?.map((p) => (

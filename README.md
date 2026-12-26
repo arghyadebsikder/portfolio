@@ -45,7 +45,7 @@ If the file has a mistake, the build stops, names the problem, and the site that
 - **Portrait:** `content/images/portrait.webp` was cut out of the old profile picture. Upload your original photo
   through the form for a sharper drawing; a PNG or WebP with the background removed looks best.
 - **Browser tab:** the icon is the picture under *Site settings*, *Picture for the browser tab* (now `tab-icon.webp`, your head cut out of the portrait). Empty means the face from the portrait.
-- **Project photos:** every place without one says so. The form lists them under *About me*.
+- **Project photos:** a project without one shows its drawing. The form lists what is missing under *About me*.
 - **New certificates:** choose a photo or scan under *Certificate picture* in the form. The form takes pictures, not PDFs.
 - **Contact form:** messages go through FormSubmit (free, no account) to your inbox. The first message ever sent brings
   an email from FormSubmit with an activation link; press it once and the form works from then on. If your email

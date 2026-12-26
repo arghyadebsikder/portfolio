@@ -7,6 +7,7 @@ export interface Codeforces {
   maxRating: number | null;
   rank: string;
   solved: number;
+  ids: string[]; // every solved problem, such as 1476A
   monthly: [string, number][];
   contests: [string, number][];
 }
@@ -45,6 +46,7 @@ export async function fetchCodeforces(handle: string, timeout = 8000): Promise<C
     maxRating: user.maxRating ?? null,
     rank: user.rank ?? '',
     solved: first.size,
+    ids: [...first.keys()].map((k) => k.replace('-', '')),
     monthly: [...months].sort((a, b) => a[0].localeCompare(b[0])),
     contests: ratings.map((r) => [day(r.ratingUpdateTimeSeconds), r.newRating]),
   };

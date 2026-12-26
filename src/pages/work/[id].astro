@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import Player from '../../components/Player.astro';
 import Game from '../../components/Game.astro';
+import PictureSheet from '../../components/PictureSheet.astro';
+import Viewer from '../../components/Viewer.astro';
 import Compare from '../../components/Compare.astro';
 import { GAMES } from '../../games/list';
 import { loadData } from '../../lib/data';
@@ -19,7 +21,8 @@ interface Props { project: Project }
 const { project } = Astro.props;
 const { projects, person } = loadData();
 const next = projects[(projects.findIndex((p) => p.id === project.id) + 1) % projects.length];
-const [first, ...gallery] = project.photos ?? [];
+const photos = await Promise.all((project.photos ?? []).map(async (p, i) => ({ ...p, open: `photo-${i + 1}`, src: (await picture(p.file)).src })));
+const [first, ...gallery] = photos;
 const story = [
   ['The problem', project.problem],
   [project.team?.length ? 'What we built' : 'What I built', project.built],
@@ -45,15 +48,15 @@ const facts = [['Year', project.year], ['My part', project.role], ['Team', proje
       <figure class="lead">
         <div class="wipe">
           {first
-            ? <Photo name={first.file} alt={first.caption || project.title} sizes="(min-width: 1360px) 1312px, 100vw" eager />
+            ? <a class="larger" href={first.src} data-open={first.open} aria-label={`Make the picture larger: ${first.caption || project.title}`}><Photo name={first.file} alt={first.caption || project.title} sizes="(min-width: 1360px) 1312px, 100vw" eager /></a>
             : <div class="drawn sheet art"><Fragment set:html={projectArt(project.drawing, project.id)} /></div>}
         </div>
-        <figcaption class="muted">{first ? first.caption : 'Photo not added yet. This is a drawing.'}</figcaption>
+        <figcaption class="muted">{first ? first.caption : 'A drawing of the project.'}</figcaption>
       </figure>
 
       {project.video && youtubeId(project.video) && <div class="block"><Player url={project.video} title={project.title} /></div>}
 
-      {story.length > 0 ? (
+      {story.length > 0 && (
         <div class="story">
           {story.map(([heading, text]) => (
             <section>
@@ -62,8 +65,6 @@ const facts = [['Year', project.year], ['My part', project.role], ['Team', proje
             </section>
           ))}
         </div>
-      ) : (
-        <p class="pending muted">The write-up for this project is not added yet.</p>
       )}
 
       {project.compare?.before && project.compare.after && (
@@ -74,7 +75,7 @@ const facts = [['Year', project.year], ['My part', project.role], ['Team', proje
         <div class="gallery">
           {gallery.map((p) => (
             <figure>
-              <Photo name={p.file} alt={p.caption || project.title} sizes="(min-width: 800px) 640px, 100vw" />
+              <a class="larger" href={p.src} data-open={p.open} aria-label={`Make the picture larger: ${p.caption || project.title}`}><Photo name={p.file} alt={p.caption || project.title} sizes="(min-width: 800px) 640px, 100vw" /></a>
               {p.caption && <figcaption>{p.caption}</figcaption>}
             </figure>
           ))}
@@ -103,6 +104,8 @@ const facts = [['Year', project.year], ['My part', project.role], ['Team', proje
       )}
     </div>
   </article>
+  {photos.map((p) => <template data-detail={p.open} data-label="Picture"><PictureSheet file={p.file} caption={p.caption} title={project.title} /></template>)}
+  {photos.length > 0 && <Viewer />}
 </Base>
 
 <style>
@@ -115,6 +118,7 @@ const facts = [['Year', project.year], ['My part', project.role], ['Team', proje
   .lead { margin-top: clamp(28px, 4vw, 56px); }
   .lead :global(img), .gallery :global(img) { width: 100%; height: auto; box-shadow: 0 0 0 1.5px var(--edge); }
   figcaption { margin-top: 8px; }
+  .larger { display: block; }
   .drawn { aspect-ratio: 21 / 10; padding: clamp(12px, 3vw, 40px); }
   .wipe { animation: wipe .9s .15s var(--ease) both; }
   @keyframes wipe { from { clip-path: inset(-2px 100% -2px -2px); } to { clip-path: inset(-2px -2px -2px -2px); } }
@@ -124,7 +128,6 @@ const facts = [['Year', project.year], ['My part', project.role], ['Team', proje
   .story h2 { grid-row: span 8; font-size: clamp(2rem, 3.6vw, 3.25rem); }
   .story p { grid-column: 2; }
   .story p + p { margin-top: 14px; }
-  .pending { margin-top: 40px; }
   .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px; margin-top: clamp(40px, 6vw, 80px); }
   .out { margin-top: 40px; font-size: 1.2em; }
   .play { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px 32px; margin-top: clamp(48px, 7vw, 96px); padding-top: 18px; border-top: 1.5px solid var(--ink); }

@@ -5,7 +5,7 @@ Change `[ ]` to `[x]` when something is done.
 
 ## 1. Projects (this makes the biggest difference)
 
-Every project shows a drawing and the words "Photo not added yet" until it has a photo.
+Every project shows a drawing until it has a photo.
 
 | Project | One-sentence summary | Tools used | Photos | Story |
 |---|---|---|---|---|

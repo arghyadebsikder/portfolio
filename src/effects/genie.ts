@@ -123,10 +123,11 @@ function setup(viewer: HTMLDialogElement) {
     // Pressing a certificate makes it as wide as the sheet; pressing it again makes it small.
     const zoom = target.closest<HTMLElement>('[data-zoom]');
     if (!zoom) return;
+    const small = (zoom.dataset.sizes ??= zoom.querySelector('img')?.getAttribute('sizes') ?? '440px');
     const change = () => {
       const large = zoom.closest('.award')!.classList.toggle('is-zoomed');
       zoom.setAttribute('aria-pressed', String(large));
-      zoom.querySelectorAll('source, img').forEach((el) => el.setAttribute('sizes', large ? '1600px' : '440px'));
+      zoom.querySelectorAll('source, img').forEach((el) => el.setAttribute('sizes', large ? '1600px' : small));
       const note = zoom.parentElement?.querySelector('figcaption');
       if (note) note.textContent = large ? 'Press the picture to make it smaller.' : 'Press the picture to make it larger.';
       slot.scrollTo(0, 0);

@@ -1,6 +1,6 @@
 // The cord is a small rope: eight points held together by fixed lengths. It hangs, swings when the page scrolls,
-// and follows the hand that pulls it. Let go after a good pull and the theme switches.
-import { switchTheme } from './theme';
+// and follows the hand that pulls it. Let go after a good pull: it glides back up, and the theme switches as it arrives.
+import { fetchDrawings, switchTheme } from './theme';
 
 const cord = document.querySelector<HTMLButtonElement>('[data-cord]');
 if (cord) setup(cord);
@@ -11,22 +11,33 @@ function setup(cord: HTMLButtonElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   const TOP = { x: 30, y: -30 }; // above the edge of the page, so the cord comes from somewhere
-  const LENGTH = 92, PARTS = 7, ARMED = 24, FAR = 62;
+  const LENGTH = 92, PARTS = 7, ARMED = 24, FAR = 62, AIR = 0.958;
   const part = LENGTH / PARTS;
   const points = Array.from({ length: PARTS + 1 }, (_, i) => ({ x: TOP.x, y: TOP.y + i * part, px: TOP.x, py: TOP.y + i * part }));
   const end = points[PARTS];
   let hand: { x: number; y: number } | null = null;
+  let grasp = 0.55;             // how closely the end follows the hand
+  let stretch = 1, shrink = 0;  // how far the cord is pulled out, and how fast that changes
+  let onHome: (() => void) | null = null;
   let raf = 0, calm = 0, last = 0;
 
   function step() {
     for (let i = 1; i <= PARTS; i++) {
       const p = points[i];
-      const vx = (p.x - p.px) * 0.972, vy = (p.y - p.py) * 0.972;
+      const vx = (p.x - p.px) * AIR, vy = (p.y - p.py) * AIR;
       p.px = p.x; p.py = p.y;
       p.x += vx; p.y += vy + 0.5;
     }
-    if (hand) { end.x += (hand.x - end.x) * 0.55; end.y += (hand.y - end.y) * 0.55; }
-    const stretch = hand ? Math.max(1, Math.hypot(end.x - TOP.x, end.y - TOP.y) / LENGTH) : 1;
+    if (hand) {
+      end.x += (hand.x - end.x) * grasp; end.y += (hand.y - end.y) * grasp;
+      stretch = Math.max(1, Math.hypot(end.x - TOP.x, end.y - TOP.y) / LENGTH);
+      shrink = 0;
+    } else {
+      // Let go, the cord winds back like a blind with a brake: it sets off softly and arrives softly.
+      shrink += (1 - stretch) * 0.03 - shrink * 0.346;
+      stretch = Math.max(1, stretch + shrink);
+      if (onHome && stretch < 1.08) { onHome(); onHome = null; }
+    }
     for (let k = 0; k < 12; k++) {
       for (let i = 1; i <= PARTS; i++) {
         const a = points[i - 1], b = points[i];
@@ -38,6 +49,8 @@ function setup(cord: HTMLButtonElement) {
         if (!heldB) { b.x -= dx * pull * share; b.y -= dy * pull * share; }
       }
     }
+    // Winding back must not throw the cord upwards, or its end would fly off the top of the screen.
+    if (!hand) for (const p of points) p.py = Math.min(p.py, p.y + 0.3);
   }
 
   function draw() {
@@ -62,14 +75,15 @@ function setup(cord: HTMLButtonElement) {
     for (let i = 0; i < steps; i++) step();
     draw();
     const energy = points.reduce((s, p) => s + Math.abs(p.x - p.px) + Math.abs(p.y - p.py), 0);
-    calm = energy < 0.35 && !hand ? calm + 1 : 0;
+    calm = energy < 0.35 && !hand && stretch < 1.001 ? calm + 1 : 0;
     if (calm < 30) raf = requestAnimationFrame(frame);
   }
   const run = () => { calm = 0; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
   const flip = () => {
-    const r = cord.getBoundingClientRect();
-    return switchTheme(r.left + end.x, r.top + end.y + 13);
+    fetchDrawings();
+    onHome = () => { const r = cord.getBoundingClientRect(); switchTheme(r.left + end.x, r.top + end.y + 13); };
+    if (reduced.matches) { stretch = 1; onHome(); onHome = null; }
   };
 
   let from = { x: 0, y: 0 }, moved = false, wasDrag = false;
@@ -84,6 +98,7 @@ function setup(cord: HTMLButtonElement) {
     const dx = e.clientX - from.x, dy = e.clientY - from.y;
     if (!moved && Math.hypot(dx, dy) < 5) return;
     moved = true;
+    grasp = 0.55;
     // The cord gives a little, then holds: the further you pull, the less it follows.
     const down = dy > 0 ? FAR * (1 - Math.exp(-dy / FAR)) : dy * 0.7;
     const side = 46 * Math.tanh(dx / 60);
@@ -102,7 +117,6 @@ function setup(cord: HTMLButtonElement) {
     hand = null;
     wasDrag = moved;
     if (!moved) return;
-    end.py = end.y + 9; // the cord flies back up
     run();
     if (armed) flip();
   };
@@ -113,11 +127,11 @@ function setup(cord: HTMLButtonElement) {
   cord.addEventListener('click', () => {
     if (wasDrag) { wasDrag = false; return; }
     if (!reduced.matches) {
-      hand = { x: TOP.x - 3, y: TOP.y + LENGTH + 20 };
+      grasp = 0.17;
+      hand = { x: TOP.x - 2, y: TOP.y + LENGTH + 22 };
       run();
-      setTimeout(() => { hand = null; end.py = end.y + 8; run(); }, 190);
-    }
-    setTimeout(flip, reduced.matches ? 0 : 200);
+      setTimeout(() => { hand = null; run(); flip(); }, 240);
+    } else flip();
   });
 
   if (reduced.matches) return;
@@ -126,13 +140,13 @@ function setup(cord: HTMLButtonElement) {
   addEventListener('scroll', () => {
     const by = scrollY - lastY;
     lastY = scrollY;
-    if (hand || Math.abs(by) < 12 || performance.now() - lastPush < 260) return;
+    if (hand || Math.abs(by) < 12 || performance.now() - lastPush < 260 || Math.abs(end.x - TOP.x) > 9) return;
     lastPush = performance.now();
-    push(Math.max(-3, Math.min(3, by * 0.05)));
+    push(Math.max(-1.2, Math.min(1.2, by * 0.03)));
   }, { passive: true });
-  cord.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !hand) push(1.6); });
+  cord.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !hand) push(0.8); });
   // One small swing, so it is clear that the cord can be pulled.
-  const greet = () => setTimeout(() => push(innerWidth < 861 ? 2.2 : 4.2), 900);
+  const greet = () => setTimeout(() => push(innerWidth < 861 ? 1.3 : 1.9), 900);
   if (document.documentElement.classList.contains('will-build')) addEventListener('built', greet, { once: true });
   else greet();
 }

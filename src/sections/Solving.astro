@@ -3,7 +3,7 @@ import Game from '../components/Game.astro';
 import { loadData } from '../lib/data';
 import { codeforcesFor } from '../lib/codeforces-build';
 import { monthlyBars, ratingLine, tally } from '../lib/charts';
-import { judges } from '../lib/solved';
+import { judges, together } from '../lib/solved';
 import { vjudgeFor } from '../lib/vjudge';
 import { link } from '../lib/site';
 import { formatDate, sentenceList } from '../lib/format';
@@ -14,8 +14,7 @@ const cf = profiles.find((p) => p.network === 'codeforces');
 const vj = profiles.find((p) => p.network === 'vjudge');
 const live = cf ? await codeforcesFor(cf.handle) : null;
 const vjudge = vj ? await vjudgeFor(vj.handle) : null;
-const known = list.filter((p) => p.solved);
-const total = known.reduce((sum, p) => sum + p.solved!, 0);
+const sum = await together();
 ---
 {list.length > 0 && (
   <section class="section" id="profiles" data-solving data-handle={cf?.handle}>
@@ -24,11 +23,10 @@ const total = known.reduce((sum, p) => sum + p.solved!, 0);
       <div class="solve">
         <div class="words">
           <p>I solve problems on {sentenceList(list.map((p) => p.name))}.</p>
-          {known.length > 1 && <p>That makes <span data-total>{total}</span> solved on {sentenceList(known.map((p) => p.name))} together.</p>}
+          {sum.sites > 1 && <p>Together that is <span data-total>{sum.total}</span> solved problems{sum.twice > 0 && ', with those on both Codeforces and VJudge counted once'}.</p>}
           {live?.rating && (
             <p>My Codeforces rating is <span data-cf="rating">{live.rating}</span>{live.maxRating ? <>, with a best of <span data-cf="maxRating">{live.maxRating}</span> across <span data-cf="contests">{live.contests.length}</span> rated contests</> : null}.</p>
           )}
-          <p>Each number below shows the day it was checked.</p>
         </div>
         <div class="table-box">
           <table>
@@ -80,7 +78,7 @@ const total = known.reduce((sum, p) => sum + p.solved!, 0);
         <Game id="switches" />
       </div>
     </div>
-    <script type="application/json" data-cf-built set:html={JSON.stringify(live ? { checked: live.checked } : {})} />
+    <script type="application/json" data-cf-built set:html={JSON.stringify(live ? { checked: live.checked, others: sum.total + sum.twice - live.solved, also: sum.also } : {})} />
   </section>
 )}
 

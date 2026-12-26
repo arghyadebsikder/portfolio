@@ -28,7 +28,6 @@ const fly = featured.length > 2;
               </div>
               <div class="picture">
                 <ProjectArt project={project} sizes="(min-width: 861px) 520px, 90vw" drawn />
-                {!project.photos?.length && <span class="note muted">Photo not added yet</span>}
               </div>
             </a>
           </li>
@@ -56,7 +55,6 @@ const fly = featured.length > 2;
   .picture { position: relative; min-height: 260px; display: grid; padding: clamp(16px, 2vw, 28px); }
   .picture :global(.project-photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .picture :global(.art) { position: absolute; inset: clamp(12px, 2vw, 28px); }
-  .note { position: absolute; right: 14px; bottom: 8px; font-size: .9rem; }
   .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pair .card a, .can-fly:not(:global(.is-3d)) .card a { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(240px, 1fr) auto; }
   .pair .picture, .can-fly:not(:global(.is-3d)) .picture { order: -1; }

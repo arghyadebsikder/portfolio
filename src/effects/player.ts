@@ -169,7 +169,7 @@ function setup(box: HTMLElement) {
   const choices = [...menu.querySelectorAll<HTMLButtonElement>('[data-choice]')];
   function tell(level: string) {
     if (LEVELS[level]) quality.textContent = LEVELS[level];
-    quality.setAttribute('aria-label', `Quality, now ${LEVELS[level] ?? level}`);
+    quality.setAttribute('aria-label', `Quality ${quality.textContent}`);
     // The menu only offers what this video has.
     const top = tube?.getAvailableQualityLevels?.().find((l) => LEVELS[l]);
     if (!top) return;
@@ -186,7 +186,11 @@ function setup(box: HTMLElement) {
     if (to === wanted) return;
     wanted = to;
     choices.forEach((c) => c.setAttribute('aria-checked', String(c.dataset.choice === to)));
-    if (!tube) { quality.textContent = choices.find((c) => c.dataset.choice === to)!.dataset.short!; return; }
+    if (!tube) {
+      quality.textContent = choices.find((c) => c.dataset.choice === to)!.dataset.short!;
+      quality.setAttribute('aria-label', `Quality ${quality.textContent}`);
+      return;
+    }
     // A second frame starts behind the first at the same place. When it runs, the first one fades away.
     const YT = await loadApi(), old = tube, host = document.createElement('div');
     screen.querySelectorAll('iframe').forEach((f) => { f.style.zIndex = '0'; });
@@ -351,7 +355,7 @@ function setup(box: HTMLElement) {
     pace = speeds[(speeds.indexOf(pace) + 1) % speeds.length];
     tube?.setPlaybackRate(pace);
     speed.textContent = `${pace}×`;
-    speed.setAttribute('aria-label', `Speed, ${pace === 1 ? 'normal' : `${pace} times`}`);
+    speed.setAttribute('aria-label', `Speed ${pace}×`);
   });
 
   // Mouse: press to pause, press twice for full screen. Touch: press for the controls, twice at a side to skip ten seconds.
@@ -396,8 +400,9 @@ function setup(box: HTMLElement) {
       k: toggle, ' ': toggle, m: () => setMuted(!muted), f: toggleFull,
       ArrowLeft: () => skip(-5), ArrowRight: () => skip(5), j: () => skip(-10), l: () => skip(10),
       ArrowUp: () => setVolume(+volume.value + 5), ArrowDown: () => setVolume(+volume.value - 5),
-      Escape: () => { if (box.classList.contains('is-full')) toggleFull(); },
     };
+    // Escape leaves the full screen. Otherwise it is left alone, so that it closes the pop-up around the player.
+    if (box.classList.contains('is-full')) keys.Escape = toggleFull;
     if (/^[0-9]$/.test(e.key)) { go((+e.key / 10) * total); return; }
     if ((e.key === ' ' && onButton) || (e.target === volume && e.key.startsWith('Arrow'))) return;
     const action = keys[e.key];

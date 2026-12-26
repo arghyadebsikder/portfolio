@@ -19,26 +19,26 @@ async function refresh(section: HTMLElement) {
   if (built.checked === today) return;
   let data: Codeforces | null = null;
   try { data = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
-  if (data?.checked !== today) {
+  if (data?.checked !== today || !data.ids) {
     try {
       data = await fetchCodeforces(handle);
       try { localStorage.setItem(key, JSON.stringify(data)); } catch {}
     } catch {
       // Keep what the page already shows, or yesterday's saved copy if it is newer.
-      if (!data || (built.checked && data.checked <= built.checked)) return;
+      if (!data?.ids || (built.checked && data.checked <= built.checked)) return;
     }
   }
-  show(section, data!);
+  show(section, data!, built);
 }
 
-function show(section: HTMLElement, data: Codeforces) {
+function show(section: HTMLElement, data: Codeforces, built: { others?: number; also?: string[] }) {
   const set = (selector: string, value: unknown) => {
     const el = section.querySelector(selector);
     if (el && value !== null && value !== undefined) el.textContent = String(value);
   };
   const row = 'tr[data-network="codeforces"]';
-  const sum = section.querySelector('[data-total]'), before = Number(section.querySelector<HTMLElement>(`${row} [data-cell="solved"]`)?.dataset.solved);
-  if (sum && before) sum.textContent = String(Number(sum.textContent) - before + data.solved);
+  // A problem that is also on VJudge counts once.
+  if (built.others) set('[data-total]', built.others + data.ids.filter((id) => !built.also?.includes(id)).length);
   set(`${row} [data-cell="solved"]`, data.solved);
   set(`${row} [data-cell="rating"]`, data.rating);
   set(`${row} [data-cell="checked"]`, formatDate(data.checked));

@@ -9,6 +9,12 @@ export function formatDate(date?: string, label?: string): string {
   return `${d ? `${+d}\u00a0` : ''}${MONTHS[+m - 1]} ${y}`; // the day stays with its month at the end of a line
 }
 
+/** The date of something in a line of text, left out when it is only a year that its name already has. */
+export const dateFor = (title: string, date?: string, label?: string) => {
+  const when = formatDate(date, label);
+  return /^\d{4}$/.test(when) && title.includes(when) ? '' : when;
+};
+
 export const year = (date?: string) => (date || '').slice(0, 4);
 
 /** Blank lines separate paragraphs. */

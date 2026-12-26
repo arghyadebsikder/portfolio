@@ -1,0 +1,18 @@
+---
+// One picture of a project in the pop-up. Pressing it again makes it larger still, for wiring and small print.
+import Photo from './Photo.astro';
+
+interface Props { file: string; caption?: string; title: string }
+const { file, caption, title } = Astro.props;
+---
+<div class="award is-picture">
+  <div class="award-proof">
+    <figure>
+      <button class="zoom" type="button" data-zoom aria-pressed="false" aria-label={`Make the picture larger: ${caption || title}`}>
+        <Photo name={file} alt={caption || title} sizes="(min-width: 980px) 892px, 92vw" />
+      </button>
+      {caption && <p>{caption}</p>}
+      <figcaption class="muted">Press the picture to make it larger.</figcaption>
+    </figure>
+  </div>
+</div>

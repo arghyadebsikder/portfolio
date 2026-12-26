@@ -1,7 +1,7 @@
 ---
 // The written résumé, made from content/portfolio.json. Used by the résumé page and by the pop-up on the home page.
 import { loadData } from '../lib/data';
-import { formatDate, sentenceList } from '../lib/format';
+import { dateFor, formatDate, sentenceList } from '../lib/format';
 import { link } from '../lib/site';
 import { judges } from '../lib/solved';
 
@@ -53,7 +53,7 @@ const profiles = await judges();
   )}
   {participation.length > 0 && (
     <section><Part class="paper-part">Took part in</Part>
-      <ul>{participation.map((p) => <li>{[p.title, formatDate(p.date)].filter(Boolean).join(', ')}</li>)}</ul>
+      <ul>{participation.map((p) => <li>{[p.title, dateFor(p.title, p.date)].filter(Boolean).join(', ')}</li>)}</ul>
     </section>
   )}
   {skills.length > 0 && (

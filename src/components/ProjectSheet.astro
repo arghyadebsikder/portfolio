@@ -19,7 +19,7 @@ const { project } = Astro.props;
   <div class="award-proof">
     <figure class="award-drawn">
       <div class="shot"><ProjectArt project={project} sizes="(min-width: 760px) 440px, 90vw" /></div>
-      {!project.photos?.length && <figcaption class="muted">Photo not added yet. This is a drawing.</figcaption>}
+      {!project.photos?.length && <figcaption class="muted">A drawing of the project.</figcaption>}
     </figure>
   </div>
 </div>

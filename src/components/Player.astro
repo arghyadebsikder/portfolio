@@ -30,8 +30,8 @@ const QUALITIES = [
         <span class="art" aria-hidden="true"><Fragment set:html={pattern(id || title, 640, 360)} /></span>
         {face && (
           <picture>
-            <source type="image/avif" srcset={face.avif} sizes="360px" />
-            <img src={face.src} srcset={face.srcset} sizes="360px" width={face.width} height={face.height} alt="" loading="lazy" decoding="async" />
+            <source type="image/avif" srcset={face.avif} sizes="(min-width: 700px) 500px, 48vw" />
+            <img src={face.src} srcset={face.srcset} sizes="(min-width: 700px) 500px, 48vw" width={face.width} height={face.height} alt="" loading="lazy" decoding="async" />
           </picture>
         )}
         <a class="start" {...link(url)} data-start>
@@ -62,9 +62,9 @@ const QUALITIES = [
           <output data-peek hidden></output>
         </div>
         <span class="time"><span data-now>0:00</span><span class="total" data-total></span></span>
-        <button type="button" class="icon speed" data-speed={SPEEDS.join(',')} aria-label="Speed, normal">1×</button>
+        <button type="button" class="icon speed" data-speed={SPEEDS.join(',')} aria-label="Speed 1×">1×</button>
         <div class="quality">
-          <button type="button" class="icon" data-quality aria-haspopup="menu" aria-expanded="false" aria-label="Quality">HD</button>
+          <button type="button" class="icon" data-quality aria-haspopup="menu" aria-expanded="false" aria-label="Quality HD">HD</button>
           <div class="qualities" role="menu" aria-label="Quality" data-qualities inert>
             {QUALITIES.map((q, i) => (
               <button type="button" role="menuitemradio" aria-checked={i === 0 ? 'true' : 'false'} data-choice={q.id} data-short={q.short}><span>{q.name}</span><small>{q.note}</small></button>

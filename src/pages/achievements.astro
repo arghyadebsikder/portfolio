@@ -41,7 +41,7 @@ const names: Record<string, string> = { contest: 'Contests', olympiad: 'Olympiad
               </div>
               {a.certificate && (
                 <button class="thumb" type="button" data-open={a.id} aria-label={`Open the certificate for ${a.title}`}>
-                  <Photo name={a.certificate} alt={`Certificate for ${a.title}`} sizes="220px" />
+                  <Photo name={a.certificate} alt={`Certificate for ${a.title}`} sizes="(min-width: 701px) 220px, min(92vw, 480px)" />
                 </button>
               )}
             </li>
@@ -64,7 +64,7 @@ const names: Record<string, string> = { contest: 'Contests', olympiad: 'Olympiad
               </div>
               {p.certificate && (
                 <button class="thumb" type="button" data-open={`took-${p.id}`} aria-label={`Open the certificate for ${p.title}`}>
-                  <Photo name={p.certificate} alt={`Certificate for ${p.title}`} sizes="220px" />
+                  <Photo name={p.certificate} alt={`Certificate for ${p.title}`} sizes="(min-width: 701px) 220px, min(92vw, 480px)" />
                 </button>
               )}
             </li>
