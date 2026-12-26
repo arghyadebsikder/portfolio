@@ -29,12 +29,6 @@ You do not need to touch any code.
 
 If the file has a mistake, the build stops, names the problem, and the site that is already online stays as it is.
 
-### For now: every visitor goes to arghyadeb.cv
-
-The `redirects` part of `vercel.json` sends every address of www.arghya.online to the CV website. It is a temporary redirect, so
-browsers do not remember it. To open the portfolio again, delete that part (and the comma before it), push, and set
-`"portfolioOpen"` to `true` in `pages.json` of the MyCV repository. On your computer the portfolio works as always.
-
 ### What happens with more or less content
 
 | You have | The site does |

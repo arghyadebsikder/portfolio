@@ -3,12 +3,5 @@
   "framework": "astro",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "trailingSlash": true,
-  "redirects": [
-    {
-      "source": "/(.*)",
-      "destination": "https://arghyadeb.cv/",
-      "permanent": false
-    }
-  ]
+  "trailingSlash": true
 }
