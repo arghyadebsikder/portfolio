@@ -6,7 +6,7 @@ interface Tube {
   playVideo(): void; pauseVideo(): void; seekTo(s: number, ahead: boolean): void;
   getCurrentTime(): number; getDuration(): number; getVideoLoadedFraction(): number; getPlayerState(): number;
   setVolume(v: number): void; mute(): void; unMute(): void; setPlaybackRate(r: number): void; destroy(): void;
-  getIframe(): HTMLIFrameElement; getAvailableQualityLevels?(): string[];
+  getIframe(): HTMLIFrameElement; getAvailableQualityLevels?(): string[]; setOption?(module: string, option: string, value: unknown): void;
 }
 interface TubeApi { Player: new (host: HTMLElement, options: unknown) => Tube }
 type TubeWindow = Window & { YT?: TubeApi; onYouTubeIframeAPIReady?: () => void };
@@ -149,6 +149,8 @@ function setup(box: HTMLElement) {
         },
         onStateChange: (e: { data: number }) => { if (mine === tube) change(e.data); else on.state?.(e.data); },
         onPlaybackQualityChange: (e: { data: string }) => { if (mine === tube) tell(e.data); },
+        // YouTube shows its automatic captions by itself. They get names wrong, and the edge of the picture cuts them off.
+        onApiChange: () => mine.setOption?.('captions', 'track', {}),
         onError: () => { if (mine === tube) fail(); },
       },
     });
