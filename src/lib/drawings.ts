@@ -1,5 +1,7 @@
 // Line art drawn by code, so the site never shows an empty box where a picture is missing.
+import { loadData } from './data';
 import { forest } from './forest';
+import { plot } from './hershey';
 import { TOOLS } from './tools';
 
 function rnd(seed: string) {
@@ -40,13 +42,26 @@ const svg = (viewBox: string, body: string, width = 2, extra = '') =>
 const p = (d: string, attrs = '') => `<path d="${d}" pathLength="1" ${attrs}/>`;
 const red = (d: string) => p(d, 'class="pen2"');
 
+/** The name as the plotter writes it, on the front half of its paper. One path for each time the pen touches the paper. */
+function written(name: string): string {
+  const { width, strokes } = plot(name);
+  const along = Math.min(0.86 / width, 0.0086), up = 0.0138;
+  // Parts of the paper's two edges: along the front from the left, and up to the back. 23 is the line the letters stand on.
+  const at = ([x, y]: number[]) => {
+    const u = 0.5 + (x - width / 2) * along, v = 0.32 + (23 - y) * up;
+    return `${(92 + 208 * u + 154 * v).toFixed(1)} ${(246 + 53 * u - 79 * v).toFixed(1)}`;
+  };
+  return strokes.map((s) => p(`M${s.points.map(at).join('L')}`, 'class="pen2" stroke-width="2.6" data-part="stroke"')).join('');
+}
+
 const PROJECT_ART: Record<string, string> = {
   plotter: [
     p('M60 250L300 312L486 214L246 156Z'), p('M60 250v14L300 326L486 228v-14M300 312v14'),
     p('M92 246L300 299L452 218L246 168Z'),
     p('M44 232L214 142l12 4L56 236ZM300 300L478 206l12 4L312 304Z'),
     // The bridge rolls along the two rails, and the pen holder slides along the bridge.
-    '<g data-part="bridge">',
+    // It waits behind the name it has written.
+    '<g data-part="bridge" transform="translate(25.5 -13.5)">',
     p('M112 128l18-10 250 62-18 10ZM112 128v16l250 62v-16M380 180v14l-18 12'),
     p('M112 144v58M130 150v42M362 206v46M380 194v48'),
     p('M72 122a20 20 0 1 0 40 0a20 20 0 1 0-40 0M86 122a6 6 0 1 0 12 0a6 6 0 1 0-12 0'),
@@ -55,7 +70,7 @@ const PROJECT_ART: Record<string, string> = {
     p('M222 122l44 11v54l-44-11ZM222 122l18-10 44 11-18 10M284 123v54l-18 10'),
     p('M236 176v34l6 16 6-13v-34', 'data-part="pen"'),
     '</g></g>',
-    p('M242 226c-20 14-52-4-40-14s44 12 22 24-60-6-74-14', 'class="pen2" data-part="line"'),
+    written(loadData().person.name.split(' ')[0]),
   ].join(''),
   lock: [
     p('M110 60h190v250H110zM300 60l34 18v214l-34 18M110 185h190'),

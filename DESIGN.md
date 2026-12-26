@@ -45,7 +45,7 @@ without JavaScript.
 | Smooth scrolling (Lenis) | every page | `src/effects/smooth-scroll.ts` |
 | Liquid cursor reveal, cut-out photo in front of a disc | portrait | `src/effects/liquid.ts` |
 | 3D page flythrough, with a page curl in browsers that support HTML-in-Canvas | selected work | `src/effects/flythrough.ts`, `curl.ts` |
-| Project drawings that move a little: the plotter draws, the lockers open, the forest sways | selected work, project pages, pop-ups | `src/effects/live-drawings.ts` |
+| Project drawings that move a little: the plotter writes Arghya, the lockers open, the forest sways | selected work, project pages, pop-ups | `src/effects/live-drawings.ts` |
 | Cylinder carousel | achievements | `src/effects/drum.ts` |
 | Genie | opening and closing any pop-up | `src/effects/genie.ts` |
 | Charts and tally marks that draw themselves | problem solving | `src/effects/solving.ts` |
