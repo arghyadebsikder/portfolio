@@ -66,6 +66,7 @@ function setup(fly: HTMLElement) {
       card.style.transform = transform;
       card.style.opacity = opacity.toFixed(3);
       card.style.pointerEvents = front ? 'auto' : 'none';
+      card.classList.toggle('is-front', front);
     });
     curl?.show(leaving < 0 ? null : cards[leaving], progress);
   }

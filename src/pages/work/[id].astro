@@ -109,6 +109,10 @@ const facts = [['Year', project.year], ['My part', project.role], ['Team', proje
   {photos.length > 0 && <Viewer />}
 </Base>
 
+<script>
+  import '../../effects/live-drawings';
+</script>
+
 <style>
   h1 { font-size: clamp(3.2rem, 8.6vw, 7.75rem); max-width: 14ch; }
   h1.long { font-size: clamp(2.4rem, 5.4vw, 4.75rem); max-width: 24ch; }

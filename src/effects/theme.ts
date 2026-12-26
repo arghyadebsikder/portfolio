@@ -22,13 +22,39 @@ export const fetchDrawings = () => (fetched ??= Promise.all(drawings.map(async (
 })));
 if (drawings.length) addEventListener('load', () => setTimeout(fetchDrawings, 2500), { once: true });
 
+export type Theme = 'light' | 'dark';
+
+/** The theme chosen on this website and the time of that choice. The script in the page's head reads the same two. */
+export function chosen(): { theme: Theme | null; at: number } {
+  try {
+    const theme = localStorage.getItem('theme');
+    return { theme: theme === 'light' || theme === 'dark' ? theme : null, at: Number(localStorage.getItem('theme-at')) || 0 };
+  } catch { return { theme: null, at: 0 }; }
+}
+
+export function keep(theme: Theme, at: number) {
+  root.dataset.theme = theme;
+  try { localStorage.setItem('theme-at', String(at)); localStorage.setItem('theme', theme); } catch {}
+}
+
+/** Tells everything that draws by itself, such as the canvases, to take the new colours. */
+function paint() {
+  paintBar();
+  window.dispatchEvent(new Event('themechange'));
+}
+
+/** Takes over a theme that was chosen somewhere else. On a page someone is looking at, the colours fade over. */
+export function takeOver(theme: Theme, at: number, softly = true) {
+  const change = theme !== (isDark() ? 'dark' : 'light');
+  if (!change) { keep(theme, at); return; }
+  running?.skipTransition();
+  const apply = () => { keep(theme, at); paint(); };
+  if (!softly || document.hidden || reduced.matches || !document.startViewTransition) { apply(); return; }
+  document.startViewTransition(apply).ready.catch(() => {});
+}
+
 export async function switchTheme(x: number, y: number) {
-  const apply = () => {
-    root.dataset.theme = isDark() ? 'light' : 'dark';
-    try { localStorage.setItem('theme', root.dataset.theme); } catch {}
-    paintBar();
-    window.dispatchEvent(new Event('themechange'));
-  };
+  const apply = () => { keep(isDark() ? 'light' : 'dark', Date.now()); paint(); };
   if (reduced.matches || !document.startViewTransition) { apply(); return; }
 
   // Pulled again while the colours still spread: that spread ends at once and the new one starts.
@@ -37,7 +63,8 @@ export async function switchTheme(x: number, y: number) {
   const change = running = document.startViewTransition(apply);
   try {
     await change.ready;
-    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    // On phones the picture that spreads also lies behind the browser's own bar, so the circle goes a little further.
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 120;
     root.animate(
       { clipPath: [`circle(6px at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
       // The circle sets off at once and arrives softly.

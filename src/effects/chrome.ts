@@ -1,5 +1,6 @@
 // Parts present on every page: the menu and a header that steps out of the way. The cord is in cord.ts.
 import { SmoothScroll } from './smooth-scroll';
+import './theme-everywhere';
 
 const head = document.querySelector<HTMLElement>('[data-head]');
 

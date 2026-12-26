@@ -45,22 +45,32 @@ const PROJECT_ART: Record<string, string> = {
     p('M60 250L300 312L486 214L246 156Z'), p('M60 250v14L300 326L486 228v-14M300 312v14'),
     p('M92 246L300 299L452 218L246 168Z'),
     p('M44 232L214 142l12 4L56 236ZM300 300L478 206l12 4L312 304Z'),
+    // The bridge rolls along the two rails, and the pen holder slides along the bridge.
+    '<g data-part="bridge">',
     p('M112 128l18-10 250 62-18 10ZM112 128v16l250 62v-16M380 180v14l-18 12'),
     p('M112 144v58M130 150v42M362 206v46M380 194v48'),
+    p('M72 122a20 20 0 1 0 40 0a20 20 0 1 0-40 0M86 122a6 6 0 1 0 12 0a6 6 0 1 0-12 0'),
+    p('M112 118l110 26M112 134l110 26', 'data-part="belt"'),
+    '<g data-part="holder">',
     p('M222 122l44 11v54l-44-11ZM222 122l18-10 44 11-18 10M284 123v54l-18 10'),
-    p('M236 176v34l6 16 6-13v-34'),
-    p('M72 122a20 20 0 1 0 40 0a20 20 0 1 0-40 0M86 122a6 6 0 1 0 12 0a6 6 0 1 0-12 0M112 118l110 26M112 134l110 26'),
-    red('M242 226c-20 14-52-4-40-14s44 12 22 24-60-6-74-14'),
+    p('M236 176v34l6 16 6-13v-34', 'data-part="pen"'),
+    '</g></g>',
+    p('M242 226c-20 14-52-4-40-14s44 12 22 24-60-6-74-14', 'class="pen2" data-part="line"'),
   ].join(''),
   lock: [
     p('M110 60h190v250H110zM300 60l34 18v214l-34 18M110 185h190'),
+    // What the two lockers hold is only seen while their doors are open.
     p('M128 78h154v90H128zM128 202h154v90H128z'),
-    p('M262 116a7 7 0 1 0 0.1 0M262 240a7 7 0 1 0 0.1 0'),
+    p('M128 156h154M218 156v-46h12v46M230 156v-38h10v38M240 156l10-44 11 3-9 41', 'stroke-width="1.6"'),
+    p('M128 280h154M216 280v-36a12 12 0 0 1 12-12h22a12 12 0 0 1 12 12v36M230 232v-5a9 9 0 0 1 18 0v5M216 256h46', 'stroke-width="1.6"'),
+    p('M128 78h154v90H128zM262 116a7 7 0 1 1-.1 0', 'style="fill:var(--sheet)" data-part="door" data-door="78 168 123"'),
+    p('M128 202h154v90H128zM262 240a7 7 0 1 1-.1 0', 'style="fill:var(--sheet)" data-part="door" data-door="202 292 247"'),
     // The reader with a student card in front of it, and a phone on the other side: the two ways to open a door.
     p('M372 66h92v108h-92zM386 80h64v22h-64zM410 138h.1M422 126c8 7 8 17 0 24M434 118c13 12 13 28 0 40'),
-    p('M362 222h112v70h-112zM374 236h28v34h-28zM414 240h48M414 254h48M414 268h30'),
-    p('M38 130h46v92h-46zM54 138h14M52 172h18v16h-18zM55 172v-6a6 6 0 0 1 12 0v6'),
-    red('M402 192c9 7 23 7 32 0M392 203c15 12 37 12 52 0M91 166c5 6 5 14 0 20M99 159c9 10 9 24 0 34'),
+    p('M362 222h112v70h-112zM374 236h28v34h-28zM414 240h48M414 254h48M414 268h30', 'data-part="card"'),
+    p('M38 130h46v92h-46zM54 138h14M52 172h18v16h-18zM55 172v-6a6 6 0 0 1 12 0v6', 'data-part="phone"'),
+    ...['M91 166c5 6 5 14 0 20', 'M99 159c9 10 9 24 0 34'].map((d) => p(d, 'class="pen2" data-part="phone-wave"')),
+    ...['M402 192c9 7 23 7 32 0', 'M392 203c15 12 37 12 52 0'].map((d) => p(d, 'class="pen2" data-part="card-wave"')),
   ].join(''),
   head: [
     p('M190 70c60-34 150-8 156 68c3 34-6 52-6 74c0 30-34 68-74 70c-44 2-78-30-82-72c-2-20-18-34-22-56c-6-38 4-68 28-84'),
@@ -84,7 +94,7 @@ const PROJECT_ART: Record<string, string> = {
 
 export function projectArt(name: string | undefined, id: string): string {
   const body = name ? PROJECT_ART[name] : undefined;
-  return body ? svg('30 40 480 310', body, 2) : pattern(id);
+  return body ? svg('30 40 480 310', body, 2, `data-drawing="${name}"`) : pattern(id); // effects/live-drawings.ts moves some of them
 }
 
 const JOURNEY_ART: Record<string, string> = {

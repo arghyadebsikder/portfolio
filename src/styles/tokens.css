@@ -1,6 +1,6 @@
 /* One place for colour, type and spacing. Light = deep blue ink on warm white paper. Dark = the same sheet inverted: warm white ink on deep blue. */
 :root {
-  color-scheme: light;
+  color-scheme: only light; /* "only": phones that darken websites by themselves leave this one as it is */
   --bg: #f8f3e7;
   --grid: #e9e1cd;
   --sheet: #fffdf8;

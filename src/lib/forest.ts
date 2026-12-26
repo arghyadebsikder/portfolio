@@ -54,10 +54,11 @@ export function crown([cx, cy]: P, r: number, fine: boolean, seed: number): stri
   return d;
 }
 
-function tree(x: number, y: number, trunk: number, r: number, fine: boolean, seed: number) {
+function tree(x: number, y: number, trunk: number, r: number, fine: boolean, seed: number, carries = '') {
   const [bx, by] = on(x, y), w = r * 0.15;
   const stem = `M${f(bx - w * 1.9)} ${f(by + 3)}Q${f(bx - w)} ${f(by - 4)} ${f(bx - w)} ${f(by - trunk * 0.35)}L${f(bx - w * 0.7)} ${f(by - trunk)}H${f(bx + w * 0.7)}L${f(bx + w)} ${f(by - trunk * 0.35)}Q${f(bx + w)} ${f(by - 4)} ${f(bx + w * 2)} ${f(by + 2)}L${f(bx + w * 0.4)} ${f(by - 1)}L${f(bx - w * 0.3)} ${f(by + 5)}Z`;
-  return shape(stem) + shape(crown([bx, by - trunk - r * 0.72], r, fine, seed), `stroke-width="${fine ? 1.7 : 1.4}"`);
+  // It sways around the foot of its trunk (effects/live-drawings.ts). What hangs on the tree sways with it.
+  return `<g data-part="tree" data-foot="${f(bx)} ${f(by)}">` + shape(stem) + shape(crown([bx, by - trunk - r * 0.72], r, fine, seed), `stroke-width="${fine ? 1.7 : 1.4}"`) + carries + '</g>';
 }
 
 /** A box standing at x, y, z with its front at the lower side of the picture. */
@@ -67,8 +68,8 @@ function box(x: number, y: number, z: number, w: number, d: number, h: number) {
     + line(poly([c(0, 0, 1), c(1, 0, 1), c(1, 1, 1)], false)) + line(poly([c(1, 0, 0), c(1, 0, 1)], false));
 }
 
-const waves = ([x, y]: P, radii: number[], from: number, to: number) => radii.map((r) =>
-  line(`M${f(x + r * Math.cos(from))} ${f(y + r * Math.sin(from))}A${r} ${r} 0 0 1 ${f(x + r * Math.cos(to))} ${f(y + r * Math.sin(to))}`, 'class="pen2"')).join('');
+const waves = ([x, y]: P, radii: number[], from: number, to: number, part: string) => radii.map((r) =>
+  line(`M${f(x + r * Math.cos(from))} ${f(y + r * Math.sin(from))}A${r} ${r} 0 0 1 ${f(x + r * Math.cos(to))} ${f(y + r * Math.sin(to))}`, `class="pen2" data-part="${part}"`)).join('');
 
 export function forest(): string {
   const X = 74, Y = 84;
@@ -95,10 +96,10 @@ export function forest(): string {
 
   // The message on its way from the tree to the receiver.
   const from: P = [aerial[0] + 33, aerial[1] - 4], to: P = [mast[0] - 5, mast[1] - 12];
-  const message = `<path d="M${f(from[0])} ${f(from[1])}Q${f(to[0] - 4)} ${f(from[1] - 8)} ${f(to[0])} ${f(to[1])}" class="pen2" stroke-dasharray="1 8"/>`;
+  const message = `<path d="M${f(from[0])} ${f(from[1])}Q${f(to[0] - 4)} ${f(from[1] - 8)} ${f(to[0])} ${f(to[1])}" class="pen2" stroke-dasharray="1 8" data-part="message"/>`;
 
   return land()
     + tree(92, 192, 32, 27, false, 2.2) + tree(168, 188, 38, 30, false, 1) + tree(226, 176, 26, 22, false, 3.4) + tree(222, 104, 30, 26, false, 0.4)
-    + tree(X, Y, 84, 56, true, 0) + sensor + waves(aerial, [9, 17, 25], -0.9, 0.55) + message
-    + receiver + waves(mast, [9, 17], -2.5, -0.6);
+    + tree(X, Y, 84, 56, true, 0, sensor + waves(aerial, [9, 17, 25], -0.9, 0.55, 'sent')) + message
+    + receiver + waves(mast, [9, 17], -2.5, -0.6, 'received');
 }

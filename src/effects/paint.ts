@@ -55,8 +55,16 @@ export function paint(root: HTMLElement): HTMLCanvasElement {
     g.save();
     g.transform(m.a, m.b, m.c, m.d, m.e, m.f);
     if (s.fill !== 'none') { g.fillStyle = s.fill; g.fill(shape); }
-    if (s.stroke !== 'none') { g.strokeStyle = s.stroke; g.lineWidth = parseFloat(s.strokeWidth) || 1; g.lineCap = s.strokeLinecap as CanvasLineCap; g.lineJoin = 'round'; g.stroke(shape); }
+    if (s.stroke !== 'none') { g.strokeStyle = s.stroke; g.lineWidth = parseFloat(s.strokeWidth) || 1; g.lineCap = s.strokeLinecap as CanvasLineCap; g.lineJoin = 'round'; dashes(el, s); g.stroke(shape); }
     g.restore();
+  }
+
+  /** Dotted lines, and lines that are only partly drawn. */
+  function dashes(el: SVGPathElement, s: CSSStyleDeclaration) {
+    const list = s.strokeDasharray === 'none' ? [] : s.strokeDasharray.split(/[ ,]+/).map(parseFloat);
+    const unit = el.pathLength.baseVal ? el.getTotalLength() / el.pathLength.baseVal : 1;
+    g.setLineDash(list.map((n) => n * unit));
+    g.lineDashOffset = (parseFloat(s.strokeDashoffset) || 0) * unit;
   }
 
   function text(node: Text, s: CSSStyleDeclaration) {

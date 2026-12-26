@@ -24,10 +24,11 @@ interface Props {
 const { title, description, path, page = 'inner', ogImage = 'home', jsonLd, noindex = false } = Astro.props;
 const data = loadData();
 const canonical = absolute(path, data);
+const sister = data.site.cvUrl ? new URL(data.site.cvUrl).origin : undefined;
 const image = absolute(`/og/${ogImage}.png`, data);
 ---
 <!doctype html>
-<html lang="en" data-page={page}>
+<html lang="en" data-page={page} data-sister={sister}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -58,6 +59,18 @@ const image = absolute(`/og/${ogImage}.png`, data);
         const root = document.documentElement;
         root.classList.add('js');
         try {
+          // A link from the sister website brings its theme along (effects/theme-everywhere.ts).
+          const url = new URL(location.href);
+          const brought = url.searchParams.get('theme');
+          if (brought !== null) {
+            url.searchParams.delete('theme');
+            history.replaceState(history.state, '', url);
+            if (brought === 'light' || brought === 'dark') {
+              localStorage.setItem('theme-at', String(Date.now()));
+              localStorage.setItem('theme', brought);
+              sessionStorage.setItem('from-sister', '1');
+            }
+          }
           const theme = localStorage.getItem('theme');
           if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
         } catch {}

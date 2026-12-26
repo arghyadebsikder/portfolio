@@ -41,9 +41,11 @@ without JavaScript.
 |---|---|---|
 | Agentic build: a crowd of cursors puts the page together | first visit to the home page; again with `/?build` | `src/effects/build.ts`, `src/effects/opening/` |
 | A cord to pull; the new theme spreads out from its end the moment it has been pulled far enough, and the cord glides back up without bouncing past its place | header | `src/effects/cord.ts`, `theme.ts` |
+| One theme everywhere: pages behind the back button, other open tabs and the CV website follow the newest choice | every page | `src/effects/theme-everywhere.ts` |
 | Smooth scrolling (Lenis) | every page | `src/effects/smooth-scroll.ts` |
 | Liquid cursor reveal, cut-out photo in front of a disc | portrait | `src/effects/liquid.ts` |
 | 3D page flythrough, with a page curl in browsers that support HTML-in-Canvas | selected work | `src/effects/flythrough.ts`, `curl.ts` |
+| Project drawings that move a little: the plotter draws, the lockers open, the forest sways | selected work, project pages, pop-ups | `src/effects/live-drawings.ts` |
 | Cylinder carousel | achievements | `src/effects/drum.ts` |
 | Genie | opening and closing any pop-up | `src/effects/genie.ts` |
 | Charts and tally marks that draw themselves | problem solving | `src/effects/solving.ts` |
