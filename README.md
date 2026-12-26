@@ -29,6 +29,12 @@ You do not need to touch any code.
 
 If the file has a mistake, the build stops, names the problem, and the site that is already online stays as it is.
 
+### For now: every visitor goes to arghyadeb.cv
+
+The `redirects` part of `vercel.json` sends every address of www.arghya.online to the CV website. It is a temporary redirect, so
+browsers do not remember it. To open the portfolio again, delete that part (and the comma before it), push, and set
+`"portfolioOpen"` to `true` in `pages.json` of the MyCV repository. On your computer the portfolio works as always.
+
 ### What happens with more or less content
 
 | You have | The site does |
@@ -49,7 +55,7 @@ If the file has a mistake, the build stops, names the problem, and the site that
 
 - **Portrait:** `content/images/portrait.webp` was cut out of the old profile picture. Upload your original photo
   through the form for a sharper drawing; a PNG or WebP with the background removed looks best.
-- **Video résumé:** link and cover picture are under *About me* in the form. The cover is `content/images/thumbnail.webp`, made from
+- **Video résumé:** (the CV website has its own videos and covers, in `pages.json` and `thumbnails/` over there) link and cover picture are under *About me* in the form. The cover is `content/images/thumbnail.webp`, made from
   `thumbnail.jpg`, which stays on your computer.
 - **Browser tab:** the icon is the picture under *Site settings*, *Picture for the browser tab* (now `tab-icon.webp`, your head and shoulders cut out of the portrait). Empty means the face from the portrait.
 - **Project photos:** a project without one shows its drawing. The form lists what is missing under *About me*.
