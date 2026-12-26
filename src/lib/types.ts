@@ -15,7 +15,7 @@ export interface Achievement extends Item {
 }
 export interface Project extends Item {
   title: string; summary?: string; tools?: string[]; year?: string; role?: string; team?: string[]; type?: string;
-  drawing?: string; photos?: Photo[]; problem?: string; built?: string; wentWrong?: string; result?: string;
+  drawing?: string; game?: string; photos?: Photo[]; problem?: string; built?: string; wentWrong?: string; result?: string;
   compare?: Compare; video?: string; code?: string; demo?: string; docs?: string; featured?: boolean;
 }
 export interface JourneyStep extends Item { period: string; title: string; text: string; drawing?: string; links?: string[]; showSolved?: boolean }

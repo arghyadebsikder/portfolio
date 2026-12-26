@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import Details from '../components/Details.astro';
 import { loadData } from '../lib/data';
+import { link } from '../lib/site';
 import { formatDate, paragraphs, year } from '../lib/format';
 
 const { achievements, participation, person } = loadData();
@@ -35,7 +36,7 @@ const names: Record<string, string> = { contest: 'Contests', olympiad: 'Olympiad
                 <h3><a href={`#${a.id}`}>{a.title}</a></h3>
                 <p class="muted">{[a.organiser, formatDate(a.date, a.dateLabel)].filter(Boolean).join(', ')}</p>
                 {paragraphs(a.description).map((t) => <p>{t}</p>)}
-                {a.link && <p><a href={a.link} rel="noopener">See the published result</a></p>}
+                {a.link && <p><a {...link(a.link)}>See the published result</a></p>}
                 <p><button class="btn ghost small" type="button" data-open={a.id} hidden>{a.certificate ? 'Open the certificate' : 'Open the sheet'}</button></p>
               </div>
               {a.certificate && (
@@ -58,7 +59,7 @@ const names: Record<string, string> = { contest: 'Contests', olympiad: 'Olympiad
                 <h3><a href={`#took-${p.id}`}>{p.title}</a></h3>
                 <p class="muted">{[p.organiser, formatDate(p.date)].filter(Boolean).join(', ')}</p>
                 {p.detail && <p>{p.detail}</p>}
-                {p.link && <p><a href={p.link} rel="noopener">More about it</a></p>}
+                {p.link && <p><a {...link(p.link)}>More about it</a></p>}
                 {p.certificate && <p><button class="btn ghost small" type="button" data-open={`took-${p.id}`} hidden>Open the certificate</button></p>}
               </div>
               {p.certificate && (
@@ -94,7 +95,7 @@ const names: Record<string, string> = { contest: 'Contests', olympiad: 'Olympiad
   .text { display: grid; gap: 8px; align-content: start; }
   h3 a { color: inherit; text-decoration: none; }
   h3 a:hover { text-decoration: underline; }
-  .thumb { width: 220px; padding: 0; background: var(--sheet); border: 1.5px solid var(--edge); cursor: pointer; align-self: start; }
+  .thumb { width: 220px; padding: 0; background: var(--sheet); border: 1.5px solid var(--edge); cursor: var(--pointer-link, pointer); align-self: start; }
   .thumb :global(img) { width: 100%; height: auto; }
   .took .thumb { aspect-ratio: 7 / 5; overflow: hidden; }
   .took .thumb :global(img) { height: 100%; object-fit: contain; }

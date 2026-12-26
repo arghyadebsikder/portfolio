@@ -17,8 +17,8 @@
 </script>
 
 <style>
-  .cord { position: relative; align-self: start; width: 60px; height: 100px; margin: 0 -14px -36px 0; padding: 0; background: none; border: 0; color: var(--ink); cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
-  .cord:global(.is-held) { cursor: grabbing; }
+  .cord { position: relative; align-self: start; width: 60px; height: 100px; margin: 0 -14px -36px 0; padding: 0; background: none; border: 0; color: var(--ink); cursor: var(--pointer-grab, grab); touch-action: none; -webkit-tap-highlight-color: transparent; }
+  .cord:global(.is-held) { cursor: var(--pointer-grabbing, grabbing); }
   .cord:focus-visible { outline-offset: -4px; }
   svg { position: absolute; left: 0; top: 0; width: 60px; height: 112px; max-width: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .knot { stroke-width: 4; }

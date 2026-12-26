@@ -6,10 +6,17 @@ interface Tube {
   playVideo(): void; pauseVideo(): void; seekTo(s: number, ahead: boolean): void;
   getCurrentTime(): number; getDuration(): number; getVideoLoadedFraction(): number; getPlayerState(): number;
   setVolume(v: number): void; mute(): void; unMute(): void; setPlaybackRate(r: number): void; destroy(): void;
+  getIframe(): HTMLIFrameElement; getAvailableQualityLevels?(): string[];
 }
 interface TubeApi { Player: new (host: HTMLElement, options: unknown) => Tube }
 type TubeWindow = Window & { YT?: TubeApi; onYouTubeIframeAPIReady?: () => void };
 const ENDED = 0, PLAYING = 1, PAUSED = 2, BUFFERING = 3;
+
+// YouTube no longer lets a page set the quality; it picks one that suits the size of its frame and the connection.
+// So the frame is made as large as the quality that is wanted, and scaled to the size of the screen on the page.
+// Measured in December 2026: a frame 1920 wide goes up to 1080p, 1280 to 720p, and 640 stays at 360p.
+const LEVELS: Record<string, string> = { hd2160: '4K', hd1440: '1440p', hd1080: '1080p', hd720: '720p', large: '480p', medium: '360p', small: '240p', tiny: '144p' };
+const FRAMES: Record<string, number> = { best: 1920, middle: 1280, light: 640 };
 
 let api: Promise<TubeApi> | null = null;
 function loadApi(): Promise<TubeApi> {
@@ -47,6 +54,9 @@ function setup(box: HTMLElement) {
   const [rail, loaded, wave] = seek.querySelectorAll('path'), dot = seek.querySelector('circle')!;
   const volume = $<HTMLInputElement>('[data-volume]'), speed = $<HTMLButtonElement>('[data-speed]');
   const speeds = speed.dataset.speed!.split(',').map(Number);
+  const quality = $<HTMLButtonElement>('[data-quality]'), menu = $('[data-qualities]');
+  const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  let wanted = saving ? 'light' : 'best';
   let tube: Tube | null = null;
   let playing = false, ended = false, scrubbing = false, muted = false, dismissed = false, started = false;
   let at = 0, total = 0, fraction = 0, phase = 0, height = 0, raf = 0, last = 0, idle = 0, pace = 1;
@@ -106,27 +116,112 @@ function setup(box: HTMLElement) {
       const YT = await loadApi();
       const host = document.createElement('div');
       $('[data-host]').replaceWith(host);
-      tube = new YT.Player(host, {
-        host: 'https://www.youtube-nocookie.com',
-        videoId: box.dataset.player,
-        playerVars: { autoplay: 1, controls: 0, rel: 0, fs: 0, disablekb: 1, iv_load_policy: 3, playsinline: 1, origin: location.origin },
-        events: {
-          onReady: () => {
-            const frame = screen.querySelector('iframe');
-            if (frame) { frame.title = box.dataset.title ?? 'Video'; frame.tabIndex = -1; }
-            range.disabled = false;
-            tube!.setVolume(+volume.value);
-            tube!.playVideo();
-            // Some phones only start a video from a tap on the video itself.
-            setTimeout(() => { if (!box.classList.contains('has-started')) box.classList.add('has-started', 'is-handover'); box.classList.remove('is-waiting'); }, 6000);
-          },
-          onStateChange: (e: { data: number }) => change(e.data),
-          onError: () => fail(),
+      tube = make(YT, host, 0, {
+        ready: () => {
+          range.disabled = false;
+          tube!.playVideo();
+          // Some phones only start a video from a tap on the video itself.
+          setTimeout(() => { if (!box.classList.contains('has-started')) box.classList.add('has-started', 'is-handover'); box.classList.remove('is-waiting'); }, 6000);
         },
       });
       deck.focus({ preventScroll: true });
     } catch { fail(); }
   }
+
+  /** Puts a YouTube frame of the wanted size on the screen. Only the frame in use reports back to the controls. */
+  function make(YT: TubeApi, host: HTMLElement, from: number, on: { ready(): void; state?(state: number): void }): Tube {
+    const wide = FRAMES[wanted] / (wanted === 'best' ? 1 : Math.min(2, devicePixelRatio || 1)); // sharp screens ask for more by themselves
+    const mine: Tube = new YT.Player(host, {
+      width: wide, height: (wide * 9) / 16,
+      host: 'https://www.youtube-nocookie.com',
+      videoId: box.dataset.player,
+      playerVars: { autoplay: 1, controls: 0, rel: 0, fs: 0, disablekb: 1, iv_load_policy: 3, playsinline: 1, start: Math.floor(from), origin: location.origin },
+      events: {
+        onReady: () => {
+          const frame = mine.getIframe();
+          frame.title = box.dataset.title ?? 'Video';
+          frame.tabIndex = -1;
+          frame.dataset.wide = String(wide);
+          fit();
+          mine.setVolume(+volume.value);
+          if (muted) mine.mute();
+          on.ready();
+        },
+        onStateChange: (e: { data: number }) => { if (mine === tube) change(e.data); else on.state?.(e.data); },
+        onPlaybackQualityChange: (e: { data: string }) => { if (mine === tube) tell(e.data); },
+        onError: () => { if (mine === tube) fail(); },
+      },
+    });
+    return mine;
+  }
+
+  /** Scales the frame to the screen. It is taller than the picture, so YouTube's own bars fall outside. */
+  function fit() {
+    screen.querySelectorAll<HTMLIFrameElement>('iframe[data-wide]').forEach((frame) => {
+      const wide = +frame.dataset.wide!, scale = screen.clientWidth / wide, spare = Math.max(60, wide * 0.05);
+      Object.assign(frame.style, { width: `${wide}px`, height: `${(wide * 9) / 16 + 2 * spare}px`, top: `${-spare * scale}px`, transform: `scale(${scale})` });
+    });
+  }
+  new ResizeObserver(fit).observe(screen);
+
+  /* ---------- quality ---------- */
+
+  const choices = [...menu.querySelectorAll<HTMLButtonElement>('[data-choice]')];
+  function tell(level: string) {
+    if (LEVELS[level]) quality.textContent = LEVELS[level];
+    quality.setAttribute('aria-label', `Quality, now ${LEVELS[level] ?? level}`);
+    // The menu only offers what this video has.
+    const top = tube?.getAvailableQualityLevels?.().find((l) => LEVELS[l]);
+    if (!top) return;
+    choices[0].querySelector('small')!.textContent = `up to ${LEVELS[top]}`;
+    choices[1].hidden = !/^hd(1080|1440|2160)$/.test(top);
+  }
+  const showMenu = (on: boolean) => {
+    menu.inert = !on;
+    menu.classList.toggle('is-open', on);
+    quality.setAttribute('aria-expanded', String(on));
+    if (on) choices.find((c) => c.dataset.choice === wanted)?.focus({ preventScroll: true });
+  };
+  async function choose(to: string) {
+    if (to === wanted) return;
+    wanted = to;
+    choices.forEach((c) => c.setAttribute('aria-checked', String(c.dataset.choice === to)));
+    if (!tube) { quality.textContent = choices.find((c) => c.dataset.choice === to)!.dataset.short!; return; }
+    // A second frame starts behind the first at the same place. When it runs, the first one fades away.
+    const YT = await loadApi(), old = tube, host = document.createElement('div');
+    screen.querySelectorAll('iframe').forEach((f) => { f.style.zIndex = '0'; });
+    screen.prepend(host);
+    let swapped = false;
+    const swap = () => {
+      if (swapped) return;
+      swapped = true;
+      if (tube !== old || wanted !== to) { fresh.destroy(); return; } // chosen again in the meantime
+      tube = fresh;
+      fresh.setPlaybackRate(pace);
+      const frame = old.getIframe();
+      if (!playing) fresh.pauseVideo();
+      const gone = () => { try { old.destroy(); } catch {} frame.remove(); };
+      if (reduced.matches) gone();
+      else frame.animate({ opacity: [1, 0] }, { duration: 420, easing: 'ease', fill: 'forwards' }).finished.then(gone, gone);
+      try { old.mute(); } catch {}
+    };
+    const fresh = make(YT, host, at + (playing ? 1 : 0), {
+      ready: () => { fresh.mute(); if (!playing) fresh.seekTo(at, true); fresh.playVideo(); },
+      state: (s) => { if (s === PLAYING) { swap(); if (!muted) fresh.unMute(); } },
+    });
+  }
+  quality.addEventListener('click', () => showMenu(!menu.classList.contains('is-open')));
+  choices.forEach((c) => c.addEventListener('click', () => { showMenu(false); quality.focus({ preventScroll: true }); choose(c.dataset.choice!); }));
+  menu.addEventListener('keydown', (e) => {
+    const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    const open = choices.filter((c) => !c.hidden), i = open.indexOf(document.activeElement as HTMLButtonElement);
+    if (step) open[(i + step + open.length) % open.length]?.focus();
+    else if (e.key === 'Escape') { showMenu(false); quality.focus({ preventScroll: true }); }
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  });
+  box.addEventListener('focusout', (e) => { if (!menu.contains(e.relatedTarget as Node) && e.relatedTarget !== quality && menu.contains(e.target as Node)) showMenu(false); });
+  addEventListener('pointerdown', (e) => { if (menu.classList.contains('is-open') && !menu.contains(e.target as Node) && e.target !== quality) showMenu(false); });
 
   function fail() {
     const frame = document.createElement('iframe');

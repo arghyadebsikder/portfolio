@@ -5,7 +5,7 @@ import Photo from '../components/Photo.astro';
 import Journey from '../sections/Journey.astro';
 import { loadData } from '../lib/data';
 import { picture } from '../lib/media';
-import { absolute } from '../lib/site';
+import { absolute, link } from '../lib/site';
 import { formatDate, paragraphs, sentenceList } from '../lib/format';
 
 const data = loadData();
@@ -107,7 +107,7 @@ const jsonLd = {
         <ul class="ruled">
           {participation.map((p) => (
             <li>
-              <h3 class="row-title">{p.link ? <a href={p.link} rel="noopener">{p.title}</a> : p.title}</h3>
+              <h3 class="row-title">{p.link ? <a {...link(p.link)}>{p.title}</a> : p.title}</h3>
               <p class="muted">{[p.organiser, formatDate(p.date)].filter(Boolean).join(', ')}</p>
               {p.detail && <p>{p.detail}</p>}
               {p.certificate && <p><a class="btn ghost small" href={`/achievements/#took-${p.id}`} data-open={`took-${p.id}`}>See the certificate</a></p>}
@@ -134,7 +134,7 @@ const jsonLd = {
         <ul class="ruled">
           {(section.entries ?? []).map((e) => (
             <li>
-              <h3 class="row-title">{e.link ? <a href={e.link} rel="noopener">{e.title}</a> : e.title}</h3>
+              <h3 class="row-title">{e.link ? <a {...link(e.link)}>{e.title}</a> : e.title}</h3>
               {e.date && <p class="muted">{formatDate(e.date)}</p>}
               {paragraphs(e.detail).map((t) => <p>{t}</p>)}
             </li>

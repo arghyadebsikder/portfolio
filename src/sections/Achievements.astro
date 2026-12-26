@@ -106,18 +106,17 @@ const years = [...new Set(achievements.map((a) => year(a.date)))];
 
   .ring { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
   .face { width: min(310px, 100%); height: 420px; max-width: none; }
-  .face button { position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; padding: 22px 24px; text-align: left; font: inherit; color: var(--ink); background: none; border: 0; cursor: pointer; overflow: hidden; }
+  .face button { position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; padding: 22px 24px; text-align: left; font: inherit; color: var(--ink); background: none; border: 0; cursor: var(--pointer-link, pointer); overflow: hidden; }
   .face strong { font: 800 6.4rem/.86 var(--font); font-stretch: 75%; color: var(--p1); overflow-wrap: anywhere; }
   .face strong.is-long { font-size: 3.4rem; }
   .face-title { font-weight: 700; font-size: 1.3rem; line-height: 1.2; overflow-wrap: anywhere; }
   .face-art { position: absolute; left: 0; right: 0; bottom: 0; height: 148px; }
   .face-art :global(img) { width: 100%; height: 100%; object-fit: cover; }
 
-  .drum:global(.is-3d) .ring { position: relative; display: block; height: 470px; perspective: 1500px; perspective-origin: 50% 30%; touch-action: pan-y; cursor: grab; user-select: none; }
-  .drum:global(.is-3d.is-dragging) .ring, .drum:global(.is-3d.is-dragging) button { cursor: grabbing; }
+  .drum:global(.is-3d) .ring { position: relative; display: block; height: 470px; perspective: 1500px; perspective-origin: 50% 30%; touch-action: pan-y; cursor: var(--pointer-grab, grab); user-select: none; }
+  .drum:global(.is-3d.is-dragging) .ring, .drum:global(.is-3d.is-dragging) button { cursor: var(--pointer-grabbing, grabbing); }
   .drum:global(.is-3d) .face { position: absolute; left: 50%; top: 24px; margin-left: -155px; width: 310px; backface-visibility: hidden; }
   .drum:global(.is-3d) .face:global(.is-side) button { opacity: .92; }
-  .drum :global(.face.is-blank) { background: var(--bg); pointer-events: none; }
   .turn { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; }
   :global(html:not(.js)) .drum { display: none; }
   :global(html:not(.js)) .ach { grid-template-columns: minmax(0, 1fr); }

@@ -58,7 +58,8 @@ These stay off the site until they have at least one entry.
 ## 6. Pictures of you and your logo
 
 - [ ] **Original portrait:** the photo on the site was cut out of the old profile picture, which is only 576 pixels wide. The original file would be sharper. If you can, use one with the background already removed.
-- [ ] **Logo (only if you want one):** the browser tab shows your portrait. If you ever have a logo, add it under *Site settings*, *Logo for the browser tab*, and it takes the place of the portrait.
+- [ ] **Logo (only if you want one):** the browser tab shows your head, cut out of the portrait. If you ever have a logo, choose it under *Site settings*, *Picture for the browser tab*.
+- [ ] **The original file of your video résumé (only if you want it sharp from the first second):** YouTube decides the quality of its videos and often starts low. With the file itself the site can play it without YouTube.
 
 ## 7. Résumé PDF
 

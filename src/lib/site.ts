@@ -1,3 +1,4 @@
+import { loadData } from './data';
 import type { Portfolio } from './types';
 
 /** Menu entries. A section with no content has no page and no link. */
@@ -14,3 +15,11 @@ export function navItems(data: Portfolio) {
 }
 
 export const absolute = (path: string, data: Portfolio) => new URL(path, data.site.url).href;
+
+/** Address and attributes of a link. Everything outside this site opens in a tab of its own: <a {...link(url)}>. */
+export function link(url: string, rel = '') {
+  const own = new URL(loadData().site.url);
+  const to = new URL(url, own);
+  if (!/^https?:$/.test(to.protocol) || to.host === own.host) return { href: url };
+  return { href: url, target: '_blank', rel: `${rel} noopener`.trim() };
+}

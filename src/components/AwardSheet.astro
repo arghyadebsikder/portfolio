@@ -3,6 +3,7 @@
 import Photo from './Photo.astro';
 import { pattern } from '../lib/drawings';
 import { formatDate, paragraphs } from '../lib/format';
+import { link } from '../lib/site';
 import type { Achievement, Participation } from '../lib/types';
 
 interface Props { item: Achievement | Participation }
@@ -14,7 +15,7 @@ const item = Astro.props.item as Partial<Achievement> & Partial<Participation> &
     <h3>{item.title}</h3>
     <p class="muted">{[item.organiser, formatDate(item.date, item.dateLabel)].filter(Boolean).join(', ')}</p>
     {paragraphs(item.description || item.detail).map((t) => <p>{t}</p>)}
-    {item.link && <p><a href={item.link} rel="noopener">{item.result ? 'See the published result' : 'More about it'}</a></p>}
+    {item.link && <p><a {...link(item.link)}>{item.result ? 'See the published result' : 'More about it'}</a></p>}
   </div>
   <div class="award-proof">
     {item.certificate ? (

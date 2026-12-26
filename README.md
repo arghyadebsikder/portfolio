@@ -34,6 +34,8 @@ If the file has a mistake, the build stops, names the problem, and the site that
 | Fewer than three achievements | Flat cards instead of the turning drum |
 | More than ten achievements | Up to ten featured ones on the drum, all of them in the list |
 | No picture | A line drawing made for that entry |
+| A project with a drawing chosen | The front page shows the drawing, the project's own page shows the photos |
+| A project with a small game chosen | The game is on the front page and on the project's own page |
 | Seven or more projects of two or more kinds | A filter appears on the Work page |
 
 ## Things worth doing
@@ -42,7 +44,7 @@ If the file has a mistake, the build stops, names the problem, and the site that
 
 - **Portrait:** `content/images/portrait.webp` was cut out of the old profile picture. Upload your original photo
   through the form for a sharper drawing; a PNG or WebP with the background removed looks best.
-- **Browser tab:** your portrait is the icon. A picture under *Site settings*, *Logo for the browser tab*, takes its place.
+- **Browser tab:** the icon is the picture under *Site settings*, *Picture for the browser tab* (now `tab-icon.webp`, your head cut out of the portrait). Empty means the face from the portrait.
 - **Project photos:** every place without one says so. The form lists them under *About me*.
 - **New certificates:** choose a photo or scan under *Certificate picture* in the form. The form takes pictures, not PDFs.
 - **Contact form:** messages go through FormSubmit (free, no account) to your inbox. The first message ever sent brings
@@ -70,7 +72,8 @@ src/pages/          one file per address
 src/sections/       the parts of the home page
 src/components/     pieces used on several pages
 src/effects/        one file per effect (see DESIGN.md)
-src/lib/            reading and checking data, drawings, charts
+src/games/          the small games; list.ts has their names, rules and score marks
+src/lib/            reading and checking data, drawings, charts, the mouse pointer
 src/schema/         the rules for portfolio.json, shared with the form
 src/styles/         colours, type and shared styles
 tools/              the data form; its source is in tools/form/

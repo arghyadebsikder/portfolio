@@ -137,13 +137,13 @@ function start(el: HTMLElement) {
     held = under(p.x, p.y) ?? null;
     if (!held) return;
     canvas.setPointerCapture(e.pointerId);
-    canvas.style.cursor = 'grabbing';
+    canvas.style.cursor = 'var(--pointer-grabbing, grabbing)';
     pointer = { ...p, px: p.x, py: p.y, t: performance.now() };
     wake();
   });
   canvas.addEventListener('pointermove', (e) => {
     const p = at(e);
-    if (!held) { canvas.style.cursor = under(p.x, p.y) ? 'grab' : 'default'; return; }
+    if (!held) { canvas.style.cursor = under(p.x, p.y) ? 'var(--pointer-grab, grab)' : ''; return; }
     const now = performance.now();
     const dt = Math.max(0.008, (now - pointer.t) / 1000);
     held.vx = Math.max(-2600, Math.min(2600, (p.x - pointer.x) / dt));
@@ -157,7 +157,7 @@ function start(el: HTMLElement) {
     if (performance.now() - pointer.t > 90) { held.vx = 0; held.vy = 0; }
     held.va = held.vx / 160;
     held = null;
-    canvas.style.cursor = 'default';
+    canvas.style.cursor = '';
     wake();
   };
   canvas.addEventListener('pointerup', release);

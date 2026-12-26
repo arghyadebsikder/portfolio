@@ -5,6 +5,7 @@ import Photo from '../components/Photo.astro';
 import Player from '../components/Player.astro';
 import Compare from '../components/Compare.astro';
 import { loadData } from '../lib/data';
+import { link } from '../lib/site';
 import { formatDate, paragraphs, youtubeId } from '../lib/format';
 
 export function getStaticPaths() {
@@ -24,8 +25,8 @@ const heading = { talks: 'Talks', research: 'Research', videos: 'Videos' }[secti
         <p class="muted">{[t.event, formatDate(t.date)].filter(Boolean).join(', ')}</p>
         {paragraphs(t.summary).map((p) => <p>{p}</p>)}
         <ul class="links">
-          {t.slides && <li><a href={t.slides}>Slides</a></li>}
-          {t.video && !youtubeId(t.video) && <li><a href={t.video}>Video</a></li>}
+          {t.slides && <li><a {...link(t.slides)}>Slides</a></li>}
+          {t.video && !youtubeId(t.video) && <li><a {...link(t.video)}>Video</a></li>}
         </ul>
         {t.video && youtubeId(t.video) && <div class="media"><Player url={t.video} title={t.title} /></div>}
         {t.photos?.map((ph) => <figure class="media"><Photo name={ph.file} alt={ph.caption || t.title} />{ph.caption && <figcaption>{ph.caption}</figcaption>}</figure>)}
@@ -38,7 +39,7 @@ const heading = { talks: 'Talks', research: 'Research', videos: 'Videos' }[secti
         {paragraphs(r.summary).map((p) => <p>{p}</p>)}
         {([['Problem', r.problem], ['Method', r.method], ['Hardware', r.hardware], ['Software', r.software], ['Future work', r.future]] as const)
           .filter(([, v]) => v).map(([k, v]) => <><h3 class="row-title">{k}</h3>{paragraphs(v).map((p) => <p>{p}</p>)}</>)}
-        {r.link && <p><a href={r.link}>Read more</a></p>}
+        {r.link && <p><a {...link(r.link)}>Read more</a></p>}
       </article>
     ))}
     {section === 'videos' && videos.map((v) => (

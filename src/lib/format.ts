@@ -14,6 +14,9 @@ export const year = (date?: string) => (date || '').slice(0, 4);
 /** Blank lines separate paragraphs. */
 export const paragraphs = (text?: string) => (text || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
+/** How many letters the longest word of a title has. The CSS uses it to keep large type from breaking a word in two. */
+export const longestWord = (text: string) => Math.max(...text.split(/[\s\-\u2010-\u2014/]+/).map((w) => w.length));
+
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export const sentenceList = (items: string[]) =>

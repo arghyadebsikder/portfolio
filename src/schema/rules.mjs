@@ -29,7 +29,7 @@ export const OBJECTS = [
     key: 'site', label: 'Site settings',
     fields: [
       f('url', 'Website address', 'url', req),
-      f('logo', 'Logo for the browser tab', 'image', { help: 'A square picture works best. Empty means your portrait is used.' }),
+      f('logo', 'Picture for the browser tab', 'image', { help: 'A square picture with a clear background works best. Empty means the face from your portrait is used.' }),
       f('formEndpoint', 'Contact form service address', 'url', {
         help: 'Messages are sent through this address. For FormSubmit it is https://formsubmit.co/ajax/ followed by your email. Empty means the form opens the visitor\'s email app.',
       }),
@@ -65,7 +65,8 @@ export const LISTS = [
       f('role', 'My part'),
       f('team', 'Made together with', 'tags', { help: 'Names of the others in the team, separated with commas. Leave it empty if you made it alone.' }),
       f('type', 'Kind of project', 'text', { help: 'For example Robotics. Used for the filter on the Work page.' }),
-      f('drawing', 'Drawing shown when there is no photo', 'select', { options: ['pattern', 'plotter', 'lock', 'head', 'tree', 'battery'] }),
+      f('drawing', 'Drawing', 'select', { options: ['pattern', 'plotter', 'lock', 'head', 'tree', 'battery'], help: 'Shown on the front page, and everywhere else until there is a photo.' }),
+      f('game', 'Small game', 'select', { options: ['plotter', 'locker', 'forest'], help: 'A game about the project, on the front page and on the page of the project. Leave it empty for none.' }),
       f('photos', 'Photos', 'photos'),
       f('problem', 'The problem', 'longtext'),
       f('built', 'What you built', 'longtext'),

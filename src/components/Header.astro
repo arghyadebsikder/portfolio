@@ -55,7 +55,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     .head-row { min-height: 64px; flex-wrap: wrap; gap: 0 12px; }
     .brand { font-size: 1.15rem; }
     .menu { order: 3; width: 100%; padding-bottom: 8px; }
-    :global(.js) .menu-btn { display: inline-grid; place-items: center; min-height: 44px; padding: 8px 6px; background: none; border: 0; color: var(--ink); font: 700 1.0625rem var(--font); cursor: pointer; }
+    :global(.js) .menu-btn { display: inline-grid; place-items: center; min-height: 44px; padding: 8px 6px; background: none; border: 0; color: var(--ink); font: 700 1.0625rem var(--font); cursor: var(--pointer-link, pointer); }
     .menu-btn span { grid-area: 1 / 1; transition: opacity .3s, translate .4s var(--ease); }
     .menu-btn span + span, .head:global(.is-open) .menu-btn span { opacity: 0; translate: 0 8px; }
     .head:global(.is-open) .menu-btn span + span { opacity: 1; translate: 0 0; }

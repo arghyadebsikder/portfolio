@@ -1,4 +1,6 @@
 // Line art drawn by code, so the site never shows an empty box where a picture is missing.
+import { forest } from './forest';
+import { TOOLS } from './tools';
 
 function rnd(seed: string) {
   let h = 2166136261;
@@ -67,13 +69,7 @@ const PROJECT_ART: Record<string, string> = {
     red('M192 112h-34v30M192 260h-34v-30M352 112h34v30M352 260h34v-30'),
     red('M236 166h.1M310 166h.1M274 212h.1M244 240h.1M304 240h.1'),
   ].join(''),
-  tree: [
-    p('M186 300h100M236 300v-84M236 250l-26-24M236 236l24-22'),
-    p('M236 216c-52 4-78-34-58-62c-18-40 22-70 52-56c22-34 74-22 74 16c38 4 46 56 16 72c6 32-38 50-84 30'),
-    p('M370 300v-92M352 208h36v-52h-36zM362 170h16M362 184h16'),
-    red('M398 148c14 12 14 34 0 46M414 134c24 20 24 54 0 74M342 148c-14 12-14 34 0 46'),
-    p('M120 300l26-58l26 58M132 276h28'),
-  ].join(''),
+  tree: forest(),
   battery: [
     p('M96 150h200v110H96zM96 170H78v70h18M120 150v-16h34v16M236 150v-16h34v16'),
     p('M118 176h30v58h-30zM160 176h30v58h-30zM202 176h30v58h-30z'),
@@ -99,17 +95,5 @@ const JOURNEY_ART: Record<string, string> = {
 };
 
 export const journeyArt = (name = 'pen') => svg('0 0 96 96', JOURNEY_ART[name] ?? JOURNEY_ART.pen, 2.5);
-
-// Things from the workbench, used by the tray in the footer. Single path data in a 100 x 100 box,
-// so the same string works in SVG and in canvas (new Path2D).
-export const TOOLS: Record<string, string> = {
-  wheel: 'M50 6a44 44 0 1 0 .1 0M50 22a28 28 0 1 0 .1 0M50 42a8 8 0 1 0 .1 0M50 22v20M50 58v20M22 50h20M58 50h20M30 30l14 14M56 56l14 14M70 30L56 44M44 56L30 70',
-  servo: 'M14 40h72v46H14zM6 52h8M86 52h8M6 68h8M86 68h8M30 40V26h22v14M41 26V16M20 16h42M20 12v8M62 12v8M24 56h30M24 70h20',
-  stepper: 'M16 28h58v58H16zM74 46h14v22H74M45 57a18 18 0 1 0 .1 0M45 70a5 5 0 1 0 .1 0M45 70V14M24 36h.1M66 36h.1M24 78h.1M66 78h.1',
-  pen: 'M38 6h24v56H38zM38 20h24M38 62l12 32l12-32M50 78v16M56 12v26',
-  mic: 'M36 24a14 14 0 0 1 28 0v26a14 14 0 0 1-28 0ZM24 46c0 36 52 36 52 0M50 74v18M32 92h36M36 32h28M36 44h28',
-  camera: 'M8 30h22l8-12h24l8 12h22v54H8zM50 40a18 18 0 1 0 .1 0M50 50a8 8 0 1 0 .1 0M76 42h6',
-  trophy: 'M30 12h40v26c0 28-40 28-40 0ZM30 20H14c0 18 8 24 18 24M70 20h16c0 18-8 24-18 24M50 60v16M34 88h32M40 76h20v12H40z',
-};
 
 export const toolIcon = (name: keyof typeof TOOLS) => svg('0 0 100 100', `<path d="${TOOLS[name]}"/>`, 3);

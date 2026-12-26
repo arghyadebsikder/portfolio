@@ -1,7 +1,8 @@
 // Liquid cursor reveal: moving over the portrait spills ink. The photo shows inside it, then the ink dries back to lines.
 const figure = document.querySelector<HTMLElement>('[data-portrait]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const COUNT = 36;
+const COUNT = 48;
+const FINGER = 0.56; // the size of the ink under a finger, compared with the ink under a mouse
 const UNIT = 40; // the shader measures in steps of 40 pixels, so its numbers stay small enough for the chips in phones
 
 if (figure) setup(figure);
@@ -26,7 +27,7 @@ function setup(figure: HTMLElement) {
   if (!program) return fallback(figure, stage);
 
   const uniform = (n: string) => gl.getUniformLocation(program, n);
-  const uPts = uniform('uPts'), uRes = uniform('uRes'), uTime = uniform('uTime'), uInk = uniform('uInk'), uUnit = uniform('uUnit');
+  const uPts = uniform('uPts'), uRes = uniform('uRes'), uTime = uniform('uTime'), uInk = uniform('uInk'), uUnit = uniform('uUnit'), uFine = uniform('uFine');
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const at = gl.getAttribLocation(program, 'p');
@@ -54,6 +55,7 @@ function setup(figure: HTMLElement) {
   interface Drop { x: number; y: number; r: number; born: number; life: number }
   const drops: Drop[] = [];
   let running = false;
+  let fine = matchMedia('(pointer: coarse)').matches ? FINGER : 1; // smaller ink gets a finer edge
 
   const size = () => {
     const ratio = Math.min(devicePixelRatio || 1, 1.5);
@@ -62,8 +64,9 @@ function setup(figure: HTMLElement) {
     return ratio;
   };
 
+  const spot = () => Math.max(38, stage.clientWidth * 0.13); // the size of one drop
   function add(x: number, y: number, scale = 1, life = 1100) {
-    const base = Math.max(38, stage.clientWidth * 0.13) * scale;
+    const base = spot() * scale;
     const last = drops[drops.length - 1];
     if (last && Math.hypot(last.x - x, last.y - y) < base * 0.28) { last.born = performance.now(); last.r = Math.max(last.r, base); return; }
     drops.push({ x, y, r: base, born: performance.now(), life: life + Math.random() * 500 });
@@ -91,6 +94,7 @@ function setup(figure: HTMLElement) {
       gl!.uniform2f(uRes, canvas.width, canvas.height);
       gl!.uniform1f(uTime, (now / 1000) % 600);
       gl!.uniform1f(uUnit, ratio * UNIT);
+      gl!.uniform1f(uFine, fine);
       gl!.uniform3f(uInk, ...ink);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     }
@@ -103,9 +107,10 @@ function setup(figure: HTMLElement) {
   const pour = (clientX: number, clientY: number, touch: boolean) => {
     const r = stage.getBoundingClientRect(), now = performance.now();
     const x = clientX - r.left, y = clientY - r.top;
-    const scale = touch ? 1.3 : 1, life = touch ? 1700 : 1100; // a finger covers more and lifts sooner
+    const scale = touch ? FINGER : 1, life = touch ? 1700 : 1100; // a finger covers the ink and lifts sooner
+    fine = scale;
     const from = trail && now - trail.t < 160 ? trail : { x, y };
-    const steps = Math.min(14, Math.ceil(Math.hypot(x - from.x, y - from.y) / (stage.clientWidth * 0.045)) || 1);
+    const steps = Math.min(COUNT / 2, Math.ceil(Math.hypot(x - from.x, y - from.y) / (spot() * scale * 0.4)) || 1);
     for (let i = 1; i <= steps; i++) add(from.x + ((x - from.x) * i) / steps, from.y + ((y - from.y) * i) / steps, scale, life);
     trail = { x, y, t: now };
   };
@@ -139,7 +144,7 @@ function setup(figure: HTMLElement) {
     const t0 = performance.now();
     const step = (now: number) => {
       const t = Math.min(1, Math.max(0, now - t0) / 1100);
-      add(stage.clientWidth * (0.16 + 0.68 * t), stage.clientHeight * (0.36 + 0.14 * Math.sin(t * 6.2)), 1.05);
+      add(stage.clientWidth * (0.16 + 0.68 * t), stage.clientHeight * (0.36 + 0.14 * Math.sin(t * 6.2)), fine);
       if (t < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -176,7 +181,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec3 uPts[${COUNT}]; uniform vec2 uRes; uniform float uTime; uniform float uUnit;
+uniform vec3 uPts[${COUNT}]; uniform vec2 uRes; uniform float uTime; uniform float uUnit; uniform float uFine;
 uniform sampler2D uTex; uniform vec3 uInk;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 4375.85); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
@@ -184,8 +189,8 @@ float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
 void main(){
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   vec2 at = px / uUnit;
-  vec2 q = at * 1.18;
-  vec2 p = at + (vec2(noise(q + uTime*0.7), noise(q + 9.0 - uTime*0.6)) - 0.5) * 0.43;
+  vec2 q = at * 1.18 / uFine;
+  vec2 p = at + (vec2(noise(q + uTime*0.7), noise(q + 9.0 - uTime*0.6)) - 0.5) * 0.43 * uFine;
   float f = 0.0;
   for (int i = 0; i < ${COUNT}; i++) {
     float r = uPts[i].z;

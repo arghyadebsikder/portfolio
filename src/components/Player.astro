@@ -4,6 +4,7 @@
 import { loadData } from '../lib/data';
 import { pattern } from '../lib/drawings';
 import { youtubeId } from '../lib/format';
+import { link } from '../lib/site';
 import { picture } from '../lib/media';
 
 interface Props { url: string; title: string; resume?: boolean; place?: 'page' | 'viewer' }
@@ -13,6 +14,12 @@ const id = youtubeId(url);
 const face = resume && person.photo ? await picture(person.photo) : null;
 const onResumePage = Astro.url.pathname.startsWith('/resume');
 const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
+// YouTube makes the last decision, by the size of the frame and the connection, so these are upper limits.
+const QUALITIES = [
+  { id: 'best', name: 'Best picture', short: 'HD', note: 'up to 1080p' },
+  { id: 'middle', name: 'Medium', short: '720p', note: 'up to 720p' },
+  { id: 'light', name: 'Save data', short: '360p', note: 'up to 360p' },
+];
 ---
 <div class="player" data-player={id || undefined} data-title={title}>
   <div class="deck sheet">
@@ -27,7 +34,7 @@ const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
             <img src={face.src} srcset={face.srcset} sizes="360px" width={face.width} height={face.height} alt="" loading="lazy" decoding="async" />
           </picture>
         )}
-        <a class="start" href={url} rel="noopener" data-start>
+        <a class="start" {...link(url)} data-start>
           <span class="name">{title}</span>
           <span class="press"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5v15l12-7.5Z" /></svg>Play</span>
         </a>
@@ -56,6 +63,14 @@ const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
         </div>
         <span class="time"><span data-now>0:00</span><span class="total" data-total></span></span>
         <button type="button" class="icon speed" data-speed={SPEEDS.join(',')} aria-label="Speed, normal">1×</button>
+        <div class="quality">
+          <button type="button" class="icon" data-quality aria-haspopup="menu" aria-expanded="false" aria-label="Quality">HD</button>
+          <div class="qualities" role="menu" aria-label="Quality" data-qualities inert>
+            {QUALITIES.map((q, i) => (
+              <button type="button" role="menuitemradio" aria-checked={i === 0 ? 'true' : 'false'} data-choice={q.id} data-short={q.short}><span>{q.name}</span><small>{q.note}</small></button>
+            ))}
+          </div>
+        </div>
         <button type="button" class="icon" data-mute aria-label="Mute">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z" /><path class="i-loud" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="i-mute" d="m16 9.5 5 5m0-5-5 5" /></svg>
         </button>
@@ -77,10 +92,10 @@ const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
   .deck { display: flex; flex-direction: column; container-type: inline-size; user-select: none; }
   .deck:focus-visible { outline-offset: 5px; }
   .screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0a1030; isolation: isolate; }
-  /* The frame is taller than the screen, so YouTube's own title bar and buttons fall outside it. */
-  .host, .screen :global(iframe) { position: absolute; left: 0; top: -60px; width: 100%; height: calc(100% + 120px); max-width: none; border: 0; pointer-events: none; }
+  /* The size of the frame is set in player.ts: it decides which quality YouTube sends. */
+  .host, .screen :global(iframe) { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; border: 0; pointer-events: none; transform-origin: 0 0; }
   .host { top: 0; height: 100%; }
-  .shield { position: absolute; inset: 0; z-index: 1; cursor: pointer; touch-action: manipulation; }
+  .shield { position: absolute; inset: 0; z-index: 1; cursor: var(--pointer-link, pointer); touch-action: manipulation; }
   .player:global(.is-handover) .shield, .player:global(.is-handover) .rest { display: none; }
   .player:global(.is-handover) .screen :global(iframe) { pointer-events: auto; }
 
@@ -118,13 +133,22 @@ const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
   @keyframes blink { 20%, 60% { opacity: 1; } }
 
   .bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-top: 1.5px solid var(--edge); background: var(--sheet); color: var(--ink); }
-  .icon { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: inherit; font: 700 1rem var(--font); cursor: pointer; }
+  .icon { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: inherit; font: 700 1rem var(--font); cursor: var(--pointer-link, pointer); }
   .icon:hover { background: var(--grid); }
   .icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .i-play, .i-pause, .solid { fill: currentColor; }
   .i-pause, .i-mute, .i-shrink { display: none; }
   .player:global(.is-playing) .i-play, .player:global(.is-muted) .i-loud, .player:global(.is-full) .i-grow { display: none; }
   .player:global(.is-playing) .i-pause, .player:global(.is-muted) .i-mute, .player:global(.is-full) .i-shrink { display: inline; }
+  .quality { position: relative; flex: none; }
+  .quality [data-quality] { min-width: 52px; }
+  .qualities { position: absolute; z-index: 6; right: -44px; bottom: calc(100% + 10px); display: grid; width: 214px; padding: 5px; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge), 4px 4px 0 var(--edge); opacity: 0; visibility: hidden; translate: 0 8px; transition: opacity .22s ease, translate .28s var(--ease), visibility .28s; }
+  .qualities:global(.is-open) { opacity: 1; visibility: visible; translate: 0 0; }
+  .qualities button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 12px 6px; border: 0; border-radius: 3px; background: none; color: var(--ink); font: 600 1rem/1.2 var(--font); text-align: left; transition: background-color .2s; }
+  .qualities button[hidden] { display: none; }
+  .qualities button:hover, .qualities button:focus-visible { background: var(--grid); }
+  .qualities [aria-checked='true'] { box-shadow: inset 4px 0 0 var(--p2); }
+  .qualities small { color: var(--graphite); font-weight: 400; }
   .time { flex: none; padding: 3px 6px 0; font-weight: 600; font-variant-numeric: tabular-nums; }
   .total:not(:empty)::before { content: ' / '; }
   .total { color: var(--graphite); }
@@ -136,11 +160,11 @@ const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
   .loaded { stroke: var(--graphite); stroke-width: 1.5; opacity: .7; }
   .wave { stroke: var(--p1); stroke-width: 3; stroke-linejoin: round; }
   .seek circle { fill: var(--p1); stroke: var(--sheet); stroke-width: 2.5; }
-  .seek input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: pan-y; }
-  .seek input:disabled { cursor: default; }
+  .seek input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: var(--pointer-link, pointer); touch-action: pan-y; }
+  .seek input:disabled { cursor: var(--pointer, default); }
   .seek:has(input:focus-visible) { outline: 3px solid var(--p2); outline-offset: 2px; border-radius: var(--radius); }
   .seek output { position: absolute; bottom: 100%; translate: -50% 6px; padding: 4px 9px 2px; border-radius: var(--radius); background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }
-  .volume { width: 76px; height: 32px; margin: 0 8px 0 0; accent-color: var(--p1); cursor: pointer; }
+  .volume { width: 76px; height: 32px; margin: 0 8px 0 0; accent-color: var(--p1); cursor: var(--pointer-link, pointer); }
   @container (max-width: 560px) { .volume { display: none; } }
   @container (max-width: 400px) { .speed { display: none; } .total { display: none; } .seek { margin: 0 4px; } }
 
@@ -152,7 +176,7 @@ const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
   .player:global(.is-full.is-idle) { cursor: none; }
 
   /* Scrolled past while it plays: the player follows along in the corner. */
-  .undock { display: none; position: absolute; z-index: 5; top: 8px; right: 8px; min-height: 36px; padding: 4px 12px 2px; border: 0; border-radius: var(--radius); background: rgb(12 20 60 / .78); color: #fffdf8; font: 700 .95rem var(--font); cursor: pointer; }
+  .undock { display: none; position: absolute; z-index: 5; top: 8px; right: 8px; min-height: 36px; padding: 4px 12px 2px; border: 0; border-radius: var(--radius); background: rgb(12 20 60 / .78); color: #fffdf8; font: 700 .95rem var(--font); cursor: var(--pointer-link, pointer); }
   .player:global(.is-mini) .deck { position: fixed; right: 20px; bottom: 20px; z-index: 45; width: 360px; animation: dock .35s var(--ease); }
   .player:global(.was-mini) .deck { animation: return .45s var(--ease); }
   .player:global(.is-mini) .undock { display: block; }

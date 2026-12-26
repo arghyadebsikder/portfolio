@@ -41,12 +41,12 @@
   .award-proof { display: grid; gap: 18px; min-width: 0; }
   .award-proof figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
   .award-proof img { width: 100%; height: auto; box-shadow: 0 0 0 1.5px var(--edge); }
-  .award-proof .zoom { display: block; padding: 0; border: 0; background: none; font: inherit; cursor: zoom-in; overflow: auto; overscroll-behavior: contain; }
+  .award-proof .zoom { display: block; padding: 0; border: 0; background: none; font: inherit; cursor: var(--pointer-link, zoom-in); overflow: auto; overscroll-behavior: contain; }
   .award-drawn .art { aspect-ratio: 13 / 8; box-shadow: 0 0 0 1.5px var(--edge); padding: 10px; }
   .award-drawn .project-photo { aspect-ratio: 13 / 8; object-fit: cover; }
   .award.is-zoomed { grid-template-columns: minmax(0, 1fr); }
   .award.is-zoomed .award-proof { order: -1; }
-  .award.is-zoomed .zoom { cursor: zoom-out; }
+  .award.is-zoomed .zoom { cursor: var(--pointer-link, zoom-out); }
   .award.is-zoomed .zoom img { width: max(100%, 820px); max-width: none; }
 
   .resume-pop { display: grid; gap: 28px; }

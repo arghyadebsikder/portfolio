@@ -2,11 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import Player from '../../components/Player.astro';
+import Game from '../../components/Game.astro';
 import Compare from '../../components/Compare.astro';
+import { GAMES } from '../../games/list';
 import { loadData } from '../../lib/data';
 import { picture } from '../../lib/media';
 import { projectArt } from '../../lib/drawings';
 import { paragraphs, sentenceList, youtubeId } from '../../lib/format';
+import { link } from '../../lib/site';
 import type { Project } from '../../lib/types';
 
 export function getStaticPaths() {
@@ -80,9 +83,16 @@ const facts = [['Year', project.year], ['My part', project.role], ['Team', proje
 
       {(links.length > 0 || (project.video && !youtubeId(project.video))) && (
         <ul class="links out">
-          {links.map(([label, url]) => <li><a href={url} rel="noopener">{label}</a></li>)}
-          {project.video && !youtubeId(project.video) && <li><a href={project.video} rel="noopener">Video</a></li>}
+          {links.map(([label, url]) => <li><a {...link(url!)}>{label}</a></li>)}
+          {project.video && !youtubeId(project.video) && <li><a {...link(project.video)}>Video</a></li>}
         </ul>
+      )}
+
+      {project.game && GAMES[project.game] && (
+        <section class="play">
+          <div><h2>Play with it</h2><p>This project is also a small game. Try to beat your own score.</p></div>
+          <Game id={project.game} />
+        </section>
       )}
 
       {next && next.id !== project.id && (
@@ -117,12 +127,15 @@ const facts = [['Year', project.year], ['My part', project.role], ['Team', proje
   .pending { margin-top: 40px; }
   .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px; margin-top: clamp(40px, 6vw, 80px); }
   .out { margin-top: 40px; font-size: 1.2em; }
+  .play { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px 32px; margin-top: clamp(48px, 7vw, 96px); padding-top: 18px; border-top: 1.5px solid var(--ink); }
+  :global(html:not(.js)) .play { display: none; }
+  .play h2 { font-size: clamp(2rem, 3.6vw, 3.25rem); margin-bottom: 14px; }
   .next { display: block; margin-top: clamp(64px, 9vw, 128px); padding: 24px 0; border-block: 1.5px solid var(--ink); color: var(--ink); text-decoration: none; }
   .next span { display: block; font-weight: 600; }
   .next strong { display: block; font: 800 clamp(2.2rem, 6vw, 5rem)/1 var(--font); font-stretch: 75%; color: var(--p1); overflow-wrap: anywhere; }
   .next:hover strong { text-decoration: underline; }
   @media (max-width: 700px) {
-    .story section { grid-template-columns: minmax(0, 1fr); }
+    .story section, .play { grid-template-columns: minmax(0, 1fr); }
     .story p { grid-column: 1; }
     .story h2 { grid-row: auto; margin-bottom: 12px; }
     .drawn { aspect-ratio: 4 / 3; }

@@ -1,0 +1,35 @@
+---
+// The frame of one small game: its name, the score, and the slip with the rules. The game itself is in src/games/
+// and loads when it comes near the screen. Without JavaScript there is nothing to play, so nothing is shown.
+import { GAMES } from '../games/list';
+import '../styles/games.css';
+
+interface Props { id: string; hidden?: boolean }
+const { id, hidden = false } = Astro.props;
+const game = GAMES[id];
+---
+{game && (
+  <div class="game sheet" data-game={id} role="group" aria-label={`Game: ${game.name}`} hidden={hidden}>
+    <div class="game-bar">
+      <strong>{game.name}</strong>
+      <span class="game-score" data-score aria-label="Score">0</span>
+      <span class="game-best muted">Best <b data-best>0</b>
+        <span class="game-ticks" aria-hidden="true">{game.ticks.map((n) => <i data-tick={n} title={`${n} points`}><svg viewBox="0 0 20 18"><path d="M2 10l5 6L18 2" pathLength="1" /></svg></i>)}</span>
+      </span>
+      <button type="button" class="game-sound" data-sound aria-pressed="false" aria-label="Sound" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z" /><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="off" d="m16 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+    </div>
+    <div class="game-field" data-field tabindex="-1"></div>
+    <div class="game-slip sheet" data-slip role="status">
+      <strong data-slip-title>{game.name}</strong>
+      <p data-slip-text>{game.rule}</p>
+      <button class="btn" type="button" data-play>Play</button>
+      <p class="muted game-keys" data-slip-keys>{game.keys}</p>
+    </div>
+  </div>
+)}
+
+<script>
+  import '../effects/games';
+</script>

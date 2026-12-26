@@ -1,7 +1,8 @@
 ---
+import Playground from '../components/Playground.astro';
 import ProjectArt from '../components/ProjectArt.astro';
 import { loadData } from '../lib/data';
-import { sentenceList } from '../lib/format';
+import { longestWord, sentenceList } from '../lib/format';
 
 const { projects } = loadData();
 const marked = projects.filter((p) => p.featured);
@@ -17,7 +18,7 @@ const fly = featured.length > 2;
       </div>
       <ol class:list={['wrap', 'stage', { pair: featured.length === 2, solo: featured.length === 1 }]}>
         {featured.map((project, i) => (
-          <li class:list={['card', 'sheet', { long: project.title.length > 44 }]} style={`--i:${i}`}>
+          <li class:list={['card', 'sheet', { long: project.title.length > 44 }]} style={`--i:${i};--letters:${longestWord(project.title)}`}>
             <a href={`/work/${project.id}/`}>
               <div class="words">
                 <h3>{project.title}</h3>
@@ -26,7 +27,7 @@ const fly = featured.length > 2;
                 <span class="btn small">Open the project</span>
               </div>
               <div class="picture">
-                <ProjectArt project={project} sizes="(min-width: 861px) 520px, 90vw" />
+                <ProjectArt project={project} sizes="(min-width: 861px) 520px, 90vw" drawn />
                 {!project.photos?.length && <span class="note muted">Photo not added yet</span>}
               </div>
             </a>
@@ -35,6 +36,7 @@ const fly = featured.length > 2;
       </ol>
     </div>
   </div>
+  <Playground projects={projects} />
 </section>
 
 <script>
@@ -45,8 +47,10 @@ const fly = featured.length > 2;
   .stage { list-style: none; padding: 0; display: grid; gap: 28px; }
   .card { max-width: none; min-width: 0; }
   .card a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); height: 100%; color: var(--ink); text-decoration: none; }
-  .words { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: clamp(20px, 3vw, 44px); }
-  .words h3 { font-size: clamp(2.1rem, 4.4vw, 4.6rem); line-height: .94; }
+  .words { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: clamp(20px, 3vw, 44px); container-type: inline-size; }
+  /* A letter is about .4em wide here, so the longest word always fits on one line. */
+  .words h3 { --fit: calc(100cqi / (var(--letters) * .41)); }
+  .words h3 { font-size: min(clamp(2.1rem, 4.4vw, 4.6rem), max(1.5rem, var(--fit))); line-height: .94; }
   .words .btn { margin-top: auto; }
   .long .words h3 { font-size: clamp(1.7rem, 2.6vw, 2.6rem); line-height: 1; }
   .picture { position: relative; min-height: 260px; display: grid; padding: clamp(16px, 2vw, 28px); }
@@ -66,7 +70,7 @@ const fly = featured.length > 2;
   .fly:global(.is-3d) .card { position: absolute; left: 0; right: 0; margin: auto; top: 0; bottom: 0; width: min(920px, 100%); height: min(540px, calc(100% - 48px)); will-change: transform, opacity; backface-visibility: hidden; contain: layout style; }
   .fly:global(.is-3d) .card a { grid-template-rows: minmax(0, 1fr); }
   .fly:global(.is-3d) .words { gap: min(16px, 1.8svh); padding-block: min(3vw, 4svh); }
-  .fly:global(.is-3d) .words h3 { font-size: min(clamp(2.1rem, 4.1vw, 4.2rem), 7.4svh); }
+  .fly:global(.is-3d) .words h3 { font-size: min(clamp(2.1rem, 4.1vw, 4.2rem), 7.4svh, var(--fit)); }
   .fly:global(.is-3d) .long .words h3 { font-size: min(2.6vw, 5svh); }
   .fly:global(.is-3d) :global(canvas.curl) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
 

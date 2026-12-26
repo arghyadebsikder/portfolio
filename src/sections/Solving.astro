@@ -1,9 +1,11 @@
 ---
+import Game from '../components/Game.astro';
 import { loadData } from '../lib/data';
 import { codeforcesFor } from '../lib/codeforces-build';
 import { monthlyBars, ratingLine, tally } from '../lib/charts';
 import { judges } from '../lib/solved';
 import { vjudgeFor } from '../lib/vjudge';
+import { link } from '../lib/site';
 import { formatDate, sentenceList } from '../lib/format';
 
 const list = await judges();
@@ -34,8 +36,8 @@ const total = known.reduce((sum, p) => sum + p.solved!, 0);
             <tbody>
               {list.map((p) => (
                 <tr data-network={p.network}>
-                  <th scope="row"><a href={p.url} rel="me noopener">{p.name}</a><small class="muted">{p.handle}</small>{p.checked && <small class="muted when">checked {formatDate(p.checked)}</small>}</th>
-                  <td data-cell="solved" data-solved={p.solved}>{p.solved || <a href={p.url} rel="noopener">See profile</a>}</td>
+                  <th scope="row"><a {...link(p.url, 'me')}>{p.name}</a><small class="muted">{p.handle}</small>{p.checked && <small class="muted when">checked {formatDate(p.checked)}</small>}</th>
+                  <td data-cell="solved" data-solved={p.solved}>{p.solved || <a {...link(p.url)}>See profile</a>}</td>
                   <td data-cell="rating">{p.rating ?? ''}</td>
                   <td data-cell="checked" class="muted checked">{p.checked ? formatDate(p.checked) : ''}</td>
                 </tr>
@@ -70,6 +72,13 @@ const total = known.reduce((sum, p) => sum + p.solved!, 0);
           </figure>
         )}
       </div>
+      <div class="count">
+        <div class="count-words">
+          <h3>Count like a computer</h3>
+          <p>A computer writes every number with switches that are on or off, and each one is worth twice the next. It is easy to learn and hard to stop.</p>
+        </div>
+        <Game id="switches" />
+      </div>
     </div>
     <script type="application/json" data-cf-built set:html={JSON.stringify(live ? { checked: live.checked } : {})} />
   </section>
@@ -83,6 +92,10 @@ const total = known.reduce((sum, p) => sum + p.solved!, 0);
 <style>
   .solve { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
   .words { display: grid; gap: 14px; font-size: 1.25em; }
+  .count { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 4vw, 64px); align-items: center; margin-top: clamp(48px, 7vw, 110px); }
+  :global(html:not(.js)) .count { display: none; }
+  .count-words { display: grid; gap: 16px; }
+  .count-words h3 { font-size: clamp(2.2rem, 4.2vw, 3.8rem); }
   .table-box { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); }
   th, td { text-align: left; padding: 14px 12px; border-bottom: 1.5px solid var(--grid); vertical-align: top; }
@@ -97,7 +110,7 @@ const total = known.reduce((sum, p) => sum + p.solved!, 0);
   .source { margin-top: 8px; font-size: .92rem; }
   .switch { display: flex; border: 1.5px solid var(--edge); border-radius: var(--radius); overflow: hidden; }
   .switch[hidden] { display: none; }
-  .switch button { min-height: 40px; padding: 6px 14px 4px; border: 0; background: var(--sheet); color: var(--ink); font: 600 1rem var(--font); cursor: pointer; }
+  .switch button { min-height: 40px; padding: 6px 14px 4px; border: 0; background: var(--sheet); color: var(--ink); font: 600 1rem var(--font); cursor: var(--pointer-link, pointer); }
   .switch button[aria-pressed='true'] { background: var(--p1); color: var(--on-p1); }
   .switch button:focus-visible { outline-offset: -4px; }
 
@@ -171,9 +184,14 @@ const total = known.reduce((sum, p) => sum + p.solved!, 0);
   :global(.is-blank) .marks { clip-path: inset(0 100% 0 0); }
 
   @media (max-width: 860px) {
-    .solve { grid-template-columns: minmax(0, 1fr); }
+    .solve, .count { grid-template-columns: minmax(0, 1fr); }
     th, td { padding: 12px 8px; }
     .tallies ul { columns: 1; }
+  }
+  /* Two columns on a small screen: the table is narrow there, so the date moves under the name. */
+  @media (min-width: 861px) and (max-width: 1000px) {
+    .checked { display: none; }
+    th .when { display: block; }
   }
   @media (max-width: 560px) {
     .tallies li { grid-template-columns: 6.4em minmax(0, 1fr) 1.8em; }

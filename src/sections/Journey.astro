@@ -74,7 +74,7 @@ const cameOut = (step: JourneyStep) => (step.links ?? []).flatMap((ref) => {
   ol > li:nth-child(even) { margin-left: min(34%, 440px); }
   ol > li:nth-child(3n) { margin-left: min(17%, 220px); }
 
-  .stop { position: relative; z-index: 1; display: block; width: 112px; height: 112px; padding: 20px; border: 0; border-radius: 50%; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); cursor: pointer; transition: background-color .35s, color .35s, scale .35s var(--ease); }
+  .stop { position: relative; z-index: 1; display: block; width: 112px; height: 112px; padding: 20px; border: 0; border-radius: 50%; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--edge); cursor: var(--pointer-link, pointer); transition: background-color .35s, color .35s, scale .35s var(--ease); }
   .stop:hover { scale: 1.06; }
   .stop :global(path) { stroke-dasharray: 1 1; stroke-dashoffset: 0; transition: stroke-dashoffset .9s var(--ease); }
   .path-box:global(.is-drawing) .stop:not(:global(.is-drawn)) :global(path) { stroke-dashoffset: 1; transition: none; }
@@ -92,9 +92,9 @@ const cameOut = (step: JourneyStep) => (step.links ?? []).flatMap((ref) => {
   .slips b { margin-right: 8px; font-weight: 800; color: var(--p1); }
 
   /* The pen that draws the line. Its tip is at the end of the line; it can be dragged along it. */
-  .rider { position: absolute; left: 0; top: 0; z-index: 2; width: 44px; height: 60px; margin: -54px 0 0 -22px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; transition: opacity .2s; }
+  .rider { position: absolute; left: 0; top: 0; z-index: 2; width: 44px; height: 60px; margin: -54px 0 0 -22px; padding: 0; border: 0; background: none; cursor: var(--pointer-grab, grab); touch-action: none; transition: opacity .2s; }
   .rider[hidden] { display: none; }
-  .rider:global(.is-held) { cursor: grabbing; }
+  .rider:global(.is-held) { cursor: var(--pointer-grabbing, grabbing); }
   .rider:global(.is-under) { opacity: 0; pointer-events: none; }
   .rider svg { width: 36px; height: 46px; margin: 8px auto 0; overflow: visible; }
   .rider .body { fill: var(--sheet); stroke: var(--p2); stroke-width: 3; }

@@ -21,6 +21,7 @@
   },
   "site": {
     "url": "https://www.arghya.online",
+    "logo": "tab-icon.webp",
     "formEndpoint": "https://formsubmit.co/ajax/arghyadebsikder@gmail.com",
     "formKey": ""
   },
@@ -104,12 +105,14 @@
         "Arduino"
       ],
       "drawing": "plotter",
+      "game": "plotter",
       "featured": true
     },
     {
       "id": "smart-attendance-locker",
       "title": "Smart Attendance and Locker System",
       "drawing": "lock",
+      "game": "locker",
       "featured": true
     },
     {
@@ -128,6 +131,7 @@
         "Tahmid Ibne Mofazzol"
       ],
       "drawing": "tree",
+      "game": "forest",
       "photos": [
         {
           "file": "envirosense-prototype.webp",

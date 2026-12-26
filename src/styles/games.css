@@ -1,0 +1,98 @@
+/* The small games. The frame first, then the two games that are made of buttons; the others draw on a canvas. */
+.game { position: relative; display: flex; flex-direction: column; min-width: 0; container-type: inline-size; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.game[hidden], html:not(.js) .game { display: none; }
+.game-bar { display: flex; align-items: center; gap: 6px 18px; min-height: 54px; padding: 6px 8px 6px 18px; border-bottom: 1.5px solid var(--edge); }
+.game-bar strong { font-weight: 700; font-size: 1.15rem; flex: 1; }
+.game-score { font: 800 2.3rem/1 var(--font); font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--p1); padding-top: 2px; }
+.game-best { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.game-best b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.game-ticks { display: flex; gap: 2px; margin-left: 4px; }
+.game-ticks svg { width: 19px; height: 17px; fill: none; stroke: var(--p2); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.game-ticks i { position: relative; border-radius: 3px; }
+.game-ticks i::before { content: ''; position: absolute; left: 2px; right: 2px; bottom: -2px; height: 2px; background: color-mix(in srgb, var(--ink) 38%, transparent); }
+.game-ticks path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .5s .2s var(--ease), opacity .1s .2s; }
+.game-ticks .is-got path { stroke-dashoffset: 0; opacity: 1; }
+.game-sound { display: grid; place-items: center; width: 44px; height: 42px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--graphite); transition: color .3s, background-color .2s; }
+.game-sound:hover { background: var(--grid); }
+.game-sound[aria-pressed='true'] { color: var(--p1); }
+.game-sound svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.game-sound .solid { fill: currentColor; }
+.game-sound .on, .game-sound .off { transition: opacity .25s; }
+.game-sound[aria-pressed='false'] .on, .game-sound[aria-pressed='true'] .off { opacity: 0; }
+
+.game-field { position: relative; height: clamp(420px, 62svh, 540px); overflow: hidden; background: var(--bg); outline-offset: -4px; touch-action: pan-y; }
+.game.is-playing .game-field { touch-action: none; }
+.game-field:focus-visible { outline: none; }
+.game-field canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; transition: opacity .5s; }
+.game.is-ready .game-field canvas { opacity: 1; }
+.game[data-game='plotter'].is-playing .game-field, .game[data-game='forest'].is-playing .game-field { cursor: var(--pointer-link, pointer); }
+.game .float { position: absolute; z-index: 2; translate: -50% 0; font: 800 1.25rem/1 var(--font); font-stretch: 85%; color: var(--p2); white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 5px var(--bg); }
+
+/* The slip lies on the game until it starts, then slides away under the lower edge. */
+.game-slip { position: absolute; z-index: 3; left: 50%; bottom: 26px; display: grid; justify-items: start; gap: 12px; width: min(400px, 100% - 32px); padding: 22px 24px 18px; translate: -50% 0; rotate: -1.2deg; transition: translate .45s var(--ease), rotate .45s var(--ease), opacity .3s, visibility .45s; }
+.game-slip strong { font: 800 2.1rem/1 var(--font); font-stretch: 75%; }
+.game-slip p { line-height: 1.42; }
+.game-slip .btn { min-width: 132px; }
+.game-slip .game-keys { font-size: .95rem; }
+.game-slip .game-keys[hidden] { display: none; }
+.game.is-playing .game-slip { translate: -50% 60%; rotate: 3deg; opacity: 0; visibility: hidden; pointer-events: none; }
+@media (hover: none) { .game-slip .game-keys { display: none; } }
+@container (max-width: 520px) {
+  .game-bar { gap: 4px 12px; padding-left: 14px; }
+  .game-bar strong { font-size: 1.05rem; white-space: nowrap; }
+  .game-ticks { margin-left: 2px; }
+  .game-ticks svg { width: 15px; }
+  .game-slip { bottom: 16px; padding: 18px 18px 16px; }
+}
+
+/* Open the locker */
+.lk { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; justify-items: center; gap: 12px; padding: 24px clamp(16px, 5cqi, 48px); }
+.lk svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.lk-body { position: relative; justify-self: end; margin-right: 5%; width: min(80%, 290px); aspect-ratio: 20 / 23; color: var(--ink); background: var(--sheet); box-shadow: 0 0 0 2px var(--ink), 9px 9px 0 color-mix(in srgb, var(--ink) 16%, transparent); perspective: 900px; }
+.lk-room { position: absolute; inset: 0; display: grid; place-items: center; color: var(--p1); background: repeating-linear-gradient(0deg, transparent 0 calc(33.3% - 1.5px), var(--grid) calc(33.3% - 1.5px) 33.3%); }
+.lk-room svg { width: 46%; height: auto; aspect-ratio: 1; scale: .6; opacity: 0; transition: scale .5s .15s var(--ease), opacity .25s .15s; }
+.is-open .lk-room svg { scale: 1; opacity: 1; }
+.lk-door { position: absolute; inset: 0; background: var(--sheet); box-shadow: 0 0 0 2px var(--ink); transform-origin: 0 50%; transition: transform .5s var(--ease); }
+.is-open .lk-door { transform: rotateY(-104deg); }
+.lk-knob { color: var(--p2); stroke: var(--p2); }
+.lk-pad { justify-self: start; margin-left: 5%; display: grid; gap: 12px; width: min(95%, 290px); padding: 16px; background: var(--sheet); box-shadow: 0 0 0 2px var(--ink); }
+.lk-screen { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 4px 8px 0; background: var(--ink); color: var(--bg); font: 700 1.25rem/1.1 var(--font); letter-spacing: .06em; text-align: center; overflow-wrap: anywhere; }
+.lk-time, .sw-time { display: block; height: 5px; background: var(--grid); overflow: hidden; }
+.lk-time i, .sw-time i { display: block; height: 100%; background: var(--p2); transform-origin: 0 50%; }
+.lk-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.lk-keys button { min-height: clamp(48px, 9svh, 64px); padding: 6px 0 0; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: 800 1.6rem/1 var(--font); touch-action: none; transition: background-color .25s, color .25s, scale .18s var(--ease); }
+.lk:not(.is-listening) .lk-keys button { cursor: var(--pointer, default); }
+.lk-keys .is-lit { background: var(--p1); color: var(--on-p1); scale: 1.05; transition-duration: .04s, .04s, .08s; }
+.lk-keys .is-wrong { background: var(--p2); color: var(--bg); transition-duration: .04s; }
+@container (max-width: 520px) {
+  .lk { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; gap: 14px; padding: 14px; }
+  .lk-body { justify-self: center; margin: 0; width: auto; height: 108px; }
+  .lk-pad { justify-self: center; margin: 0; width: min(100%, 300px); gap: 9px; padding: 11px; }
+  .lk-screen { min-height: 40px; }
+  .lk-keys { gap: 7px; }
+  .lk-keys button { min-height: 48px; }
+}
+
+/* Eight switches */
+.sw { position: absolute; inset: 0; display: grid; align-content: center; gap: clamp(16px, 3.4svh, 30px); padding: 24px clamp(14px, 4cqi, 40px); }
+.sw-top { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+.sw-wanted { position: relative; display: grid; height: clamp(84px, 24cqi, 150px); overflow: hidden; }
+.sw-wanted b { grid-area: 1 / 1; font: 800 clamp(6rem, 27cqi, 11rem)/.86 var(--font); font-stretch: 75%; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sw-sum { padding-bottom: 6px; font-size: 1.15rem; color: var(--graphite); }
+.sw-sum b { display: inline-block; min-width: 1.75em; font-size: 1.9rem; font-stretch: 85%; line-height: 1; color: var(--p1); font-variant-numeric: tabular-nums; text-align: right; }
+.sw-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(6px, 1.4cqi, 14px); }
+.sw-row button { display: grid; justify-items: center; gap: 7px; padding: 8px 0 6px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--sheet); color: var(--ink); touch-action: none; transition: background-color .2s, color .2s, opacity .4s; }
+.sw-row i { position: relative; width: 30px; height: 62px; border: 2px solid currentColor; border-radius: 99px; background: color-mix(in srgb, currentColor 8%, transparent); }
+.sw-row i::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: 3px; aspect-ratio: 1; border-radius: 50%; background: currentColor; transition: translate .16s var(--ease); }
+.sw-row [aria-pressed='true'] { background: var(--p1); color: var(--on-p1); }
+.sw-row [aria-pressed='true'] i::after { translate: 0 -34px; }
+.sw-row button b { font: 800 1.35rem/1 var(--font); font-stretch: 85%; padding-top: 3px; }
+.sw-row button:disabled { opacity: .32; }
+.sw.is-right .sw-wanted b { color: var(--p2); }
+.sw-row .is-answer { box-shadow: 0 0 0 3px var(--p2); }
+@container (max-width: 520px) {
+  .sw-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+  .sw-row button { grid-auto-flow: column; justify-content: center; align-items: center; gap: 9px; min-height: 76px; }
+  .sw-row i { width: 25px; height: 50px; }
+  .sw-row [aria-pressed='true'] i::after { translate: 0 -25px; }
+}

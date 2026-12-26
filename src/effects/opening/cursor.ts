@@ -1,15 +1,16 @@
 // The mouse cursors of the opening. Each one changes shape with its work, the way a real pointer does:
 // an arrow to travel, a closed hand to carry, a text bar to write, a cross to draw boxes, a pencil to shade.
+import { ARROW, BEAM, FIST, FIST_LINES } from '../../lib/pointer';
 import { calm, type Point, Route } from './motion';
 
 export type Shape = 'arrow' | 'hand' | 'beam' | 'cross' | 'pencil';
 export type Tint = 'one' | 'two' | 'ink' | 'paper';
 
-// The point of every shape is at 0, 0. The hand is "grab" from Lucide (ISC licence, lucide.dev).
+// The point of every shape is at 0, 0.
 const SHAPES: Record<Shape, string> = {
-  arrow: '<path class="f" d="M0 0V24.5L6.4 18.6 10.6 28.2 15.2 26.2 11.1 16.8H19.8Z"/>',
-  hand: `<g transform="translate(-15.5 -15) scale(1.3)"><path class="f" d="M6 14V9a2 2 0 0 1 4 0V8a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v2a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8 2 2 0 1 1 4 0Z"/><path class="n" d="M10 9v2M14 9v2M18 11v1M6 13v1"/></g>`,
-  beam: '<path class="o" d="M-6-15c4 0 6 1 6 4V11c0 3 2 4 6 4M6-15c-4 0-6 1-6 4M0 11c0 3-2 4-6 4"/><path class="l" d="M-6-15c4 0 6 1 6 4V11c0 3 2 4 6 4M6-15c-4 0-6 1-6 4M0 11c0 3-2 4-6 4"/>',
+  arrow: `<g transform="scale(1.12)"><path class="f" d="${ARROW}"/></g>`,
+  hand: `<g transform="translate(-15.5 -15) scale(1.3)"><path class="f" d="${FIST}"/><path class="n" d="${FIST_LINES}"/></g>`,
+  beam: `<path class="o" d="${BEAM}"/><path class="l" d="${BEAM}"/>`,
   cross: '<path class="o" d="M-14 0H-4M4 0H14M0-14V-4M0 4V14"/><path class="l" d="M-14 0H-4M4 0H14M0-14V-4M0 4V14"/>',
   pencil: '<path class="f" d="M0 0 4-12 24-32 32-24 12-4Z"/><path class="n" d="M4-12 12-4M19-27 27-19"/>',
 };

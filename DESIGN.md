@@ -50,6 +50,7 @@ without JavaScript.
 | Pen that draws the line and can be dragged; the line swings when crossed | journey | `src/effects/journey.ts` |
 | Video player with a pen-wave timeline | video résumé, videos | `src/effects/player.ts` |
 | Object momentum | tray in the footer | `src/effects/tray.ts` |
+| Small games: drawn in the same two pens, one for each project and one for problem solving | selected work, problem solving, project pages | `src/games/`, `src/effects/games.ts` |
 | Clip-path reveal | project pictures | `src/pages/work/` |
 | Particle disintegration | page not found | `src/effects/disintegrate.ts` |
 
@@ -59,6 +60,19 @@ To remove an effect, delete its file and the line that imports it; the section k
 
 A link that leads to another page goes there. Every other button opens the pop-up in place. Buttons and pictures
 cannot be selected or dragged by accident; reading text can always be selected.
+
+## The mouse pointer
+
+A rounded arrowhead, the same shape as the cursors in the opening. Ink colour on the page, pen two over anything that
+can be pressed, a hand over things that can be dragged. The shapes are in `src/lib/pointer.ts`, the colours come from
+`tokens.css`. Visitors who chose a high-contrast system pointer keep their own.
+
+## Small games
+
+A game belongs to something real on the page: the pen plotter, the locker, the forest, the switches of a number.
+One rule, one kind of press, a round of about a minute, and at once the next one. They wait quietly until someone
+presses Play, hold still when they are out of sight, and make no sound until asked. The best score stays on the
+visitor's own device.
 
 ## Never
 

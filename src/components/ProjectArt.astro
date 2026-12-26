@@ -1,12 +1,13 @@
 ---
 // The picture of a project: its first photo, or a line drawing when there is none.
+// With `drawn` a chosen drawing comes first, so that the sheets on the front page match.
 import Photo from './Photo.astro';
 import { projectArt } from '../lib/drawings';
 import type { Project } from '../lib/types';
 
-interface Props { project: Project; sizes?: string; eager?: boolean }
-const { project, sizes, eager } = Astro.props;
-const photo = project.photos?.[0];
+interface Props { project: Project; sizes?: string; eager?: boolean; drawn?: boolean }
+const { project, sizes, eager, drawn = false } = Astro.props;
+const photo = drawn && project.drawing ? undefined : project.photos?.[0];
 ---
 {photo ? (
   <Photo name={photo.file} alt={photo.caption || project.title} sizes={sizes} eager={eager} class="project-photo" />

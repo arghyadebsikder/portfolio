@@ -68,7 +68,7 @@ const size = person.photo ? await portraitSize(person.photo) : null;
   .portrait:global(.is-photo) canvas { visibility: hidden; }
   /* Without WebGL the photo shows through a circle that follows the pointer. */
   .portrait:global(.no-gl:not(.is-photo)) .stage img { background: var(--p1); clip-path: circle(var(--r, 0px) at var(--x, 50%) var(--y, 50%)); transition: clip-path .15s; }
-  .peek { display: block; margin: 8px auto 0; min-height: 40px; padding: 6px 10px; background: none; border: 0; color: var(--graphite); font: 600 1rem var(--font); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  .peek { display: block; margin: 8px auto 0; min-height: 40px; padding: 6px 10px; background: none; border: 0; color: var(--graphite); font: 600 1rem var(--font); text-decoration: underline; text-underline-offset: .2em; cursor: var(--pointer-link, pointer); }
   .peek[hidden] { display: none; }
 
   @media (max-width: 860px) {

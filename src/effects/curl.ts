@@ -91,9 +91,12 @@ export function createCurl(stage: HTMLElement) {
         source = card;
         if (card) {
           page = card.cloneNode(true) as HTMLElement;
-          page.removeAttribute('style');
           page.setAttribute('drawable', '');
-          page.style.cssText = `position:absolute;left:0;top:0;margin:0;width:${card.offsetWidth}px;height:${card.offsetHeight}px;box-shadow:inset 0 0 0 1.5px var(--edge)`;
+          // The custom properties of the sheet stay; what the flythrough has set on it goes.
+          Object.assign(page.style, {
+            transform: '', opacity: '', pointerEvents: '', position: 'absolute', left: '0', top: '0', margin: '0',
+            width: `${card.offsetWidth}px`, height: `${card.offsetHeight}px`, boxShadow: 'inset 0 0 0 1.5px var(--edge)',
+          });
           page.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
           canvas.appendChild(page);
         }

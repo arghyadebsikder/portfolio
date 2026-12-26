@@ -1,8 +1,9 @@
 ---
 import { loadData } from '../lib/data';
-import { navItems } from '../lib/site';
+import { link, navItems } from '../lib/site';
 import { plotSvg } from '../lib/hershey';
-import { toolIcon, TOOLS } from '../lib/drawings';
+import { toolIcon } from '../lib/drawings';
+import { TOOLS } from '../lib/tools';
 import { formatDate } from '../lib/format';
 
 const data = loadData();
@@ -49,7 +50,7 @@ const tools = Object.keys(TOOLS) as (keyof typeof TOOLS)[];
         {navItems(data).map((i) => <li><a href={i.href}>{i.label}</a></li>)}
       </ul>
       <ul class="links" aria-label="Profiles">
-        {links.map((l) => <li><a href={l.url} rel="me noopener">{l.label}</a></li>)}
+        {links.map((l) => <li><a {...link(l.url, 'me')}>{l.label}</a></li>)}
       </ul>
     </div>
     <p class="muted stamp">

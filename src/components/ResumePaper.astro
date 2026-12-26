@@ -2,6 +2,7 @@
 // The written résumé, made from content/portfolio.json. Used by the résumé page and by the pop-up on the home page.
 import { loadData } from '../lib/data';
 import { formatDate, sentenceList } from '../lib/format';
+import { link } from '../lib/site';
 import { judges } from '../lib/solved';
 
 interface Props { heading?: 'h1' | 'h3' }
@@ -21,7 +22,7 @@ const profiles = await judges();
     </p>
     <ul class="links">
       <li><a href={data.site.url}>{data.site.url.replace(/^https?:\/\//, '')}</a></li>
-      {links.slice(0, 3).map((l) => <li><a href={l.url}>{l.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></li>)}
+      {links.slice(0, 3).map((l) => <li><a {...link(l.url)}>{l.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></li>)}
     </ul>
   </header>
 
@@ -47,7 +48,7 @@ const profiles = await judges();
   )}
   {profiles.length > 0 && (
     <section><Part class="paper-part">Problem solving</Part>
-      <ul>{profiles.map((p) => <li><strong>{p.name}</strong>: <a href={p.url}>{p.handle}</a>{p.solved ? `, ${p.solved} solved` : ''}{p.checked && p.solved ? ` (checked ${formatDate(p.checked)})` : ''}</li>)}</ul>
+      <ul>{profiles.map((p) => <li><strong>{p.name}</strong>: <a {...link(p.url)}>{p.handle}</a>{p.solved ? `, ${p.solved} solved` : ''}{p.checked && p.solved ? ` (checked ${formatDate(p.checked)})` : ''}</li>)}</ul>
     </section>
   )}
   {participation.length > 0 && (
