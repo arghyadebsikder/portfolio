@@ -43,7 +43,6 @@ Every project shows a drawing until it has a photo.
 - [ ] **Two recitations in 2023:** National Education Week (1st, no certificate yet) and National Cultural Fest (certificate, no position named). Are these two different events?
 - [ ] **STM32** was in "What I do" but missing from your skills, so it was added there. Is that right?
 - [ ] **Education:** the years for the B.Sc., H.S.C. and S.S.C. are missing.
-- [ ] **CGPA 3.50:** is it still current?
 - [ ] **Journey:** the steps say "Hardware era" and "Contest era". Real years would tell more.
 
 ## 5. Sections that are waiting

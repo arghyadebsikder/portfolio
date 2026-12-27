@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "person": {
     "name": "Arghya Deb Sikder",
     "nameBangla": "অর্ঘ্য দেব সিকদার",
@@ -14,7 +14,7 @@
     "location": "Dhaka, Bangladesh",
     "university": "Daffodil International University",
     "photo": "portrait.webp",
-    "videoResume": "https://youtu.be/haFvVFjHYxI",
+    "videoResume": "https://youtu.be/GYfmiySQSww",
     "videoCover": "thumbnail.webp",
     "intro": "I bridge the gap between abstract theory and physical tech. I started out pushing my limits in competitive programming and mathematics, and my passion really clicked when I brought that logic into embedded systems and robotics. I love building high-performance software that directly interacts with the real world.",
     "aboutTitle": "Powered by logic, driven by curiosity",
@@ -296,7 +296,7 @@
       "id": "bsc-cse",
       "title": "B.Sc. in Computer Science and Engineering",
       "place": "Daffodil International University",
-      "detail": "CGPA 3.50 / 4.00"
+      "detail": "CGPA 3.40 / 4.00"
     },
     {
       "id": "hsc",
